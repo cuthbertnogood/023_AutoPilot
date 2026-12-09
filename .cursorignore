@@ -1,0 +1,4 @@
+# Heavy bench stage/out belong outside the repo; keep stray local copies out of
+# Cursor index/snapshots if they reappear under the project tree.
+Input/Bench/work/
+Output/Bench/work/

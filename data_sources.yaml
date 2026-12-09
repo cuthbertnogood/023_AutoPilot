@@ -1,0 +1,80 @@
+# Источники данных проекта
+# Подробный снимок текущей карты: Input/Info/
+
+sources:
+  - id: sd_70mai_a810
+    name: 70mai A810 dual-camera microSD
+    type: file
+    path: "/Volumes/NO NAME"
+    auth: none
+    enabled: true
+    notes: >
+      Samsung EVO Plus 256GB (U3/V30/A2), FAT32, volume "NO NAME".
+      Folders: Normal/Event/Parking/Lapse/Photo with Front+Back pairs;
+      GPSData*.txt; marker .used.file.DR2810.
+      Inventory: Input/Info/README.md and card_inventory.json.
+    physical:
+      brand: Samsung
+      model: EVO Plus
+      capacity: 256GB
+      photo: "Input/SD card/IMG_3202.heic"
+    card_reader:
+      brand: Ugreen
+      model: CM265
+      sku: "35622"
+      url: https://market.yandex.ru/cc/BmB3vM
+      interface: USB-C
+      rated: USB 3.1 Gen1 5Gb/s (~170 MB/s)
+      negotiated_link: 5 Gb/s
+      measured_read: ~120 MB/s
+      host: MacBook Air M3 Thunderbolt/USB4 40Gb/s port
+
+  - id: ext_ssd_xs2000
+    name: Kingston XS2000 external SSD (media root)
+    type: file
+    path: "/Volumes/K-DATA-2/AutoPilot"
+    auth: none
+    enabled: true
+    notes: >
+      Heavy media only (staged clips, bench out, trips, dual). Metrics/UI stay in repo Output/Bench/.
+      Fail if K-DATA-2 not mounted — no fallback to internal SSD or ~/Library/Caches.
+      Override for tests: AUTOPILOT_MEDIA_ROOT (must already exist).
+      Layout and disk facts: Input/Ext SSD/README.md.
+    physical:
+      brand: Kingston
+      model: XS2000
+      capacity: 512GB
+      photo: "Input/Ext SSD/IMG_3204.heic"
+    volume:
+      label: K-DATA-2
+      filesystem: ExFAT
+      partition_size: ~256GB
+      mount: "/Volumes/K-DATA-2"
+      negotiated_link: 10 Gb/s USB SuperSpeed+
+      driver: none (macOS built-in)
+
+  - id: doc_1
+    name: Fora Soft — шпаргалка пайплайна транскодинга
+    type: internet            # api | feed | database | file | scrape
+    url: https://fora-soft.ru/materialy/transcoding-pipeline-cheat-sheet
+    auth: none
+    notes: >
+      PDF A4: demux→decode→filter→encode→mux; remux vs transcode;
+      ошибка #2 — не мешать CPU и GPU стадии: одно устройство на весь пайплайн
+      (иначе кадры гоняются через PCIe между системной и GPU-памятью).
+      В ffmpeg: -hwaccel cuda -hwaccel_output_format cuda + scale_npp + h264_nvenc
+      держит NVDEC→filter→NVENC в GPU VRAM без копий в host RAM.
+      PDF: /materialy/transcoding-pipeline-cheat-sheet.pdf
+      Спутник: doc_2 (урок 5.8).
+    enabled: true
+
+  - id: doc_2
+    name: Fora Soft — пайплайн транскодинга вглубь
+    type: internet
+    url: https://fora-soft.ru/kursy/video-encoding/containers-and-pipeline/payplayn-transkodinga-decode-filter-encode-mux
+    auth: none
+    notes: >
+      Урок курса video-encoding (5.8): demux→decode→filter→encode→mux,
+      типы данных между стадиями, threading FFmpeg 7, ABR-пример,
+      типичные ошибки включая смешение CPU/GPU. Шпаргалка: doc_1.
+    enabled: true

@@ -1,0 +1,57 @@
+{
+  "updated_at": "2026-09-19T15:52:33Z",
+  "card_id": "fb6fffde-fc76-4eca-8c5e-4fa4c5253da6",
+  "label": null,
+  "clip_signature": {
+    "types": {
+      "Normal": {
+        "cameras": {
+          "Front": {
+            "files": 463,
+            "first": "NO20260814-200515-070984F.MP4",
+            "last": "NO20260815-235123-071467F.MP4"
+          },
+          "Back": {
+            "files": 464,
+            "first": "NO20260814-200515-070984B.MP4",
+            "last": "NO20260815-235123-071467B.MP4"
+          }
+        },
+        "total_files": 927
+      },
+      "Event": {
+        "cameras": {
+          "Front": {
+            "files": 179,
+            "first": "EV20260308-213106-035088F.MP4",
+            "last": "EV20260815-232924-071444F.MP4"
+          },
+          "Back": {
+            "files": 179,
+            "first": "EV20260308-213106-035088B.MP4",
+            "last": "EV20260815-232924-071444B.MP4"
+          }
+        },
+        "total_files": 358
+      },
+      "Parking": {
+        "cameras": {
+          "Front": {
+            "files": 254,
+            "first": "PA20250107-160409-010709F.MP4",
+            "last": "PA20260815-142603-071334F.MP4"
+          },
+          "Back": {
+            "files": 254,
+            "first": "PA20250107-160409-010709B.MP4",
+            "last": "PA20260815-142603-071334B.MP4"
+          }
+        },
+        "total_files": 508
+      }
+    },
+    "fingerprint": "Normal:463+464@NO20260814-200515-070984F.MP4/NO20260815-235123-071467F.MP4|Event:179+179@EV20260308-213106-035088F.MP4/EV20260815-232924-071444F.MP4|Parking:254+254@PA20250107-160409-010709F.MP4/PA20260815-142603-071334F.MP4",
+    "total_clips": 1793
+  },
+  "uploaded_trips": 6
+}

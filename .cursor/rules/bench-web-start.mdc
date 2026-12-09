@@ -1,0 +1,16 @@
+---
+description: How to start/restart bench_web and verify it is actually up
+globs: scripts/bench_web.py, Output/Bench/**
+alwaysApply: false
+---
+
+# bench_web start
+
+- Never start with shell `&` — process dies when the agent shell exits.
+- Fresh start (kills old pidfile/port first): `./scripts/open_bench_web.sh` or `python3 scripts/bench_web.py --restart --open --port 8791`
+- Reuse if already up: `python3 scripts/bench_web.py --ensure --port 8791`
+- Before telling the user the server is up, verify all of:
+  - process alive (`pgrep -fl bench_web.py` / pidfile `ps`)
+  - port listening (`lsof -nP -iTCP:8791 -sTCP:LISTEN`)
+  - `curl http://127.0.0.1:8791/bench.html` → HTTP 200
+- Pidfile alone is not proof. On failure read `Output/Bench/bench_web.log`.

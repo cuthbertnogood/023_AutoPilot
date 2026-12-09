@@ -1,0 +1,27 @@
+---
+description: Project standard for Cursor plan files
+alwaysApply: true
+---
+
+# Project Plans Location
+
+For this project, store and look for Cursor plan files in:
+
+`.cursor/plans`
+
+When creating or updating implementation plans, write Markdown plan files with the `.plan.md` suffix **directly** into that directory (prefer `Write` / edit there, not only the global CreatePlan store).
+
+## Sync
+
+Hook `.cursor/hooks/sync_cursor_plans.py` keeps `~/.cursor/plans/*.plan.md` and `.cursor/plans/*.plan.md` aligned.
+
+- Events: `afterFileEdit` (only the edited plan), plus `sessionStart`, `stop`, `sessionEnd` (full pass).
+- Import into the repo only when the global file belongs to this workspace (absolute path, folder name `023_AutoPilot`, or project markers).
+- A newer local plan is copied back to `~/.cursor/plans` when the global file belongs here or both copies share the same frontmatter `name:`. Otherwise a foreign global plan is left untouched. The newer mtime wins.
+- Opt-out: `SYNC_CURSOR_PLANS=0`.
+
+Full procedure: [`docs/PROJECT_CONFIGURATION.md`](../../docs/PROJECT_CONFIGURATION.md).
+
+Do not create duplicate plan files in the repository root or ad hoc `plans/` directories unless the user explicitly asks for a different location.
+
+If a plan still exists only under `~/.cursor/plans/` and the hook did not pick it up, copy or rewrite it into `.cursor/plans` before continuing work from that plan.

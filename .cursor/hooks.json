@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": ".cursor/hooks/sync_cursor_plans.py",
+        "timeout": 30
+      }
+    ],
+    "stop": [
+      {
+        "command": ".cursor/hooks/sync_cursor_plans.py",
+        "timeout": 30
+      }
+    ],
+    "sessionEnd": [
+      {
+        "command": ".cursor/hooks/sync_cursor_plans.py",
+        "timeout": 30
+      }
+    ],
+    "afterFileEdit": [
+      {
+        "command": ".cursor/hooks/sync_cursor_plans.py",
+        "timeout": 30
+      }
+    ]
+  }
+}

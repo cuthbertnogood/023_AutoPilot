@@ -1,0 +1,86 @@
+{
+  "measured_at": "2026-12-09T06:25:45Z",
+  "device": "Kingston XS2000 500GB (SXS2000/500G)",
+  "usb": {
+    "vendor": "0x0951",
+    "product": "0x176b",
+    "serial": "50026B7282DC6B6B",
+    "link_speed_Gb_s": 10,
+    "power_allocated_W": 4.48
+  },
+  "volume": {
+    "name": "K-DATA-2",
+    "path": "/Volumes/K-DATA-2",
+    "fs": "ExFAT",
+    "device_node": "/dev/disk5s2",
+    "workdir": "/Volumes/K-DATA-2/AutoPilot"
+  },
+  "host": {
+    "model_id": "Mac15,12",
+    "chip": "Apple M3",
+    "memory_GB": 8
+  },
+  "method": {
+    "size_GiB": 1,
+    "block_MiB": 8,
+    "passes": 3,
+    "write": "sequential os.write + fsync (zeros)",
+    "read": "sequential os.read with fcntl(F_NOCACHE)",
+    "conditions": "Spotlight indexing disabled on K-DATA-2 and K-DATA during test; same physical disk5 has other volumes",
+    "units": "MB/s = decimal 1e6; MiB/s = binary"
+  },
+  "write": [
+    {
+      "bytes": 1073741824,
+      "sec": 22.619,
+      "MB_s": 47.5,
+      "MiB_s": 45.3
+    },
+    {
+      "bytes": 1073741824,
+      "sec": 32.076,
+      "MB_s": 33.5,
+      "MiB_s": 31.9
+    },
+    {
+      "bytes": 1073741824,
+      "sec": 24.935,
+      "MB_s": 43.1,
+      "MiB_s": 41.1
+    }
+  ],
+  "read_uncached": [
+    {
+      "bytes": 1073741824,
+      "sec": 1.193,
+      "MB_s": 899.8,
+      "MiB_s": 858.1
+    },
+    {
+      "bytes": 1073741824,
+      "sec": 1.191,
+      "MB_s": 901.7,
+      "MiB_s": 859.9
+    },
+    {
+      "bytes": 1073741824,
+      "sec": 1.167,
+      "MB_s": 919.9,
+      "MiB_s": 877.3
+    }
+  ],
+  "summary": {
+    "write_avg_MB_s": 41.4,
+    "write_min_MB_s": 33.5,
+    "write_max_MB_s": 47.5,
+    "read_uncached_avg_MB_s": 907.1,
+    "read_uncached_min_MB_s": 899.8,
+    "read_uncached_max_MB_s": 919.9
+  },
+  "notes": [
+    "Read ~ saturates USB 10 Gb/s (~1 GB/s).",
+    "Write on this Mac/ExFAT path measured far below XS2000 datasheet and below internal NVMe; treat as observed ops limit for AutoPilot outputs on K-DATA-2.",
+    "Earlier samples with Spotlight on were similar (~30-60 MB/s write); read stayed ~870-1000 MB/s.",
+    "Internal APFS reference (same host, 512 MiB write+fsync): ~1166 MB/s."
+  ]
+}

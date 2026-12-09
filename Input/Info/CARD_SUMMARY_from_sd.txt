@@ -1,0 +1,23 @@
+70mai SD card inventory
+=======================
+Updated: 2026-09-19T15:51:32Z
+Card:    /Volumes/NO NAME
+
+Import merge (host video/Output/):
+  merged 2, skipped 0, failed 0, pending 468
+  last run: 2026-09-19T15:29:24Z
+
+=== Parking ===
+Clips: Front 254, Back 254
+Period: 2025-01-07 16:04:09 -> 2026-08-15 14:26:03
+Trips (sessions): 1
+2-cam duration: 2h 02m 01s
+YouTube chunks (~120 min): 1
+
+Trips:
+   1. 2025-01-07 16:04:09 -> 2025-01-07 18:06:10  (2h 02m 01s, 254 clips)  -> https://youtu.be/d3QgxdpcMb8
+
+YouTube links: 508/508 clip(s) mapped to uploads
+
+
+Portable data: .70mai/auth (OAuth), .70mai/publish (YouTube state), .70mai/import (this file).

@@ -1,0 +1,252 @@
+{
+  "collected_at": "20261208T235547Z",
+  "host_machine": {
+    "system": "Darwin",
+    "machine": "arm64",
+    "ffmpeg": "/opt/homebrew/bin/ffmpeg",
+    "mp4_merge": "/Users/cuthbert/work/cursor/023_AutoPilot/Input/Bench/bin/mp4_merge"
+  },
+  "host_load": {
+    "stage": {
+      "samples": 182,
+      "cpu_busy_pct": {
+        "avg": 32.15,
+        "max": 72.62,
+        "min": 18.17
+      },
+      "mem_used_gb": {
+        "avg": 4.85,
+        "max": 5.21,
+        "min": 4.68
+      },
+      "mem_used_pct": {
+        "avg": 56.47,
+        "max": 60.66,
+        "min": 54.51
+      },
+      "mem_compressed_gb": {
+        "avg": 0.39,
+        "max": 0.55,
+        "min": 0.33
+      },
+      "disk_mb_s": {
+        "avg": 119.84,
+        "max": 123.63,
+        "min": 0.0
+      },
+      "sd_mb_s": {
+        "avg": 119.84,
+        "max": 123.63,
+        "min": 0.0
+      },
+      "ssd_mb_s": {
+        "avg": 152.5,
+        "max": 342.24,
+        "min": 0.0
+      },
+      "volume_used_pct": {
+        "avg": 65.44,
+        "max": 70.69,
+        "min": 60.39
+      },
+      "volume_free_gb": {
+        "avg": 78.9,
+        "max": 90.42,
+        "min": 66.91
+      },
+      "volume_total_gb": {
+        "avg": 228.27,
+        "max": 228.27,
+        "min": 228.27
+      },
+      "disk": "disk4",
+      "disk_iostat": "disk4",
+      "disk_secondary": "disk3",
+      "disk_secondary_iostat": "disk0",
+      "watch_path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work",
+      "duration_s": 209.3,
+      "copy_mb_s_avg": 126.42,
+      "copy_mb_s_max": 128.84,
+      "copy_mb_s_min": 121.27,
+      "clips_copied": 104,
+      "clips_reused": 0
+    },
+    "ffmpeg": {
+      "samples": 90,
+      "cpu_busy_pct": {
+        "avg": 28.07,
+        "max": 48.06,
+        "min": 15.2
+      },
+      "mem_used_gb": {
+        "avg": 4.85,
+        "max": 5.14,
+        "min": 4.08
+      },
+      "mem_used_pct": {
+        "avg": 56.47,
+        "max": 59.86,
+        "min": 47.49
+      },
+      "mem_compressed_gb": {
+        "avg": 0.56,
+        "max": 0.69,
+        "min": 0.35
+      },
+      "disk_mb_s": {
+        "avg": 859.09,
+        "max": 1742.96,
+        "min": 0.0
+      },
+      "sd_mb_s": {},
+      "ssd_mb_s": {},
+      "volume_used_pct": {
+        "avg": 77.88,
+        "max": 80.37,
+        "min": 70.69
+      },
+      "volume_free_gb": {
+        "avg": 50.49,
+        "max": 66.91,
+        "min": 44.8
+      },
+      "volume_total_gb": {
+        "avg": 228.27,
+        "max": 228.27,
+        "min": 228.27
+      },
+      "disk": "disk3",
+      "disk_iostat": "disk0",
+      "watch_path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work",
+      "duration_s": 104.41
+    },
+    "mp4_merge": {
+      "samples": 107,
+      "cpu_busy_pct": {
+        "avg": 24.59,
+        "max": 60.81,
+        "min": 12.35
+      },
+      "mem_used_gb": {
+        "avg": 4.47,
+        "max": 5.08,
+        "min": 4.23
+      },
+      "mem_used_pct": {
+        "avg": 52.08,
+        "max": 59.14,
+        "min": 49.28
+      },
+      "mem_compressed_gb": {
+        "avg": 0.57,
+        "max": 0.61,
+        "min": 0.53
+      },
+      "disk_mb_s": {
+        "avg": 384.14,
+        "max": 1715.73,
+        "min": 0.0
+      },
+      "sd_mb_s": {},
+      "ssd_mb_s": {},
+      "volume_used_pct": {
+        "avg": 86.62,
+        "max": 91.18,
+        "min": 80.37
+      },
+      "volume_free_gb": {
+        "avg": 30.54,
+        "max": 44.8,
+        "min": 20.13
+      },
+      "volume_total_gb": {
+        "avg": 228.27,
+        "max": 228.27,
+        "min": 228.27
+      },
+      "disk": "disk3",
+      "disk_iostat": "disk0",
+      "watch_path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work",
+      "duration_s": 129.29
+    },
+    "_meta": {
+      "series_bundle": "host_series/results_20261208T235547Z.json",
+      "series_latest": "host_series/series_latest.json",
+      "web_series": "host/series_latest.json"
+    }
+  },
+  "input": {
+    "mount": "/Volumes/NO NAME",
+    "camera": "Front",
+    "run": 1,
+    "clips": 104,
+    "seq_first": 85296,
+    "seq_last": 85399,
+    "first": "NO20261205-162952-085296F.MP4",
+    "last": "NO20261206-075525-085399F.MP4",
+    "bytes": 26493391024,
+    "source_duration_sec_sum": 6120.064
+  },
+  "stage": {
+    "seconds": 209.57,
+    "MB_s": 126.42,
+    "skipped": false,
+    "dir": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work/staged",
+    "sd_disk": "disk4",
+    "ssd_disk": "disk3",
+    "copy_mb_s_avg": 126.42,
+    "copy_mb_s_max": 128.84,
+    "copy_mb_s_min": 121.27,
+    "clips_copied": 104,
+    "clips_reused": 0
+  },
+  "ffmpeg": {
+    "seconds": 104.43,
+    "MB_s": 253.7,
+    "out_bytes": 23720135135,
+    "duration_sec": 6120.063874,
+    "cmd": [
+      "ffmpeg",
+      "-hide_banner",
+      "-loglevel",
+      "error",
+      "-y",
+      "-f",
+      "concat",
+      "-safe",
+      "0",
+      "-i",
+      "/var/folders/s1/zm4yglx54vj7310ysjqjm7zw0000gn/T/tmp7vpf4fqm.ffconcat",
+      "-c",
+      "copy",
+      "-movflags",
+      "+faststart",
+      "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work/out/ffmpeg_run1_104.mp4"
+    ],
+    "path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work/out/ffmpeg_run1_104.mp4"
+  },
+  "mp4_merge": {
+    "seconds": 129.494,
+    "MB_s": 204.59,
+    "out_bytes": 26490391366,
+    "duration_sec": 6120.0,
+    "cmd": [
+      "/Users/cuthbert/work/cursor/023_AutoPilot/Input/Bench/bin/mp4_merge",
+      "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work/staged/NO20261205-162952-085296F.MP4",
+      "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work/staged/NO20261205-163052-085297F.MP4",
+      "\u2026",
+      "--out",
+      "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work/out/mp4merge_run1_104.mp4"
+    ],
+    "path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work/out/mp4merge_run1_104.mp4"
+  },
+  "winner_merge": "ffmpeg",
+  "speedup_mp4_merge_vs_ffmpeg": 0.806,
+  "bench_total": {
+    "elapsed_s": 449.923,
+    "stage_s": 209.57,
+    "ffmpeg_s": 104.43,
+    "mp4_merge_s": 129.494,
+    "sum_phases_s": 443.494
+  }
+}

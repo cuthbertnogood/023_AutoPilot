@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Bench — mp4_merge vs ffmpeg</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --panel: #1a2332;
+    --muted: #8b9bb4;
+    --text: #e7ecf3;
+    --line: #243044;
+    --accent: #5dade2;
+    --ok: #58d68d;
+    --warn: #f5b041;
+    --ffmpeg: #5dade2;
+    --merge: #af7ac5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 1.25rem 1.5rem 3rem;
+    font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.45;
+  }
+  h1 { margin: 0 0 .25rem; font-size: 1.45rem; }
+  .sub { color: var(--muted); font-size: .85rem; margin-bottom: 1rem; }
+  .cards {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: .75rem; margin-bottom: 1rem;
+  }
+  .card {
+    background: var(--panel); border-radius: 8px; padding: .75rem 1rem;
+  }
+  .card .k { color: var(--muted); font-size: .78rem; }
+  .card .v { font-size: 1.1rem; font-weight: 650; margin-top: .15rem; font-variant-numeric: tabular-nums; }
+  .card.winner .v { color: var(--ok); }
+  .phase { text-transform: uppercase; font-size: .95rem; letter-spacing: .04em; }
+  .phase.done { color: var(--ok); }
+  .phase.error { color: #ec7063; }
+  .panel {
+    background: var(--panel); border-radius: 10px; padding: .9rem 1rem 1rem;
+    margin-bottom: 1rem;
+  }
+  .panel h2 { margin: 0 0 .75rem; font-size: 1rem; font-weight: 650; }
+  .step { margin-bottom: 1rem; }
+  .step-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: .82rem; margin-bottom: .35rem;
+  }
+  .step-name { font-weight: 600; }
+  .step-name.staging { color: var(--warn); }
+  .step-name.ffmpeg { color: var(--ffmpeg); }
+  .step-name.mp4_merge { color: var(--merge); }
+  .step-meta { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .bar {
+    height: 10px; background: var(--line); border-radius: 5px; overflow: hidden;
+  }
+  .bar > i {
+    display: block; height: 100%; width: 0%; border-radius: 5px;
+    background: var(--accent); transition: width .25s ease;
+  }
+  .bar.staging > i { background: var(--warn); }
+  .bar.ffmpeg > i { background: var(--ffmpeg); }
+  .bar.mp4_merge > i { background: var(--merge); }
+  .compare {
+    display: grid; grid-template-columns: 1fr 1fr; gap: .75rem;
+  }
+  @media (max-width: 560px) { .compare { grid-template-columns: 1fr; } }
+  .tool {
+    background: #15202b; border-radius: 8px; padding: .65rem .8rem; font-size: .82rem;
+  }
+  .tool h3 { margin: 0 0 .4rem; font-size: .78rem; color: var(--muted); font-weight: 600; }
+  .tool .big { font-size: 1.25rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .detail { font-size: .78rem; color: var(--muted); margin-top: .25rem; word-break: break-all; }
+  table.host { width: 100%; border-collapse: collapse; font-size: .78rem; margin-top: .5rem; }
+  table.host th, table.host td { text-align: left; padding: .3rem .45rem; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  table.host th { color: var(--muted); font-weight: 600; }
+  table.host td.num { text-align: right; }
+  .host-live { font-size: .82rem; color: #c5d0de; margin-bottom: .5rem; }
+  .warn-cpu { color: var(--warn); }
+  .note {
+    background: #15202b; border-left: 3px solid var(--accent);
+    padding: .55rem .8rem; font-size: .82rem; color: #c5d0de;
+  }
+  .head-row {
+    display: flex; flex-wrap: wrap; align-items: flex-start;
+    justify-content: space-between; gap: .75rem; margin-bottom: .25rem;
+  }
+  .btn-restart {
+    font: inherit; font-size: .82rem; font-weight: 600;
+    padding: .45rem .85rem; border-radius: 8px; border: 1px solid #3d5a80;
+    background: #243044; color: var(--text); cursor: pointer;
+  }
+  .btn-restart:hover:not(:disabled) { background: #2d3d56; border-color: var(--accent); }
+  .btn-restart:disabled { opacity: .55; cursor: wait; }
+  .btn-pause { border-color: #7d6608; background: #2a2418; }
+  .btn-pause:hover:not(:disabled) { border-color: var(--warn); }
+  .btn-pause.active { background: #3d3218; color: var(--warn); }
+  .head-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  .order-box {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .55rem;
+    background: #15202b; border: 1px solid var(--line); border-radius: 8px;
+    padding: .35rem .55rem; font-size: .78rem;
+  }
+  .order-box .k { color: var(--muted); }
+  .seg {
+    font: inherit; font-size: .78rem; font-weight: 650;
+    padding: .28rem .55rem; border-radius: 6px; border: 1px solid #3d5a80;
+    background: #243044; color: var(--muted); cursor: pointer;
+  }
+  .seg:hover { border-color: var(--accent); color: var(--text); }
+  .seg.active.ffmpeg { background: #1a3348; border-color: var(--ffmpeg); color: var(--ffmpeg); }
+  .seg.active.mp4_merge { background: #2a1f38; border-color: var(--merge); color: var(--merge); }
+  .seg.toggle.active { background: #1a3a2a; border-color: #27ae60; color: #7dcea0; }
+  .live-now {
+    background: #15202b; border-radius: 10px; padding: .75rem 1rem;
+    margin-bottom: 1rem; border: 1px solid var(--line); font-size: .88rem;
+  }
+  .live-now.stale { border-color: #c0392b; background: #2a1a1a; }
+  .live-now.ok-active { border-color: #27ae60; }
+  .live-now .row1 { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+  .live-dot {
+    width: 9px; height: 9px; border-radius: 50%; background: var(--muted);
+    flex-shrink: 0;
+  }
+  .live-now.ok-active .live-dot { background: var(--ok); animation: pulse 1.2s ease-in-out infinite; }
+  .live-now.stale .live-dot { background: #ec7063; animation: none; }
+  @keyframes pulse { 50% { opacity: .35; transform: scale(.85); } }
+  .live-label { color: var(--muted); font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; }
+  .live-text { font-weight: 650; flex: 1; min-width: 12rem; }
+  .live-meta { color: var(--muted); font-size: .78rem; font-variant-numeric: tabular-nums; }
+  .live-warn { color: #ec7063; font-size: .78rem; margin-top: .35rem; }
+  .host-charts { display: grid; gap: 1rem; margin-top: .75rem; }
+  .host-chart { background: #15202b; border-radius: 8px; padding: .5rem; overflow-x: auto; }
+  .host-chart h3 { margin: 0 0 .35rem; font-size: .78rem; color: var(--muted); font-weight: 600; }
+  .host-chart img { display: block; max-width: 100%; height: auto; border-radius: 4px; }
+  .host-chart .stats { font-size: .72rem; color: var(--muted); margin-top: .35rem; line-height: 1.4; }
+  .host-chart canvas.live-spark {
+    display: block; width: 100%; height: 140px; border-radius: 4px; background: #0f1419;
+  }
+</style>
+</head>
+<body>
+  <div class="head-row">
+    <h1 style="margin:0">Bench: mp4_merge vs ffmpeg</h1>
+    <div class="head-actions">
+      <div class="order-box" title="Какой merge идёт первым после копирования с SD">
+        <span class="k">Первым после stage:</span>
+        <button type="button" class="seg ffmpeg" id="btn-first-ffmpeg" data-first="ffmpeg">ffmpeg</button>
+        <button type="button" class="seg mp4_merge" id="btn-first-merge" data-first="mp4_merge">mp4_merge</button>
+      </div>
+      <div class="order-box" title="Перед каждым merge — полная копия с SD (одинаковый page cache)">
+        <button type="button" class="seg toggle" id="btn-restage-each">SD перед каждым</button>
+      </div>
+      <button type="button" class="btn-restart btn-pause" id="btn-pause" title="Пауза: копирование/merge и замеры CPU/RAM/диска">
+        Пауза
+      </button>
+      <button type="button" class="btn-restart" id="btn-restart" title="Убить текущий прогон, удалить staged/out, запустить снова">
+        Перезапуск бенча
+      </button>
+    </div>
+  </div>
+  <div class="sub" id="subtitle">ожидание status.json…</div>
+  <div class="live-now" id="live-now">
+    <div class="row1">
+      <span class="live-dot" aria-hidden="true"></span>
+      <span class="live-label">Сейчас</span>
+      <span class="live-text" id="live-text">—</span>
+      <span class="live-meta" id="live-meta"></span>
+    </div>
+    <div class="live-warn" id="live-warn" hidden></div>
+  </div>
+  <div class="cards" id="cards"></div>
+  <div class="panel">
+    <div class="step-head" style="margin-bottom:.5rem">
+      <h2 style="margin:0">Прогресс</h2>
+      <span class="step-meta" id="total-elapsed">суммарно: —</span>
+    </div>
+    <div class="step" id="step-stage">
+      <div class="step-head">
+        <span class="step-name staging">Stage SD → SSD</span>
+        <span class="step-meta" id="meta-stage">—</span>
+      </div>
+      <div class="bar staging"><i id="bar-stage"></i></div>
+      <div class="detail" id="detail-stage"></div>
+    </div>
+    <div id="merge-steps">
+      <div class="step" id="step-ffmpeg">
+        <div class="step-head">
+          <span class="step-name ffmpeg">ffmpeg · -c copy</span>
+          <span class="step-meta" id="meta-ffmpeg">—</span>
+        </div>
+        <div class="bar ffmpeg"><i id="bar-ffmpeg"></i></div>
+      </div>
+      <div class="step" id="step-merge">
+        <div class="step-head">
+          <span class="step-name mp4_merge">mp4_merge</span>
+          <span class="step-meta" id="meta-merge">—</span>
+        </div>
+        <div class="bar mp4_merge"><i id="bar-merge"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Нагрузка хоста (CPU · RAM · диск)</h2>
+    <div class="host-live" id="host-live">—</div>
+    <table class="host" id="host-table">
+      <thead><tr>
+        <th>Фаза</th><th class="num">CPU avg/max</th><th class="num">RAM avg/max GB</th>
+        <th class="num">RAM %</th><th class="num">SD read</th><th class="num">SSD write</th>
+        <th class="num">Диск MB/s</th><th class="num">Свободно</th><th>disk</th>
+      </tr></thead>
+      <tbody id="host-rows"></tbody>
+    </table>
+    <div class="host-charts" id="host-charts"></div>
+  </div>
+  <div class="panel">
+    <h2>Сравнение merge</h2>
+    <div class="compare" id="compare"></div>
+  </div>
+  <div class="note" id="note"></div>
+<script>
+const PHASE_RU = {
+  idle: "ожидание",
+  restarting: "перезапуск",
+  paused: "пауза",
+  staging: "копирование с SD",
+  ffmpeg: "ffmpeg concat",
+  mp4_merge: "mp4_merge",
+  done: "готово",
+  error: "ошибка",
+};
+
+/** status.json phase → chart / host_stats key */
+const PHASE_CHART_ID = {
+  staging: "stage",
+  ffmpeg: "ffmpeg",
+  mp4_merge: "mp4_merge",
+};
+
+const liveHostSeries = { stage: [], ffmpeg: [], mp4_merge: [] };
+let liveHostSession = null;
+
+function mapHostSeriesRow(p) {
+  return {
+    t_s: Number(p.t_s) || 0,
+    cpu: Number(p.cpu_busy_pct) || 0,
+    ram: Number(p.mem_used_gb) || 0,
+    sd: p.sd_mb_s != null ? Number(p.sd_mb_s) : Number(p.disk_mb_s) || 0,
+    ssd: p.ssd_mb_s != null ? Number(p.ssd_mb_s) : 0,
+  };
+}
+
+function recordLiveHost(st) {
+  if (st?.paused) return;
+  if (st.bench_session && st.bench_session !== liveHostSession) {
+    liveHostSession = st.bench_session;
+    liveHostSeries.stage = [];
+    liveHostSeries.ffmpeg = [];
+    liveHostSeries.mp4_merge = [];
+  }
+  const hl = st?.host_live;
+  if (hl?.phase && Array.isArray(hl.series) && hl.series.length) {
+    liveHostSeries[hl.phase] = hl.series.map(mapHostSeriesRow);
+    return;
+  }
+  if (!st?.host || !st?.phase) return;
+  const id = PHASE_CHART_ID[st.phase];
+  if (!id) return;
+}
+
+function drawHostSpark(canvas, points, durationHint) {
+  if (!canvas || points.length < 2) return;
+  const sorted = [...points].sort((a, b) => a.t_s - b.t_s);
+  const tMax = Math.max(
+    durationHint || 0,
+    sorted[sorted.length - 1].t_s,
+    1
+  );
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth || 400;
+  const h = canvas.clientHeight || 140;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = "#0f1419";
+  ctx.fillRect(0, 0, w, h);
+  const bands = [
+    { key: "cpu", color: "#f5b041", label: "CPU%", scale: v => v },
+    { key: "ram", color: "#5dade2", label: "RAM GB", scale: v => v },
+    { key: "sd", color: "#58d68d", label: "SD", scale: v => v },
+    { key: "ssd", color: "#48c9b0", label: "SSD", scale: v => v },
+  ];
+  const rowH = h / bands.length;
+  const x0 = 44;
+  const plotW = w - 52;
+  ctx.strokeStyle = "#243044";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(x0, 18);
+  ctx.lineTo(x0 + plotW, 18);
+  ctx.stroke();
+  ctx.fillStyle = "#8b9bb4";
+  ctx.font = "9px system-ui";
+  ctx.fillText("0s", x0, h - 2);
+  ctx.fillText(Math.round(tMax) + "s", x0 + plotW - 20, h - 2);
+  bands.forEach((band, bi) => {
+    const vals = sorted.map(p => band.scale(p[band.key])).filter(v => v >= 0);
+    if (!vals.length) return;
+    const lo = 0;
+    let hi = Math.max(...vals, 1);
+    if (band.key === "cpu") hi = 100;
+    const y0 = bi * rowH + 4;
+    const rh = rowH - 8;
+    ctx.fillStyle = "#8b9bb4";
+    ctx.font = "10px system-ui";
+    ctx.fillText(band.label, 4, y0 + 10);
+    ctx.beginPath();
+    sorted.forEach((p, i) => {
+      const x = x0 + (p.t_s / tMax) * plotW;
+      const v = band.scale(p[band.key]);
+      const y = y0 + rh - ((v - lo) / (hi - lo)) * rh;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = band.color;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+  });
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function pct(n) {
+  if (n == null || Number.isNaN(n)) return 0;
+  return Math.max(0, Math.min(100, n));
+}
+
+function fmtGb(b) {
+  if (!b) return "—";
+  return (b / 1e9).toFixed(2) + " GB";
+}
+
+function fmtMbS(v) {
+  if (v == null) return "—";
+  return Number(v).toFixed(1) + " MB/s";
+}
+
+function fmtSec(s) {
+  if (s == null) return "—";
+  return Number(s).toFixed(2) + " s";
+}
+
+function fmtDuration(sec) {
+  if (sec == null || Number.isNaN(sec)) return "—";
+  const s = Math.max(0, Math.floor(Number(sec)));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const r = s % 60;
+  if (h > 0) return `${h}ч ${m}м ${r}с`;
+  if (m > 0) return `${m}м ${r}с`;
+  return `${r}с`;
+}
+
+function fallbackActivity(st) {
+  if (!st) return "—";
+  if (st.activity) return st.activity;
+  const ph = st.phase;
+  if (ph === "staging" && st.stage) {
+    const s = st.stage;
+    return `Копирование с SD: ${s.i || 0}/${s.n || "?"}${s.current_name ? " · " + s.current_name : ""}`;
+  }
+  if (ph === "ffmpeg" && st.ffmpeg?.state === "running") {
+    const f = st.ffmpeg;
+    return ["ffmpeg concat −c copy", f.pct != null ? f.pct.toFixed(0) + "%" : null, f.elapsed_s != null ? Math.round(f.elapsed_s) + " с" : null]
+      .filter(Boolean).join(" · ");
+  }
+  if (ph === "mp4_merge" && st.mp4_merge?.state === "running") {
+    const m = st.mp4_merge;
+    return ["mp4_merge", m.pct != null ? m.pct.toFixed(0) + "%" : null, m.elapsed_s != null ? Math.round(m.elapsed_s) + " с" : null]
+      .filter(Boolean).join(" · ");
+  }
+  return PHASE_RU[ph] || ph || "—";
+}
+
+function updatePauseButton(st, live) {
+  const btn = document.getElementById("btn-pause");
+  if (!btn) return;
+  const paused = st?.paused || live?.paused;
+  btn.textContent = paused ? "Продолжить" : "Пауза";
+  btn.classList.toggle("active", !!paused);
+  const busy = st?.phase && !["done", "error", "idle", "restarting"].includes(st.phase);
+  btn.disabled = !busy;
+}
+
+async function togglePause() {
+  const btn = document.getElementById("btn-pause");
+  btn.disabled = true;
+  try {
+    const r = await fetch("/api/bench/pause", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || r.statusText);
+    btn.textContent = data.paused ? "Продолжить" : "Пауза";
+    btn.classList.toggle("active", !!data.paused);
+    tick();
+  } catch (e) {
+    document.getElementById("note").textContent = "Пауза: " + e.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+document.getElementById("btn-pause").addEventListener("click", togglePause);
+
+function renderLiveNow(st, live) {
+  const box = document.getElementById("live-now");
+  if (st?.paused || live?.paused) {
+    box.classList.add("stale");
+    box.classList.remove("ok-active");
+  }
+  const phase = st?.paused ? "paused" : (st?.phase ?? live?.phase ?? "idle");
+  const activity = st?.activity || live?.activity || fallbackActivity(st);
+  const age = live?.status_age_s;
+  const ageStr = age != null ? `обновление ${age < 1 ? "<1" : Math.round(age)} с назад` : "";
+  const pidStr = live?.runner_alive
+    ? `PID ${live.runner_pid}`
+    : (live?.runner_pid ? `PID ${live.runner_pid} (нет процесса)` : "процесс не запущен");
+
+  document.getElementById("live-text").textContent = activity;
+  document.getElementById("live-meta").textContent = [PHASE_RU[phase] || phase, ageStr, pidStr].filter(Boolean).join(" · ");
+
+  const warnEl = document.getElementById("live-warn");
+  if (st?.paused || live?.paused) {
+    warnEl.hidden = false;
+    warnEl.textContent = "⏸ Пауза — прогон и замеры остановлены. Нажмите «Продолжить».";
+  } else if (live?.stale) {
+    box.classList.add("stale");
+    box.classList.remove("ok-active");
+    warnEl.hidden = false;
+    warnEl.textContent =
+      "Статус не обновляется — бенч, похоже, остановлен. Нажмите «Перезапуск бенча» или смотрите bench_run.log.";
+    if (live.log_tail) warnEl.textContent += " Лог: " + live.log_tail;
+  } else if (live?.is_active && live?.runner_alive) {
+    box.classList.add("ok-active");
+    box.classList.remove("stale");
+    warnEl.hidden = true;
+  } else {
+    box.classList.remove("stale", "ok-active");
+    warnEl.hidden = true;
+    if (phase === "done") {
+      document.getElementById("live-text").textContent = st?.activity || "Готово";
+    } else if (phase === "error") {
+      box.classList.add("stale");
+      warnEl.hidden = false;
+      warnEl.textContent = st?.error || "Ошибка в последнем прогоне";
+    }
+  }
+}
+
+function renderCards(st, res) {
+  const sum = st?.result_summary;
+  const inp = st?.input || res?.input || {};
+  const clips = inp.clips ?? st?.clips_total ?? res?.input?.clips ?? "—";
+  const bytes = st?.bytes_total ?? inp.bytes ?? res?.input?.bytes ?? 0;
+  const phase = st?.phase ?? "idle";
+  const winner = sum?.winner ?? res?.winner_merge ?? "—";
+  const speedup = sum?.speedup ?? res?.speedup_mp4_merge_vs_ffmpeg;
+  const stageDone = st?.stage_done || res?.stage || {};
+  const sdCopy = stageDone.copy_mb_s_avg ?? stageDone.MB_s;
+  const totalS = st?.total_elapsed_s ?? res?.bench_total?.elapsed_s ?? (
+    res?.bench_total ? res.bench_total.sum_phases_s : null
+  );
+
+  const items = [
+    ["Клипов", clips],
+    ["Объём", fmtGb(bytes)],
+    ["Суммарно", fmtDuration(totalS)],
+    ["SD → SSD", sdCopy != null ? fmtMbS(sdCopy) : (st?.stage_skipped ? "reuse" : "—")],
+    ["Фаза", PHASE_RU[phase] || phase],
+    ["Победитель", phase === "done" ? winner : "—"],
+    ["Ускорение", speedup != null && phase === "done" ? speedup + "×" : "—"],
+  ];
+  document.getElementById("cards").innerHTML = items.map(([k, v], i) =>
+    `<div class="card${i === 3 && winner !== "—" ? " winner" : ""}">` +
+    `<div class="k">${esc(k)}</div><div class="v${k === "Фаза" ? " phase " + esc(phase) : ""}">${esc(v)}</div></div>`
+  ).join("");
+
+  const sub = st?.updated_at
+    ? `run ${inp.run ?? "?"} · ${inp.camera ?? "Front"} · обновлено ${st.updated_at}`
+    : res?.collected_at
+      ? `последний замер ${res.collected_at} (idle)`
+      : "нет данных — запустите бенч с --open";
+  document.getElementById("subtitle").textContent = sub;
+  const te = document.getElementById("total-elapsed");
+  if (te) {
+    const bt = res?.bench_total;
+    const detail = bt && phase === "done"
+      ? ` · stage ${fmtDuration(bt.stage_s)} · ffmpeg ${fmtDuration(bt.ffmpeg_s)} · merge ${fmtDuration(bt.mp4_merge_s)}`
+      : "";
+    te.textContent = `суммарно: ${fmtDuration(totalS)}${st?.paused ? " · пауза" : ""}${detail}`;
+  }
+}
+
+function renderProgress(st) {
+  if (!st) return;
+  const phase = st.phase || "idle";
+  const stage = st.stage || {};
+  const ff = st.ffmpeg || {};
+  const mg = st.mp4_merge || {};
+  const total = st.bytes_total || 1;
+
+  const stagePct = stage.n ? (stage.i / stage.n) * 100 : (phase === "staging" ? 0 : phase !== "idle" ? 100 : 0);
+  document.getElementById("bar-stage").style.width = pct(stagePct) + "%";
+  const stageAvg = stage.copy_mb_s_avg ?? stage.MB_s;
+  const stageClip = stage.copy_mb_s_clip;
+  document.getElementById("meta-stage").textContent = stage.n
+    ? `${stage.i || 0}/${stage.n} · avg ${fmtMbS(stageAvg)}` +
+      (stageClip != null ? ` · clip ${fmtMbS(stageClip)}` : "") +
+      ` · ${fmtSec(stage.elapsed_s)}`
+    : (st.stage_skipped ? "reuse" : "—");
+  const disks = stage.sd_disk && stage.ssd_disk
+    ? `${stage.sd_iostat || stage.sd_disk} → ${stage.ssd_iostat || stage.ssd_disk}` +
+      (stage.sd_iostat && stage.sd_iostat !== stage.sd_disk ? " (SD)" : "") +
+      (stage.ssd_iostat && stage.ssd_iostat !== stage.ssd_disk ? " (SSD≈disk0)" : "") +
+      " · "
+    : "";
+  document.getElementById("detail-stage").textContent =
+    disks + (stage.current_name || "");
+
+  const ffPct = ff.pct != null ? ff.pct : (phase === "ffmpeg" ? (ff.out_bytes / total) * 100 : (phase === "done" || phase === "mp4_merge" ? 100 : 0));
+  document.getElementById("bar-ffmpeg").style.width = pct(ffPct) + "%";
+  document.getElementById("meta-ffmpeg").textContent = ff.state === "running"
+    ? `${fmtSec(ff.elapsed_s)} · ${fmtMbS(ff.MB_s)} · ${ffPct.toFixed(0)}%`
+    : (ff.seconds != null ? fmtSec(ff.seconds) + " · " + fmtMbS(ff.MB_s) : "—");
+
+  const mgPct = mg.pct != null ? mg.pct : (phase === "mp4_merge" ? (mg.out_bytes / total) * 100 : (phase === "done" ? 100 : 0));
+  document.getElementById("bar-merge").style.width = pct(mgPct) + "%";
+  document.getElementById("meta-merge").textContent = mg.state === "running"
+    ? `${fmtSec(mg.elapsed_s)} · ${fmtMbS(mg.MB_s)} · ${mgPct.toFixed(0)}%`
+    : (mg.seconds != null ? fmtSec(mg.seconds) + " · " + fmtMbS(mg.MB_s) : "—");
+}
+
+function statTriple(obj, key, suffix) {
+  if (!obj || !obj[key]) return "—";
+  const s = obj[key];
+  if (s.avg == null) return "—";
+  return `avg ${s.avg}${suffix} · max ${s.max}${suffix} · min ${s.min}${suffix}`;
+}
+
+function hostMetricLine(row, key, label, suffix) {
+  const m = row?.[key];
+  if (!m || m.avg == null) return "";
+  return `${label}: ${statTriple(row, key, suffix)}`;
+}
+
+function renderHostCharts(st, hostSeries, res) {
+  const el = document.getElementById("host-charts");
+  const phases = [
+    ["stage", "Stage SD → SSD"],
+    ["ffmpeg", "ffmpeg"],
+    ["mp4_merge", "mp4_merge"],
+  ];
+  // While a run is active, never mix in previous results_latest host_load
+  // (that caused "--skip-stage" + old ffmpeg numbers during a fresh copy).
+  const runActive = !!(st?.phase && !["done", "error", "idle"].includes(st.phase));
+  const hs = runActive
+    ? (st?.host_stats || {})
+    : (st?.host_stats || res?.host_load || {});
+  const bundle = hostSeries?.phases || {};
+  const activeId = PHASE_CHART_ID[st?.phase] || null;
+  const stageSkipped = !!(st?.stage_skipped || hs.stage?.skipped);
+
+  el.innerHTML = phases.map(([id, title]) => {
+    const row = hs[id] || (!runActive && bundle[id]?.stats) || {};
+    const pts = (!runActive && (bundle[id]?.series?.length ?? 0)) || row.series_points || 0;
+    if (id === "stage" && stageSkipped) {
+      return `<div class="host-chart"><h3>${esc(title)}</h3><div class="detail">stage пропущен (--skip-stage) — графика нет</div></div>`;
+    }
+    const livePts = liveHostSeries[id] || [];
+    let body;
+    if (pts > 1) {
+      body = `<img src="./host/${id}_latest.svg?${Date.now()}" alt="${esc(title)} graph" loading="lazy"/>`;
+    } else if (activeId === id && livePts.length >= 2) {
+      const dur = st?.host_live?.duration_s ?? livePts[livePts.length - 1]?.t_s ?? 0;
+      body = `<canvas class="live-spark" id="spark-${id}" aria-label="live ${esc(title)}"></canvas>` +
+        `<div class="detail">0…${Math.round(dur)} с · ${livePts.length} точек · слева старт, справа сейчас (SVG после фазы)</div>`;
+    } else if (activeId === id) {
+      body = "<div class=\"detail\">идёт замер… ждём точки для live-графика</div>";
+    } else if (activeId) {
+      const order = ["stage", "ffmpeg", "mp4_merge"];
+      body = order.indexOf(id) > order.indexOf(activeId)
+        ? "<div class=\"detail\">ещё не дошли до этой фазы</div>"
+        : (row.cpu_busy_pct ? "" : "<div class=\"detail\">фаза не была или без замера</div>");
+    } else {
+      body = row.cpu_busy_pct
+        ? ""
+        : "<div class=\"detail\">нет данных — нужен прогон с этой фазой</div>";
+    }
+    // Only show CPU/RAM/Disk numbers for this run's completed phases (or finished run).
+    const showStats = !!(row && row.cpu_busy_pct && (!runActive || activeId == null ||
+      ["stage", "ffmpeg", "mp4_merge"].indexOf(id) <= ["stage", "ffmpeg", "mp4_merge"].indexOf(activeId)));
+    const stats = showStats ? [
+      hostMetricLine(row, "cpu_busy_pct", "CPU", "%"),
+      hostMetricLine(row, "mem_used_gb", "RAM", " GB"),
+      hostMetricLine(row, "sd_mb_s", "SD read", ""),
+      hostMetricLine(row, "ssd_mb_s", "SSD write", ""),
+      hostMetricLine(row, "disk_mb_s", "Disk", ""),
+      hostMetricLine(row, "volume_free_gb", "Свободно", " GB"),
+      hostMetricLine(row, "volume_used_pct", "Том занят", "%"),
+    ].filter(Boolean).join("<br/>") : "";
+    const sampleN = showStats ? (pts || row.samples || "—") : (activeId === id ? (livePts.length || "—") : "—");
+    const dur = showStats && row.duration_s != null ? row.duration_s + " s" : "";
+    return `<div class="host-chart"><h3>${esc(title)} · ${sampleN} samples${dur ? " · " + dur : ""}</h3>${body}` +
+      (stats ? `<div class="stats">${stats}</div>` : "") + `</div>`;
+  }).join("");
+  const durHint = st?.host_live?.duration_s;
+  phases.forEach(([id]) => {
+    const c = document.getElementById("spark-" + id);
+    if (c) drawHostSpark(c, liveHostSeries[id] || [], id === activeId ? durHint : null);
+  });
+}
+
+function renderHost(st, res) {
+  const live = st?.host;
+  const runActive = !!(st?.phase && !["done", "error", "idle"].includes(st.phase));
+  const hs = runActive
+    ? (st?.host_stats || {})
+    : (st?.host_stats || res?.host_load || st?.result_summary?.host_load || {});
+  const activeId = PHASE_CHART_ID[st?.phase];
+  const el = document.getElementById("host-live");
+  if (live) {
+    const cpuCls = live.cpu_busy_pct >= 70 ? " warn-cpu" : "";
+    const diskLine = live.sd_mb_s != null
+      ? ` · SD ${fmtMbS(live.sd_mb_s)} · SSD ${fmtMbS(live.ssd_mb_s)}`
+      : ` · диск ${esc(live.disk)} ${fmtMbS(live.disk_mb_s)}`;
+    const freeGb = live.volume_free_gb != null ? Number(live.volume_free_gb) : null;
+    const totalGb = live.volume_total_gb != null ? Number(live.volume_total_gb) : null;
+    const freeCls = freeGb != null && freeGb < 10 ? " warn-cpu" : "";
+    const freeLine = freeGb != null
+      ? ` · <span class="${freeCls.trim()}">свободно ${freeGb.toFixed(1)} GB` +
+        (totalGb != null ? ` / ${totalGb.toFixed(0)} GB` : "") +
+        ` (${Number(live.volume_used_pct).toFixed(0)}% занят)</span>`
+      : ` · том ${Number(live.volume_used_pct).toFixed(0)}% занят`;
+    el.innerHTML = `<span class="${cpuCls.trim()}">сейчас: CPU ${esc(live.cpu_busy_pct)}%</span>` +
+      ` · RAM ${Number(live.mem_used_gb).toFixed(1)} GB (${Number(live.mem_used_pct).toFixed(0)}%)` +
+      ` · компрессор ${Number(live.mem_compressed_gb || 0).toFixed(1)} GB` +
+      diskLine +
+      freeLine;
+  } else {
+    el.textContent = "снимки появятся во время stage / ffmpeg / mp4_merge";
+  }
+  const phases = ["stage", "ffmpeg", "mp4_merge"];
+  const labels = { stage: "Stage", ffmpeg: "ffmpeg", mp4_merge: "mp4_merge" };
+  document.getElementById("host-rows").innerHTML = phases.map(ph => {
+    const row = hs[ph];
+    if (!row && ph === activeId && live) {
+      const freeLive = live.volume_free_gb != null
+        ? `${Number(live.volume_free_gb).toFixed(1)} GB`
+        : "—";
+      return `<tr><td>${labels[ph]} · live</td>` +
+        `<td class="num">${Number(live.cpu_busy_pct).toFixed(1)}%</td>` +
+        `<td class="num">${Number(live.mem_used_gb).toFixed(1)}</td>` +
+        `<td class="num">${Number(live.mem_used_pct).toFixed(0)}%</td>` +
+        `<td class="num">${live.sd_mb_s != null ? fmtMbS(live.sd_mb_s) : "—"}</td>` +
+        `<td class="num">${live.ssd_mb_s != null ? fmtMbS(live.ssd_mb_s) : "—"}</td>` +
+        `<td class="num">${fmtMbS(live.disk_mb_s)}</td>` +
+        `<td class="num">${freeLive}</td>` +
+        `<td>${esc(live.disk || "")}${live.disk_secondary ? " · " + esc(live.disk_secondary) : ""}</td></tr>`;
+    }
+    if (!row) return `<tr><td>${labels[ph]}</td><td colspan="8" class="detail">—</td></tr>`;
+    if (row.skipped) return `<tr><td>${labels[ph]}</td><td colspan="8">reuse (без замера)</td></tr>`;
+    const copyNote = ph === "stage" && row.copy_mb_s_avg != null
+      ? ` · copy ${row.copy_mb_s_avg} MB/s`
+      : "";
+    return `<tr><td>${labels[ph]}${copyNote}</td>` +
+      `<td class="num">${statTriple(row, "cpu_busy_pct", "%")}</td>` +
+      `<td class="num">${statTriple(row, "mem_used_gb", "")}</td>` +
+      `<td class="num">${statTriple(row, "mem_used_pct", "%")}</td>` +
+      `<td class="num">${statTriple(row, "sd_mb_s", "")}</td>` +
+      `<td class="num">${statTriple(row, "ssd_mb_s", "")}</td>` +
+      `<td class="num">${statTriple(row, "disk_mb_s", "")}</td>` +
+      `<td class="num">${statTriple(row, "volume_free_gb", " GB")}</td>` +
+      `<td>${esc(row.disk || "")}${row.disk_secondary ? " · " + esc(row.disk_secondary) : ""}</td></tr>`;
+  }).join("");
+}
+
+function renderCompare(st, res) {
+  const sum = st?.result_summary;
+  const ff = res?.ffmpeg || st?.ffmpeg || sum || {};
+  const mg = res?.mp4_merge || st?.mp4_merge || sum || {};
+  const ffSec = sum?.ffmpeg_seconds ?? ff.seconds;
+  const mgSec = sum?.mp4_merge_seconds ?? mg.seconds;
+  const ffMb = sum?.ffmpeg_MB_s ?? ff.MB_s;
+  const mgMb = sum?.mp4_merge_MB_s ?? mg.MB_s;
+  const ffDur = ff.duration_sec;
+  const mgDur = mg.duration_sec;
+
+  document.getElementById("compare").innerHTML =
+    `<div class="tool"><h3>ffmpeg</h3>` +
+    `<div class="big">${esc(fmtSec(ffSec))}</div>` +
+    `<div class="detail">${esc(fmtMbS(ffMb))} · dur ${ffDur ?? "—"}</div></div>` +
+    `<div class="tool"><h3>mp4_merge</h3>` +
+    `<div class="big">${esc(fmtSec(mgSec))}</div>` +
+    `<div class="detail">${esc(fmtMbS(mgMb))} · dur ${mgDur ?? "—"}</div></div>`;
+
+  const err = st?.error;
+  const ph = st?.phase;
+  const note = err
+    ? "Ошибка: " + err
+    : (ph === "done" && sum
+      ? `Готово. Победитель: ${sum.winner}. mp4_merge/ffmpeg = ${sum.speedup}×. MP4: Output/Bench/work/out/ · JSON: results_latest.json`
+      : (ph && ph !== "idle" && st?.activity
+        ? st.activity
+        : "Stage не входит в A/B — скорость SD. Merge — после копирования на SSD."));
+  document.getElementById("note").textContent = note;
+}
+
+let pollTimer = null;
+
+function ensurePolling() {
+  if (!pollTimer) pollTimer = setInterval(tick, 1000);
+}
+
+let selectedFirst = "ffmpeg";
+let selectedRestageEach = false;
+
+function applyFirstUI(first) {
+  selectedFirst = first === "mp4_merge" ? "mp4_merge" : "ffmpeg";
+  document.getElementById("btn-first-ffmpeg").classList.toggle("active", selectedFirst === "ffmpeg");
+  document.getElementById("btn-first-merge").classList.toggle("active", selectedFirst === "mp4_merge");
+  const box = document.getElementById("merge-steps");
+  const ff = document.getElementById("step-ffmpeg");
+  const mg = document.getElementById("step-merge");
+  if (box && ff && mg) {
+    if (selectedFirst === "mp4_merge") box.append(mg, ff);
+    else box.append(ff, mg);
+  }
+}
+
+function applyRestageUI(on) {
+  selectedRestageEach = !!on;
+  const btn = document.getElementById("btn-restage-each");
+  if (btn) {
+    btn.classList.toggle("active", selectedRestageEach);
+    btn.textContent = selectedRestageEach ? "SD перед каждым ✓" : "SD перед каждым";
+  }
+}
+
+async function loadLaunchSettings() {
+  try {
+    const r = await fetch("/api/bench/launch?" + Date.now());
+    if (r.ok) {
+      const launch = await r.json();
+      applyFirstUI(launch.first || "ffmpeg");
+      applyRestageUI(!!launch.restage_each);
+      return;
+    }
+  } catch (_) {}
+  applyFirstUI(selectedFirst);
+  applyRestageUI(selectedRestageEach);
+}
+
+async function saveBenchSettings(extraNote) {
+  try {
+    const r = await fetch("/api/bench/settings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        first: selectedFirst,
+        restage_each: selectedRestageEach,
+      }),
+    });
+    const data = await r.json();
+    if (!r.ok || data.ok === false) throw new Error(data.error || r.statusText);
+    document.getElementById("note").textContent = extraNote ||
+      `Настройки: first=${selectedFirst}, restage_each=${selectedRestageEach}. Сработают на следующем перезапуске.`;
+  } catch (e) {
+    document.getElementById("note").textContent = "Не сохранил настройки: " + e.message;
+  }
+}
+
+async function setFirst(first) {
+  applyFirstUI(first);
+  await saveBenchSettings(
+    `Порядок: после stage сначала ${selectedFirst}. Сработает на следующем перезапуске.`
+  );
+}
+
+async function toggleRestageEach() {
+  applyRestageUI(!selectedRestageEach);
+  await saveBenchSettings(
+    selectedRestageEach
+      ? "Вкл: полная копия с SD перед каждым merge. Сработает на следующем перезапуске."
+      : "Выкл: один stage, потом оба merge. Сработает на следующем перезапуске."
+  );
+}
+
+async function restartBench() {
+  const btn = document.getElementById("btn-restart");
+  const phase = (await fetch("./status.json?" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null))?.phase;
+  const busy = phase && !["done", "error", "idle", "restarting"].includes(phase);
+  const restageNote = selectedRestageEach ? ", restage перед каждым merge" : "";
+  const msg = busy
+    ? `Сейчас идёт прогон — остановить, удалить staged/ и out/, и запустить заново (с SD)? Первым: ${selectedFirst}${restageNote}`
+    : `Удалить всё в work/staged и work/out и запустить бенч заново (с SD)? Первым: ${selectedFirst}${restageNote}`;
+  if (!confirm(msg)) return;
+  btn.disabled = true;
+  btn.textContent = "перезапуск…";
+  ensurePolling();
+  try {
+    const r = await fetch("/api/bench/restart", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        first: selectedFirst,
+        restage_each: selectedRestageEach,
+      }),
+    });
+    const data = await r.json();
+    if (!r.ok || data.ok === false) throw new Error(data.error || r.statusText);
+    document.getElementById("note").textContent =
+      `Перезапуск (first=${selectedFirst}, restage_each=${selectedRestageEach}): очищено ${data.clean?.removed_entries ?? "?"} файлов, PID ${data.spawn?.pid ?? "?"}. Лог: Output/Bench/bench_run.log`;
+  } catch (e) {
+    document.getElementById("note").textContent = "Перезапуск не удался: " + e.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Перезапуск бенча";
+    tick();
+  }
+}
+
+document.getElementById("btn-restart").addEventListener("click", restartBench);
+document.getElementById("btn-first-ffmpeg").addEventListener("click", () => setFirst("ffmpeg"));
+document.getElementById("btn-first-merge").addEventListener("click", () => setFirst("mp4_merge"));
+document.getElementById("btn-restage-each").addEventListener("click", toggleRestageEach);
+loadLaunchSettings();
+
+let hostSeriesCache = null;
+
+async function tick() {
+  let st = null, res = null, live = null, hostSeries = hostSeriesCache;
+  try {
+    const r = await fetch("./status.json?" + Date.now());
+    if (r.ok) st = await r.json();
+  } catch (_) {}
+  try {
+    const r = await fetch("./results_latest.json?" + Date.now());
+    if (r.ok) res = await r.json();
+  } catch (_) {}
+  try {
+    const r = await fetch("/api/bench/live?" + Date.now());
+    if (r.ok) live = await r.json();
+  } catch (_) {}
+  try {
+    const r = await fetch("./host/series_latest.json?" + Date.now());
+    if (r.ok) {
+      hostSeries = await r.json();
+      hostSeriesCache = hostSeries;
+    }
+  } catch (_) {}
+  if (st?.first) applyFirstUI(st.first);
+  if (typeof st?.restage_each === "boolean") applyRestageUI(st.restage_each);
+  recordLiveHost(st);
+  updatePauseButton(st, live);
+  renderLiveNow(st, live);
+  renderCards(st, res);
+  renderProgress(st);
+  renderHost(st, res);
+  renderHostCharts(st, hostSeries, res);
+  renderCompare(st, res);
+}
+
+ensurePolling();
+tick();
+</script>
+</body>
+</html>

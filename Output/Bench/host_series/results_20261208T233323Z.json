@@ -1,0 +1,85 @@
+{
+  "session_stamp": "20261208T233323Z",
+  "collected_at": "20261208T233323Z",
+  "phases": {
+    "stage": {
+      "stats": {
+        "samples": 1,
+        "cpu_busy_pct": {
+          "avg": 36.86,
+          "max": 36.86,
+          "min": 36.86
+        },
+        "mem_used_gb": {
+          "avg": 6.09,
+          "max": 6.09,
+          "min": 6.09
+        },
+        "mem_used_pct": {
+          "avg": 70.9,
+          "max": 70.9,
+          "min": 70.9
+        },
+        "mem_compressed_gb": {
+          "avg": 2.48,
+          "max": 2.48,
+          "min": 2.48
+        },
+        "disk_mb_s": {
+          "avg": 0.0,
+          "max": 0.0,
+          "min": 0.0
+        },
+        "sd_mb_s": {
+          "avg": 0.0,
+          "max": 0.0,
+          "min": 0.0
+        },
+        "ssd_mb_s": {
+          "avg": 0.0,
+          "max": 0.0,
+          "min": 0.0
+        },
+        "volume_used_pct": {
+          "avg": 91.84,
+          "max": 91.84,
+          "min": 91.84
+        },
+        "volume_free_gb": {
+          "avg": 18.64,
+          "max": 18.64,
+          "min": 18.64
+        },
+        "volume_total_gb": {
+          "avg": 228.27,
+          "max": 228.27,
+          "min": 228.27
+        },
+        "disk": "disk4",
+        "disk_iostat": "disk4",
+        "disk_secondary": "disk3",
+        "disk_secondary_iostat": "disk0",
+        "watch_path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work",
+        "duration_s": 0.0,
+        "series_points": 1,
+        "chart_svg": "host_series/results_20261208T233323Z_stage.svg"
+      },
+      "series": [
+        {
+          "t_s": 0.0,
+          "cpu_busy_pct": 36.86,
+          "mem_used_gb": 6.09,
+          "mem_used_pct": 70.899,
+          "mem_compressed_gb": 2.485,
+          "disk_mb_s": 0.0,
+          "sd_mb_s": 0.0,
+          "ssd_mb_s": 0.0,
+          "volume_used_pct": 91.84,
+          "volume_free_gb": 18.64,
+          "volume_total_gb": 228.27
+        }
+      ],
+      "duration_s": 0.0
+    }
+  }
+}

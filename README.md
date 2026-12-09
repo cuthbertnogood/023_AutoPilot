@@ -1,0 +1,78 @@
+# 023_AutoPilot
+
+Обработка видео с microSD регистратора **70mai A810** (две камеры: Front + Back).
+
+Термины: **клип → поездка → дуо** — см. [`DESCRIPTION.md`](DESCRIPTION.md).
+
+## Цель
+
+Считывать клипы с флеш-карты и собирать непрерывный ролик: верхняя половина кадра — передняя камера, нижняя — задняя.
+
+## Данные
+
+| Что | Где |
+|---|---|
+| Источники (YAML) | [`data_sources.yaml`](data_sources.yaml) |
+| Снимок текущей карты | [`Input/Info/`](Input/Info/) — README, inventory, meta, фото, [`sd_map.html`](Input/Info/sd_map.html) |
+| Фото карты / ридера | [`Input/SD card/`](Input/SD%20card/) |
+| Внешние устройства (связка) | [`Input/Ext Devices/`](Input/Ext%20Devices/) — MagSafe + Kingston XS2000 + Ugreen CM265 |
+| Внешний SSD / **медиа-корень** | [`Input/Ext SSD/`](Input/Ext%20SSD/) — Kingston XS2000, том **K-DATA-2** → `/Volumes/K-DATA-2/AutoPilot` |
+| Живой том карты | `/Volumes/NO NAME` (Samsung EVO Plus 256GB, FAT32) |
+
+Структура на карте: `Normal` / `Event` / `Parking` / `Lapse` / `Photo` (пары Front+Back), плюс `GPSData*.txt` и маркер `.used.file.DR2810`.
+
+## Задачи
+
+1. **Импорт / склейка минут** — contiguous `Normal` клипы → один MP4 (`-c copy`).
+2. **Dual-cam** — Front сверху + Back снизу (перекодирование, отдельно).
+
+### Шаг 1 (быстрый): минуты → целый ролик
+
+Имена: `NOYYYYMMDD-HHMMSS-NNNNNNF.MP4` (seq в середине; F/B = камера).
+
+1. Список `Normal/Front` или `Normal/Back`, сортировка по **seq**.
+2. Разбить на **runs**: где `seq` идёт подряд (`n`, `n+1`, …). Разрыв = новая поездка / Event забрал номер.
+3. Для выбранного run: concat demuxer + **`ffmpeg -c copy`** (без перекодирования; скорость ≈ чтение с карты ~120 MB/s).
+
+```bash
+# посмотреть пробеги
+python3 scripts/concat_normal_run.py --list-only
+
+# склеить самый длинный Front-run → медиа-корень trips/ (нужен смонтированный K-DATA-2)
+python3 scripts/concat_normal_run.py --camera Front
+python3 scripts/concat_normal_run.py --camera Front --run 1
+python3 scripts/concat_normal_run.py --camera Front --run 1 --out /path/custom.mp4
+```
+
+На текущей карте: 462 Front → **8 runs** (самый длинный ~104 мин).
+
+### Шаг / карта SD
+
+Web-карта всей флешки (клипы → поездки, счётчики, размеры, оценка `-c copy`):
+
+```bash
+python3 scripts/sd_card_map.py          # → Input/Info/sd_map.html + .json
+python3 scripts/sd_card_map.py --open   # сразу открыть в браузере
+```
+
+Стиль как filemap в `70mai_project` (квадраты-клипы, цвет = поездка). Пример: 104 клипа ≈ 1h44 → Front 26.5 GB + Back 6.6 GB = **33.1 GB** без перекодирования.
+
+### Bench: mp4-merge vs ffmpeg
+
+A/B склейки без encode: метод в [`Input/Bench/`](Input/Bench/), **артефакты и дашборд** в [`Output/Bench/`](Output/Bench/) (`work/out/` — итоговые mp4).
+
+```bash
+python3 scripts/bench_web.py --open                              # только UI
+python3 scripts/bench_mp4_merge_vs_ffmpeg.py --run 1 --limit 5 --open
+python3 scripts/bench_mp4_merge_vs_ffmpeg.py --run 1            # полный run
+```
+
+## Agent rules
+
+В [`.cursor/rules/`](.cursor/rules/) always-on:
+
+- `token-economy` — целевые чтения, обрезка shell-output, без повторных дампов.
+- `context-hygiene` — мелкие патчи, новый чат на новую тему.
+- `project-plans-location` — планы в [`.cursor/plans/`](.cursor/plans/); хук выравнивает их с `~/.cursor/plans/` при правке и на границах сессии.
+
+Конфигурация проекта (пути, хуки, правила, медиа-корень): [`docs/PROJECT_CONFIGURATION.md`](docs/PROJECT_CONFIGURATION.md).

@@ -1,0 +1,56 @@
+{
+  "phase": "staging",
+  "bench_session": "20261209T004611Z",
+  "run": 1,
+  "camera": "Front",
+  "first": "mp4_merge",
+  "restage_each": true,
+  "merge_order": [
+    "mp4_merge",
+    "ffmpeg"
+  ],
+  "clips_total": 104,
+  "bytes_total": 26493391024,
+  "stage_skipped": false,
+  "stage": {
+    "elapsed_s": 8.198
+  },
+  "ffmpeg": {
+    "state": "pending",
+    "out_bytes": 0
+  },
+  "mp4_merge": {
+    "state": "pending",
+    "out_bytes": 0
+  },
+  "host_stats": {},
+  "input": {
+    "run": 1,
+    "camera": "Front",
+    "clips": 104,
+    "first": "NO20261205-162952-085296F.MP4",
+    "last": "NO20261206-075525-085399F.MP4"
+  },
+  "paused": true,
+  "total_elapsed_s": 9.05,
+  "restage_for": "mp4_merge",
+  "activity": "\u23f8 \u043f\u0430\u0443\u0437\u0430",
+  "host": {
+    "t": 1796777177.885576,
+    "cpu_busy_pct": 17.96,
+    "disk_mb_s": 122.43,
+    "volume_used_pct": 70.02,
+    "volume_free_gb": 68.43,
+    "volume_total_gb": 228.27,
+    "mem_used_gb": 5.15,
+    "mem_used_pct": 59.953,
+    "mem_compressed_gb": 0.788,
+    "sd_mb_s": 122.43,
+    "ssd_mb_s": 120.59,
+    "disk": "disk4",
+    "disk_secondary": "disk3"
+  },
+  "updated_at": "20261209T004905Z",
+  "updated_at_unix": 1796777345.858496,
+  "runner_pid": 35080
+}

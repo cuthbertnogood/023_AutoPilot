@@ -1,0 +1,11 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.specstory/
+.cursor/skills/4pda-login/
+Output/**/*.mp4
+Output/**/*.MP4
+*.mp4
+*.MP4
+Input/Bench/work/
+Output/Bench/work/

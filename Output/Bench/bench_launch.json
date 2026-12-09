@@ -1,0 +1,11 @@
+{
+  "mount": "/Volumes/NO NAME",
+  "camera": "Front",
+  "run": 1,
+  "limit": 0,
+  "keep_outputs": true,
+  "first": "mp4_merge",
+  "restage_each": true,
+  "bench_dir": "/Users/cuthbert/work/cursor/023_AutoPilot/Output/Bench",
+  "work_dir": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work"
+}

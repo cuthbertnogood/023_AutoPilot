@@ -1,0 +1,449 @@
+{
+  "collected_at": "2026-12-08T21:27:28Z",
+  "mount": "/Volumes/NO NAME",
+  "physical_card": {
+    "brand": "Samsung",
+    "model": "EVO Plus",
+    "capacity_labeled": "256 GB",
+    "form_factor": "microSDXC",
+    "bus": "UHS-I",
+    "speed_class": [
+      "U3",
+      "V30",
+      "A2"
+    ],
+    "photo": "Input/SD card/IMG_3202.heic",
+    "photo_preview": "Input/Info/card_photo.jpg",
+    "card_reader": {
+      "brand": "Ugreen",
+      "model": "CM265",
+      "sku": "35622",
+      "color": "black",
+      "title": "Картридер Ugreen CM265 USB-C - SD+TF 3.0, черный (35622)",
+      "product_url": "https://market.yandex.ru/cc/BmB3vM",
+      "host_interface": "USB Type-C",
+      "usb_speed_rated": "USB 3.1 Gen 1 (5 Gb/s)",
+      "rated_card_throughput_MBps": 170,
+      "slots": ["SD", "SDHC", "SDXC", "microSD", "microSDHC", "microSDXC"],
+      "controller": "Genesys Logic (USB 05e3:0764; often GL3231)",
+      "macos_usb": {
+        "vendor_name": "Generic",
+        "product_name": "USB Storage",
+        "serial": "000000002962",
+        "idVendor": "0x05e3",
+        "idProduct": "0x0764",
+        "link_speed": "5 Gb/s",
+        "bus": "USB 3.1 Bus (AppleT8122USBXHCI)",
+        "location_id": "0x00200000",
+        "power_allocated": "4.48 W (896 mA)"
+      },
+      "host_machine": {
+        "model_name": "MacBook Air",
+        "model_identifier": "Mac15,12",
+        "chip": "Apple M3",
+        "port_capability": "Thunderbolt/USB4 up to 40 Gb/s (2 receptacles)"
+      },
+      "measured_read_MBps_uncached": {
+        "front_clip_248MiB": 125.5,
+        "back_clip_62MiB": 119.7,
+        "notes": "Sequential read via F_NOCACHE-ish path; first cached hit ignored"
+      },
+      "bottleneck": "Reader USB 3.1 Gen1 (5 Gb/s) + UHS-I card; Mac port has headroom",
+      "mounted_as": "/Volumes/NO NAME",
+      "device": "disk4s1"
+    }
+  },
+  "volume": {
+    "name": "NO NAME",
+    "device": "disk4s1",
+    "filesystem": "MS-DOS FAT32",
+    "protocol": "USB",
+    "size_bytes": 256288817152,
+    "used_bytes": 234370891776,
+    "free_bytes": 21917925376,
+    "used_pct": 91.4,
+    "allocation_block_size": 65536,
+    "volume_uuid": "39D6783E-DBE3-35AC-90C3-7D6D2BF82196"
+  },
+  "dashcam_marker": {
+    "used_file": ".used.file.DR2810",
+    "next_sequence": "085711",
+    "note": "Looks like next clip sequence after last Normal id 085710"
+  },
+  "card_id_70mai_tooling": "fb6fffde-fc76-4eca-8c5e-4fa4c5253da6",
+  "folders": {
+    "Normal": {
+      "path": "Normal",
+      "size": "142G",
+      "cameras": {
+        "Front": {
+          "files": 462,
+          "size": "108G",
+          "first": "NO20261204-200222-085242F.MP4",
+          "last": "NO20261208-205527-085710F.MP4"
+        },
+        "Back": {
+          "files": 462,
+          "size": "27G",
+          "first": "NO20261204-200222-085242B.MP4",
+          "last": "NO20261208-205527-085710B.MP4"
+        },
+        ".s_Front": {
+          "files": 462,
+          "size": "6.6G",
+          "first": "NO20261204-200222-085242F.MP4",
+          "last": "NO20261208-205527-085710F.MP4"
+        }
+      },
+      "pair_check": {
+        "paired": 462,
+        "only_front_count": 0,
+        "only_back_count": 0,
+        "only_front": [],
+        "only_back": []
+      }
+    },
+    "Event": {
+      "path": "Event",
+      "size": "38G",
+      "cameras": {
+        "Front": {
+          "files": 237,
+          "size": "29G",
+          "first": "EV20260802-225851-070085F.MP4",
+          "last": "EV20261208-205400-085708F.MP4"
+        },
+        "Back": {
+          "files": 237,
+          "size": "7.4G",
+          "first": "EV20260802-225851-070085B.MP4",
+          "last": "EV20261208-205400-085708B.MP4"
+        },
+        ".s_Front": {
+          "files": 237,
+          "size": "1.9G",
+          "first": "EV20260802-225851-070085F.MP4",
+          "last": "EV20261208-205400-085708F.MP4"
+        }
+      },
+      "pair_check": {
+        "paired": 237,
+        "only_front_count": 0,
+        "only_back_count": 0,
+        "only_front": [],
+        "only_back": []
+      }
+    },
+    "Parking": {
+      "path": "Parking",
+      "size": "38G",
+      "cameras": {
+        "Front": {
+          "files": 254,
+          "size": "29G",
+          "first": "PA20250107-160409-010709F.MP4",
+          "last": "PA20260815-142603-071334F.MP4"
+        },
+        "Back": {
+          "files": 254,
+          "size": "7.6G",
+          "first": "PA20250107-160409-010709B.MP4",
+          "last": "PA20260815-142603-071334B.MP4"
+        },
+        ".s_Front": {
+          "files": 254,
+          "size": "1.9G",
+          "first": "PA20250107-160409-010709F.MP4",
+          "last": "PA20260815-142603-071334F.MP4"
+        }
+      },
+      "pair_check": {
+        "paired": 254,
+        "only_front_count": 0,
+        "only_back_count": 0,
+        "only_front": [],
+        "only_back": []
+      }
+    },
+    "Lapse": {
+      "path": "Lapse",
+      "size": "256K",
+      "cameras": {
+        "Front": {
+          "files": 0,
+          "size": "64K",
+          "first": null,
+          "last": null
+        },
+        "Back": {
+          "files": 0,
+          "size": "64K",
+          "first": null,
+          "last": null
+        },
+        ".s_Front": {
+          "files": 0,
+          "size": "64K",
+          "first": null,
+          "last": null
+        }
+      },
+      "pair_check": {
+        "paired": 0,
+        "only_front_count": 0,
+        "only_back_count": 0,
+        "only_front": [],
+        "only_back": []
+      }
+    },
+    "Photo": {
+      "path": "Photo",
+      "size": "1.0M",
+      "cameras": {
+        "Front": {
+          "files": 1,
+          "size": "704K",
+          "first": "PH20241015-075345-000000F.JPG",
+          "last": "PH20241015-075345-000000F.JPG"
+        },
+        "Back": {
+          "files": 1,
+          "size": "256K",
+          "first": "PH20241015-075345-000000B.JPG",
+          "last": "PH20241015-075345-000000B.JPG"
+        }
+      },
+      "pair_check": {
+        "paired": 1,
+        "only_front_count": 0,
+        "only_back_count": 0,
+        "only_front": [],
+        "only_back": []
+      }
+    }
+  },
+  "gps": [
+    {
+      "file": "GPSData000002.txt",
+      "size": "60M",
+      "bytes": 62962086,
+      "lines": 723268,
+      "routes_v02": 298
+    },
+    {
+      "file": "GPSData000003.txt",
+      "size": "27M",
+      "bytes": 28147812,
+      "lines": 327571,
+      "routes_v02": 216
+    }
+  ],
+  "sample_media": {
+    "normal_front_60s": {
+      "path": "NO20261204-200222-085242F.MP4",
+      "full_path": "/Volumes/NO NAME/Normal/Front/NO20261204-200222-085242F.MP4",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "hevc",
+            "codec_type": "video",
+            "width": 3840,
+            "height": 2160,
+            "r_frame_rate": "25/1",
+            "bit_rate": "30937177"
+          },
+          {
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "r_frame_rate": "0/0",
+            "bit_rate": "64000"
+          }
+        ],
+        "format": {
+          "duration": "60.000000",
+          "size": "259690734",
+          "bit_rate": "34625431"
+        }
+      }
+    },
+    "normal_back_60s": {
+      "path": "NO20261204-200222-085242B.MP4",
+      "full_path": "/Volumes/NO NAME/Normal/Back/NO20261204-200222-085242B.MP4",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "hevc",
+            "codec_type": "video",
+            "width": 1920,
+            "height": 1080,
+            "r_frame_rate": "25/1",
+            "bit_rate": "8192292"
+          },
+          {
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "r_frame_rate": "0/0",
+            "bit_rate": "64000"
+          }
+        ],
+        "format": {
+          "duration": "60.000000",
+          "size": "64532305",
+          "bit_rate": "8604307"
+        }
+      }
+    },
+    "normal_front_last": {
+      "path": "NO20261208-205527-085710F.MP4",
+      "full_path": "/Volumes/NO NAME/Normal/Front/NO20261208-205527-085710F.MP4",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "hevc",
+            "codec_type": "video",
+            "width": 3840,
+            "height": 2160,
+            "r_frame_rate": "25/1",
+            "bit_rate": "31016666"
+          },
+          {
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "r_frame_rate": "0/0",
+            "bit_rate": "64000"
+          }
+        ],
+        "format": {
+          "duration": "22.591938",
+          "size": "99164014",
+          "bit_rate": "35114832"
+        }
+      }
+    },
+    "normal_preview": {
+      "path": "NO20261208-205527-085710F.MP4",
+      "full_path": "/Volumes/NO NAME/Normal/.s_Front/NO20261208-205527-085710F.MP4",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "codec_type": "video",
+            "width": 848,
+            "height": 480,
+            "r_frame_rate": "25/1",
+            "bit_rate": "1840198"
+          },
+          {
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "r_frame_rate": "0/0",
+            "bit_rate": "64000"
+          }
+        ],
+        "format": {
+          "duration": "21.000000",
+          "size": "6392430",
+          "bit_rate": "2435211"
+        }
+      }
+    },
+    "event_front": {
+      "path": "EV20261208-205400-085708F.MP4",
+      "full_path": "/Volumes/NO NAME/Event/Front/EV20261208-205400-085708F.MP4",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "hevc",
+            "codec_type": "video",
+            "width": 3840,
+            "height": 2160,
+            "r_frame_rate": "25/1",
+            "bit_rate": "30938442"
+          },
+          {
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "r_frame_rate": "0/0",
+            "bit_rate": "64000"
+          }
+        ],
+        "format": {
+          "duration": "30.000000",
+          "size": "130885262",
+          "bit_rate": "34902736"
+        }
+      }
+    },
+    "parking_front": {
+      "path": "PA20260815-142603-071334F.MP4",
+      "full_path": "/Volumes/NO NAME/Parking/Front/PA20260815-142603-071334F.MP4",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "hevc",
+            "codec_type": "video",
+            "width": 3840,
+            "height": 2160,
+            "r_frame_rate": "15/1",
+            "bit_rate": "30949596"
+          },
+          {
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "r_frame_rate": "0/0",
+            "bit_rate": "64000"
+          }
+        ],
+        "format": {
+          "duration": "30.000000",
+          "size": "126068314",
+          "bit_rate": "33618217"
+        }
+      }
+    }
+  },
+  "android_leftovers": {
+    "Android": "4.3M",
+    "DCIM": "64K",
+    "Download": "64K",
+    "Music": "192K",
+    "Movies": "192K",
+    "Documents": "64K",
+    "Pictures": "192K",
+    "Alarms": "64K",
+    "Audiobooks": "64K",
+    "Notifications": "64K",
+    "Podcasts": "64K",
+    "Recordings": "64K",
+    "Ringtones": "64K",
+    "LOST.DIR": "64K"
+  },
+  "naming": {
+    "pattern": "{TYPE}{YYYYMMDD}-{HHMMSS}-{SEQ}{CAM}.{ext}",
+    "types": {
+      "NO": "Normal",
+      "EV": "Event",
+      "PA": "Parking",
+      "LA": "Lapse",
+      "PH": "Photo"
+    },
+    "cameras": {
+      "F": "Front",
+      "B": "Back"
+    },
+    "example": "NO20261208-205527-085710F.MP4",
+    "clip_length_observed": "60s typical; shorter on last clip of trip"
+  }
+}

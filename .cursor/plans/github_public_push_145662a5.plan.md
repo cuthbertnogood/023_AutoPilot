@@ -4,13 +4,13 @@ overview: Инициализировать git, добавить `.gitignore` б
 todos:
   - id: gitignore
     content: Добавить .gitignore (секреты, .specstory, mp4, work dirs, __pycache__, .DS_Store)
-    status: pending
+    status: completed
   - id: git-init-commit
     content: git init, staged check без секретов/медиа, первый коммит на main
-    status: pending
+    status: completed
   - id: gh-create-push
     content: gh repo create --public --source=. --remote=origin --push; отдать URL
-    status: pending
+    status: completed
 isProject: false
 ---
 

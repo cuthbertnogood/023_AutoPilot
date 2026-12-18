@@ -54,7 +54,10 @@ def routing_merged(plist_path: Path) -> bool:
     if not raw:
         return False
     blob = json.dumps(json.loads(raw).get("routing", {}))
-    return "geosite:APPLE" in blob and "0.0.0.0/0" in blob
+    return "geosite:APPLE" in blob and "icloud.com" in blob
+
+
+SOCKS_DIRECT = "socks5h://127.0.0.1:10820"
 
 
 def run_merge(which: str, *, restart_tunnel: bool) -> int:
@@ -78,10 +81,27 @@ def access_log(which: str) -> Path:
     return base
 
 
+def os_route_direct() -> tuple[bool, str]:
+    out = subprocess.run(
+        ["route", "-n", "get", "gateway.icloud.com"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    body = out.stdout or ""
+    if "interface: en0" in body and "gateway:" in body:
+        return True, "gateway.icloud.com via en0 (kernel bypass)"
+    return False, (body.strip() or "route get failed")[:200]
+
+
 def probe(which: str) -> tuple[bool, str]:
+    ok_os, os_detail = os_route_direct()
+    if ok_os:
+        return True, os_detail
+
     log = access_log(which)
     if not log.is_file():
-        return False, "access.log missing"
+        return False, os_detail
     before = log.read_text(encoding="utf-8", errors="replace").count("\n")
     subprocess.run(
         [
@@ -90,7 +110,7 @@ def probe(which: str) -> tuple[bool, str]:
             "--max-time",
             "10",
             "-x",
-            "socks5h://127.0.0.1:10808",
+            SOCKS_DIRECT,
             "-o",
             "/dev/null",
             "https://gateway.icloud.com/",
@@ -102,7 +122,7 @@ def probe(which: str) -> tuple[bool, str]:
         if "gateway.icloud.com" in line:
             ok = "-> direct" in line or ">> direct" in line
             return ok, line
-    return False, "no gateway.icloud.com in access.log"
+    return False, f"{os_detail}; no gateway.icloud.com in access.log (socks-direct)"
 
 
 def apply(which: str, *, os_routes: bool, reload_tunnel: bool) -> int:
@@ -115,13 +135,26 @@ def apply(which: str, *, os_routes: bool, reload_tunnel: bool) -> int:
     return 0
 
 
+def ensure_os_bypass(*, retries: int = 36, delay: float = 5.0) -> None:
+    """After login/reboot Wi‑Fi gateway may be missing for a while."""
+    for attempt in range(retries):
+        if os_bypass():
+            print(f"os_bypass ok (attempt {attempt + 1})", flush=True)
+            return
+        print(f"os_bypass retry {attempt + 1}/{retries}", flush=True)
+        time.sleep(delay)
+    print("os_bypass: gave up (no Wi‑Fi gateway?)", flush=True)
+
+
 def daemon(which: str, interval: float) -> None:
     print(f"daemon {which} every {interval}s", flush=True)
+    ensure_os_bypass()
     while True:
         plist = vpn_plist(which)
         if plist.is_file() and plistlib.loads(plist.read_bytes()).get("connectedConfigJson"):
             if not routing_merged(plist):
                 run_merge(which, restart_tunnel=False)
+        os_bypass()
         time.sleep(interval)
 
 

@@ -161,7 +161,7 @@ curl -s http://127.0.0.1:8792/api/upload/status | python3 -c "import sys,json; d
 |----------|-----|-------------|
 | Repull с SSD при карантине | `_run_job`, цикл `todo` | Если `quarantine_dest_for(entry)` существует с тем же `size` — не ставить `needs_copy=True`; для `guaranteed` без файла в BACKUP проверять карантин |
 | Manifest после heal | `quarantine_large_locals_from_backup` | Дописать в `manifest.jsonl` `stage: quarantined` (или снять `guaranteed`) |
-| Заливка 0 sockets + VPN | ops / док | `sudo ./scripts/install_happ_icloud_sudoers.sh` (один раз), затем `python3 scripts/happ_icloud_direct_route.py --apply --apply-os-routes --reload-tunnel`; merge: `~/bin/happ-merge-ru-route.py --happ` |
+| Заливка 0 sockets + VPN | ops / док | `sudo ./scripts/install_happ_icloud_vpn_bypass.sh` (см. [happ-icloud-vpn-bypass.md](happ-icloud-vpn-bypass.md)); ручной сброс: `--apply --apply-os-routes --reload-tunnel` |
 | Хвост плана 6 файлов | прогресс 44367/44373 | После фикса repull — можно завершить копирование без повторных ~15 ГБ |
 
 ## Базовая линия (последнее подтверждение 2026-12-16 ~01:30)

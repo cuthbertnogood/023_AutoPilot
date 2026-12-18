@@ -1,0 +1,17 @@
+---
+description: Happ VPN — скрипты не отключают; агент не рвёт VPN без явной просьбы
+alwaysApply: true
+---
+
+# Happ VPN
+
+Скрипты репозитория (**включая** `icloud_offload_work`, `happ_vpn.py`) **не отключают** Happ. Только статус (`python3 scripts/happ_vpn.py status`) и при необходимости ручной `start`.
+
+## Агент
+
+- **Не** запускай `scutil --nc stop Happ`, `happ_vpn stop` и аналоги для heal/bird/offload, если пользователь **явно** не попросил.
+- Если пользователь попросил временно снять VPN — **обязательно** `scutil --nc start Happ` (или `python3 scripts/happ_vpn.py start`) в конце той же операции / `finally`, даже при ошибке, если до этого был Connected.
+
+## Исключение
+
+Пользователь **явно** просит оставить VPN выключенным для заливки iCloud — не включай без новой команды; зафиксируй в ответе, что Happ off.

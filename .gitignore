@@ -1,7 +1,8 @@
 .DS_Store
+.venv/
+.pytest_cache/
 __pycache__/
 *.py[cod]
-.specstory/
 .cursor/skills/4pda-login/
 Output/**/*.mp4
 Output/**/*.MP4
@@ -9,3 +10,15 @@ Output/**/*.MP4
 *.MP4
 Input/Bench/work/
 Output/Bench/work/
+Output/iCloudOffload/manifest.jsonl
+Output/iCloudOffload/inventory.jsonl
+Output/iCloudOffload/inventory.tmp
+Output/iCloudOffload/failed.jsonl
+Output/iCloudOffload/upload_failed.jsonl
+Output/iCloudOffload/status.json
+Output/iCloudOffload/*.log
+Output/iCloudOffload/*.pid
+Output/iCloudOffload/status.tmp
+Output/iCloudOffload/icloud_link.json
+Output/iCloudOffload/icloud_link.tmp
+Output/iCloudOffload/icloud_link.lock

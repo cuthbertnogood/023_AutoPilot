@@ -14,6 +14,9 @@
 | Навык входа на 4PDA | [`.cursor/skills/4pda-login/`](../.cursor/skills/4pda-login) |
 | Источники данных | [`data_sources.yaml`](../data_sources.yaml) |
 | Тяжёлые mp4 | медиа-корень, не репозиторий |
+| K-DATA / K-DATA-2 → iCloud `BACKUP/` | [`docs/icloud-offload-k-data-2.md`](icloud-offload-k-data-2.md), `./scripts/run_icloud_offload.py` |
+| Тесты `uploader.py` (icloud-upload-eval) | `./scripts/run_icloud_uploader_tests.sh` (создаёт `.venv`, ставит `requirements-dev.txt`) |
+| Снимок выгрузки (приватный git) | [github.com/cuthbertnogood/icloud-offload-status](https://github.com/cuthbertnogood/icloud-offload-status), `~/work/cursor/icloud-offload-status`, [`docs/adr/0004-icloud-offload-status-repo.md`](adr/0004-icloud-offload-status-repo.md) |
 
 ## Планы
 
@@ -73,3 +76,5 @@ printf '%s' '{"hook_event_name":"sessionStart","cwd":"'"$PWD"'"}' \
 - `dual/` — зарезервирован под дуо.
 
 Метрики и HTML дашборда остаются в [`Output/Bench/`](../Output/Bench).
+
+Тома `K-DATA` и `K-DATA-2` можно копировать в iCloud Drive `BACKUP/` скриптом с веб-статусом и картой файлов (на диске / скопировано / на iCloud / проверено). Перед копированием скрипт выключает Spotlight на этих томах и удаляет `.Spotlight-V100`. После заливки наступает освобождение диска (`brctl evict`). См. [`docs/icloud-offload-k-data-2.md`](icloud-offload-k-data-2.md).

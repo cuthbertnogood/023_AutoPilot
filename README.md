@@ -2,7 +2,7 @@
 
 Обработка видео с microSD регистратора **70mai A810** (две камеры: Front + Back).
 
-Термины: **клип → поездка → дуо** — см. [`DESCRIPTION.md`](DESCRIPTION.md).
+Термины: **клип → поездка → дуо** — см. [`DESCRIPTION.md`](DESCRIPTION.md). Архитектура (устройства → процесс → дуо): [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ## Цель
 

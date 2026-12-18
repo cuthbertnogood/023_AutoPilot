@@ -1,0 +1,27 @@
+{
+  "recorded_at": "2026-12-09T07:14:42Z",
+  "front": "/Volumes/NO NAME/Normal/Front/NO20261204-200222-085242F.MP4",
+  "back": "/Volumes/NO NAME/Normal/Back/NO20261204-200222-085242B.MP4",
+  "runs": [
+    {
+      "encoder": "h264_videotoolbox",
+      "out": "/private/tmp/autopilot_bench_media_11537/bench/work/out/duo_h264.mp4",
+      "elapsed_s": 15.385,
+      "duration_s": 60.0,
+      "realtime_factor": 3.9,
+      "size_bytes": 61209712,
+      "size_mb": 58.37,
+      "video_bitrate_target": "8M"
+    },
+    {
+      "encoder": "hevc_videotoolbox",
+      "out": "/private/tmp/autopilot_bench_media_11537/bench/work/out/duo_hevc.mp4",
+      "elapsed_s": 17.165,
+      "duration_s": 60.0,
+      "realtime_factor": 3.495,
+      "size_bytes": 61451770,
+      "size_mb": 58.6,
+      "video_bitrate_target": "8M"
+    }
+  ]
+}

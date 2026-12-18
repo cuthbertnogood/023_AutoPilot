@@ -1,0 +1,2 @@
+# Dev deps for local pytest (stdlib-only production scripts).
+pytest>=9.2,<10

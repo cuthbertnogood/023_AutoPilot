@@ -13,6 +13,8 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from kingston_volumes import guard_no_kingston_write  # noqa: E402
 OUTPUT_BENCH_DIR = ROOT / "Output" / "Bench"
 BENCH_SCRIPT = ROOT / "scripts" / "bench_mp4_merge_vs_ffmpeg.py"
 RUN_PID = "bench_run.pid"
@@ -47,6 +49,7 @@ def media_root() -> Path:
                 file=sys.stderr,
             )
             raise SystemExit(1)
+        guard_no_kingston_write(root, what="AUTOPILOT_MEDIA_ROOT")
         return root
 
     if not MEDIA_WRITES_ENABLED:
@@ -57,6 +60,7 @@ def media_root() -> Path:
         print(_MEDIA_ROOT_ERR.format(vol=DEFAULT_MEDIA_VOLUME), file=sys.stderr)
         raise SystemExit(1)
 
+    guard_no_kingston_write(DEFAULT_MEDIA_ROOT, what="media_root")
     DEFAULT_MEDIA_ROOT.mkdir(parents=True, exist_ok=True)
     return DEFAULT_MEDIA_ROOT.resolve()
 

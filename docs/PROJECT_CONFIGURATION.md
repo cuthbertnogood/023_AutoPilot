@@ -16,6 +16,8 @@
 | Тяжёлые mp4 | медиа-корень, не репозиторий |
 | K-DATA / K-DATA-2 → iCloud `BACKUP/` | [`docs/icloud-offload-k-data-2.md`](icloud-offload-k-data-2.md), `./scripts/run_icloud_offload.py` |
 | Тесты `uploader.py` (icloud-upload-eval) | `./scripts/run_icloud_uploader_tests.sh` (создаёт `.venv`, ставит `requirements-dev.txt`) |
+| Модуль заливки + конфликты | [`scripts/uploader.py`](../scripts/uploader.py), [docs/icloud-conflicts.md](icloud-conflicts.md) |
+| icloud-tools обёртки | `scripts/icloud_tools_*.sh`, `scripts/install_icloud_tools_agents.sh`, plist в [`scripts/launchd/`](../scripts/launchd) |
 | Снимок выгрузки (приватный git) | [github.com/cuthbertnogood/icloud-offload-status](https://github.com/cuthbertnogood/icloud-offload-status), `~/work/cursor/icloud-offload-status`, [`docs/adr/0004-icloud-offload-status-repo.md`](adr/0004-icloud-offload-status-repo.md) |
 
 ## Планы

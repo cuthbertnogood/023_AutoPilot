@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>su.ffg.autopilot.icloud-backup-status</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>ICLOUD_BIN</string>
+		<string>status</string>
+		<string>--json</string>
+		<string>-r</string>
+		<string>--cloud</string>
+		<string>BACKUP_V2_PATH</string>
+	</array>
+	<key>StartCalendarInterval</key>
+	<dict>
+		<key>Hour</key>
+		<integer>12</integer>
+		<key>Minute</key>
+		<integer>30</integer>
+	</dict>
+	<key>StandardOutPath</key>
+	<string>REPO_ROOT/Output/iCloudOffload/icloud_tools_status.jsonl</string>
+	<key>StandardErrorPath</key>
+	<string>REPO_ROOT/Output/iCloudOffload/icloud_tools_status.err</string>
+</dict>
+</plist>

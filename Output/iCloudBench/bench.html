@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>iCloud upload bench</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --panel: #1a2332;
+    --muted: #8b9bb4;
+    --text: #e7ecf3;
+    --line: #243044;
+    --accent: #5dade2;
+    --ok: #58d68d;
+    --warn: #f5b041;
+    --idle: #6c7a89;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 1.25rem 1.5rem 3rem;
+    font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.45;
+  }
+  h1 { margin: 0 0 .25rem; font-size: 1.45rem; }
+  .sub { color: var(--muted); font-size: .85rem; margin-bottom: 1rem; }
+  .cards {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: .75rem; margin-bottom: 1rem;
+  }
+  .card {
+    background: var(--panel); border-radius: 8px; padding: .75rem 1rem;
+  }
+  .card .k { color: var(--muted); font-size: .78rem; }
+  .card .v { font-size: 1.05rem; font-weight: 650; margin-top: .15rem; font-variant-numeric: tabular-nums; }
+  .panel {
+    background: var(--panel); border-radius: 10px; padding: .9rem 1rem 1rem;
+    margin-bottom: 1rem;
+  }
+  .panel h2 { margin: 0 0 .75rem; font-size: 1rem; font-weight: 650; }
+  table.files {
+    width: 100%; border-collapse: collapse; font-size: .78rem;
+  }
+  table.files th, table.files td {
+    text-align: left; padding: .35rem .45rem; border-bottom: 1px solid var(--line);
+    font-variant-numeric: tabular-nums; vertical-align: top;
+  }
+  table.files th { color: var(--muted); font-weight: 600; }
+  table.files td.num { text-align: right; }
+  .badge {
+    display: inline-block; padding: .1rem .45rem; border-radius: 4px;
+    font-size: .72rem; font-weight: 600; text-transform: uppercase;
+  }
+  .badge.copying { background: #3d3420; color: var(--warn); }
+  .badge.uploading, .badge.local, .badge.waiting_upload { background: #1e3344; color: var(--accent); }
+  .badge.guaranteed { background: #1e3d2a; color: var(--ok); }
+  .badge.failed, .badge.timeout { background: #3d2320; color: #ec7063; }
+  .badge.pending, .badge.generating { background: #252d38; color: var(--muted); }
+  .scale {
+    height: 14px; background: var(--line); border-radius: 6px; overflow: hidden;
+    display: flex; min-width: 120px; margin-top: .25rem;
+  }
+  .scale > span { height: 100%; display: block; }
+  .seg-copy { background: var(--warn); }
+  .seg-upload { background: var(--accent); }
+  .seg-after { background: var(--idle); }
+  .seg-tail { background: #15202b; opacity: .6; }
+  .scale-labels {
+    display: flex; justify-content: space-between; font-size: .68rem; color: var(--muted);
+    margin-top: .2rem;
+  }
+  .active-file { border: 1px solid var(--accent); border-radius: 8px; padding: .65rem; margin-bottom: .75rem; }
+  .mono { font-variant-numeric: tabular-nums; }
+  .flag-check {
+    width: 1rem; height: 1rem; margin: 0; vertical-align: middle;
+    accent-color: var(--ok); cursor: default;
+  }
+  td.flag-cell { text-align: center; width: 2.5rem; }
+  .cloud-flag {
+    display: inline-flex; align-items: center; gap: .35rem;
+    font-size: .72rem; color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<h1>iCloud upload bench</h1>
+<p class="sub">Все метки <strong>t</strong> и длительности — секунды монотонные от <strong>старта копирования</strong> (не системные часы). Подготовка фикстуры — отдельно (<code>prep_s</code>).</p>
+<div class="cards" id="cards"></div>
+<div class="panel" id="activePanel" hidden>
+  <h2>Текущий файл</h2>
+  <div id="activeDetail"></div>
+</div>
+<div class="panel">
+  <h2>Файлы</h2>
+  <table class="files">
+    <thead>
+      <tr>
+        <th>Размер</th>
+        <th>Статус</th>
+        <th title="isUploaded=1, cloud_at_s">☁</th>
+        <th>Копирование</th>
+        <th>Заливка</th>
+        <th>В облаке t</th>
+        <th>Локаль снята</th>
+        <th>Итого t</th>
+        <th>isz / local</th>
+      </tr>
+    </thead>
+    <tbody id="fileRows"></tbody>
+  </table>
+</div>
+<script>
+const fmtS = (v) => (v == null || Number.isNaN(v)) ? "—" : Number(v).toFixed(1) + " s";
+const fmtB = (n) => {
+  if (n == null) return "—";
+  n = Number(n);
+  if (n < 1024) return n + " B";
+  if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KiB";
+  if (n < 1024 ** 3) return (n / (1024 * 1024)).toFixed(1) + " MiB";
+  return (n / (1024 ** 3)).toFixed(2) + " GiB";
+};
+
+function cloudFlagInput(tl) {
+  const on = tl.cloud_at_s != null;
+  const title = on
+    ? `В облаке, cloud_at_s=${Number(tl.cloud_at_s).toFixed(1)} s от копирования`
+    : "Ещё не подтверждено (isUploaded)";
+  return `<input type="checkbox" class="flag-check" disabled ${on ? "checked" : ""} title="${title}" aria-label="В облаке"/>`;
+}
+
+function spanPct(a, b, total) {
+  if (!total || total <= 0) return 0;
+  const w = Math.max(0, (b - a) / total * 100);
+  return Math.min(100, w);
+}
+
+function renderScale(tl, liveNow) {
+  const end = tl.guaranteed_at_s ?? tl.cloud_at_s ?? tl.copy_end_s ?? liveNow ?? 1;
+  const total = Math.max(end, liveNow || 0, tl.copy_end_s || 0, 1);
+  const copyEnd = tl.copy_end_s ?? 0;
+  const cloud = tl.cloud_at_s ?? (liveNow && tl.copy_end_s != null ? liveNow : copyEnd);
+  const guaranteed = tl.guaranteed_at_s ?? (liveNow || total);
+  const now = liveNow ?? guaranteed;
+  const parts = [];
+  parts.push(`<span class="seg-copy" style="width:${spanPct(0, copyEnd, now)}%"></span>`);
+  if (tl.cloud_at_s != null) {
+    parts.push(`<span class="seg-upload" style="width:${spanPct(copyEnd, tl.cloud_at_s, now)}%"></span>`);
+    const g = tl.guaranteed_at_s ?? now;
+    parts.push(`<span class="seg-after" style="width:${spanPct(tl.cloud_at_s, g, now)}%"></span>`);
+  } else if (copyEnd > 0 && now > copyEnd) {
+    parts.push(`<span class="seg-upload" style="width:${spanPct(copyEnd, now, now)}%"></span>`);
+  }
+  if (now < total) {
+    parts.push(`<span class="seg-tail" style="width:${spanPct(now, total, total)}%"></span>`);
+  }
+  const labels = `<div class="scale-labels"><span>0</span>
+    ${tl.copy_end_s != null ? `<span>copy ${fmtS(tl.copy_end_s)}</span>` : ""}
+    ${tl.cloud_at_s != null ? `<span>cloud ${fmtS(tl.cloud_at_s)}</span>` : ""}
+    ${tl.guaranteed_at_s != null ? `<span>ok ${fmtS(tl.guaranteed_at_s)}</span>` : `<span>${fmtS(now)}</span>`}
+    </div>`;
+  return `<div class="scale">${parts.join("")}</div>${labels}`;
+}
+
+function renderRow(f, isActive) {
+  const tl = f.timeline || {};
+  const d = (tl.durations || {});
+  const live = tl.live || {};
+  const total = d.total_s ?? live.now_since_copy_s;
+  const stage = f.stage || "pending";
+  return `<tr${isActive ? ' style="background:#15202b"' : ""}>
+    <td>${fmtB(f.size)}<br><span class="muted">${f.name || ""}</span></td>
+    <td><span class="badge ${stage}">${stage}</span>
+      ${tl.prep_s != null ? `<div class="mono" style="color:var(--muted);font-size:.68rem">prep ${fmtS(tl.prep_s)}</div>` : ""}</td>
+    <td class="flag-cell">${cloudFlagInput(tl)}</td>
+    <td class="num">${fmtS(d.copy_s)}<br><span style="color:var(--muted)">t=${fmtS(tl.copy_end_s)}</span></td>
+    <td class="num">${fmtS(d.upload_s)}</td>
+    <td class="num">${fmtS(tl.cloud_at_s)}</td>
+    <td class="num">${fmtS(d.after_cloud_s)}<br><span style="color:var(--muted)">t=${fmtS(tl.guaranteed_at_s)}</span></td>
+    <td class="num">${fmtS(total)}</td>
+    <td class="num">${fmtB(f.isz)} / ${fmtB(f.local_bytes)}<br>${f.dataless ? "dataless" : "local"}</td>
+  </tr>`;
+}
+
+async function poll() {
+  let data;
+  try {
+    const r = await fetch("./status.json?" + Date.now());
+    data = await r.json();
+  } catch (e) {
+    return;
+  }
+  const sum = data.summary || {};
+  const idx = data.index ?? 0;
+  const files = data.files || [];
+  document.getElementById("cards").innerHTML = `
+    <div class="card"><div class="k">Фаза</div><div class="v">${data.phase || "—"}</div></div>
+    <div class="card"><div class="k">Файл</div><div class="v">${data.current_size != null ? fmtB(data.current_size) : "—"}</div></div>
+    <div class="card"><div class="k">Last guaranteed</div><div class="v">${sum.last_guaranteed_size != null ? fmtB(sum.last_guaranteed_size) : "—"}</div></div>
+    <div class="card"><div class="k">Failed</div><div class="v">${sum.failed_count ?? 0}</div></div>
+    <div class="card"><div class="k">Run elapsed</div><div class="v mono">${fmtS(sum.elapsed_mono_s)}</div></div>
+  `;
+  const active = files[idx];
+  const ap = document.getElementById("activePanel");
+  if (active && data.phase === "running") {
+    ap.hidden = false;
+    const tl = active.timeline || {};
+    const live = tl.live || {};
+    document.getElementById("activeDetail").innerHTML = `
+      <div><strong>${active.name}</strong> · ${fmtB(active.size)} · ${active.stage}</div>
+      <div class="cloud-flag" style="margin:.35rem 0">${cloudFlagInput(tl)} <span>В облаке (cloud_at_s)${tl.cloud_at_s != null ? `: ${fmtS(tl.cloud_at_s)}` : ""}</span></div>
+      <div class="mono" style="margin:.35rem 0">t от копирования: ${fmtS(live.now_since_copy_s)} · сегмент: ${live.current_segment || "—"}</div>
+      ${renderScale(tl, live.now_since_copy_s)}
+      <div style="margin-top:.5rem;font-size:.8rem;color:var(--muted)">isz ${fmtB(active.isz)} / ${fmtB(active.logical_bytes)} · local ${fmtB(active.local_bytes)} · ${data.link || ""}</div>
+    `;
+  } else {
+    ap.hidden = true;
+  }
+  document.getElementById("fileRows").innerHTML = files.map((f, i) => renderRow(f, i === idx && data.phase === "running")).join("");
+}
+
+setInterval(poll, 1000);
+poll();
+</script>
+</body>
+</html>

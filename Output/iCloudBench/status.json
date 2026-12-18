@@ -1,0 +1,113 @@
+{
+  "phase": "dry_run",
+  "run_id": "916fc631",
+  "updated_at": "2026-12-18T18:48:00.828648+00:00",
+  "sizes_total": 3,
+  "index": 0,
+  "current_size": null,
+  "max_bytes_flash": 209715200,
+  "backup_root": "/Users/cuthbert/Library/Mobile Documents/com~apple~CloudDocs/BACKUP_V2",
+  "icloud_folder": "ICLOUD_BENCH/BENCH",
+  "summary": {
+    "last_guaranteed_size": null,
+    "largest_failed_size": null,
+    "failed_count": 0,
+    "elapsed_mono_s": 0.0
+  },
+  "files": [
+    {
+      "size": 102400,
+      "name": "upload_bench_102400.bin",
+      "stage": "planned",
+      "error": "",
+      "logical_bytes": 0,
+      "local_bytes": 0,
+      "dataless": false,
+      "isz": 0,
+      "uploaded": null,
+      "uploading": null,
+      "timeline": {
+        "anchor": "copy_start",
+        "prep_s": null,
+        "copy_end_s": null,
+        "cloud_at_s": null,
+        "guaranteed_at_s": null,
+        "durations": {
+          "copy_s": null,
+          "upload_s": null,
+          "after_cloud_s": null,
+          "total_s": null
+        },
+        "live": {
+          "now_since_copy_s": null,
+          "stage_elapsed_s": null,
+          "current_segment": "pending",
+          "copy_progress_bytes": 0
+        }
+      }
+    },
+    {
+      "size": 104857600,
+      "name": "upload_bench_104857600.bin",
+      "stage": "planned",
+      "error": "",
+      "logical_bytes": 0,
+      "local_bytes": 0,
+      "dataless": false,
+      "isz": 0,
+      "uploaded": null,
+      "uploading": null,
+      "timeline": {
+        "anchor": "copy_start",
+        "prep_s": null,
+        "copy_end_s": null,
+        "cloud_at_s": null,
+        "guaranteed_at_s": null,
+        "durations": {
+          "copy_s": null,
+          "upload_s": null,
+          "after_cloud_s": null,
+          "total_s": null
+        },
+        "live": {
+          "now_since_copy_s": null,
+          "stage_elapsed_s": null,
+          "current_segment": "pending",
+          "copy_progress_bytes": 0
+        }
+      }
+    },
+    {
+      "size": 209715200,
+      "name": "upload_bench_209715200.bin",
+      "stage": "planned",
+      "error": "",
+      "logical_bytes": 0,
+      "local_bytes": 0,
+      "dataless": false,
+      "isz": 0,
+      "uploaded": null,
+      "uploading": null,
+      "timeline": {
+        "anchor": "copy_start",
+        "prep_s": null,
+        "copy_end_s": null,
+        "cloud_at_s": null,
+        "guaranteed_at_s": null,
+        "durations": {
+          "copy_s": null,
+          "upload_s": null,
+          "after_cloud_s": null,
+          "total_s": null
+        },
+        "live": {
+          "now_since_copy_s": null,
+          "stage_elapsed_s": null,
+          "current_segment": "pending",
+          "copy_progress_bytes": 0
+        }
+      }
+    }
+  ],
+  "link": ""
+}

@@ -116,6 +116,28 @@ find "$DEST/Distrib" -type f -exec brctl evict {} \;
 
 Пока файлы не видны на icloud.com и `brctl evict` не прошёл, оригинал на SSD не удалять.
 
+## Конфликты синхронизации
+
+Скан и разрешение «conflicted copy» в `BACKUP_V2`: [icloud-conflicts.md](icloud-conflicts.md). Воркер заливки по умолчанию только **dry-run**; apply через `ICLOUD_CONFLICT_RESOLVE_APPLY=1`.
+
+## icloud-tools (status / download / pin)
+
+CLI [icloud-tools](https://github.com/icanhasjonas/icloud-tools) (macOS 14+) дополняет `brctl` в offload: статус облачных файлов, принудительная загрузка, pin каталога `BACKUP_V2`.
+
+```bash
+brew tap icanhasjonas/tap && brew trust icanhasjonas/tap/icloud-tools && brew install icloud-tools
+
+./scripts/icloud_tools_status.sh              # рекурсивный status BACKUP_V2
+./scripts/icloud_tools_status.sh --cloud      # только cloud-only
+./scripts/icloud_tools_download.sh            # materialize BACKUP_V2 (-j 8)
+./scripts/icloud_tools_pin.sh                 # «Всегда загружать» для BACKUP_V2
+./scripts/install_icloud_tools_agents.sh      # LaunchAgents (расписание ops)
+```
+
+Когда вызывать **download**: застрявшая заливка, перед офлайн-копией важного дерева. **pin** — если не хотите, чтобы «Оптимизировать хранилище» вытесняло `BACKUP_V2`. После успешной заливки offload по-прежнему **evict** через `brctl` в воркере; ежедневный download в launchd — опциональная ops-задача, не часть каждой пачки.
+
+Подробнее: [ICLOUD_TOOLS.md](https://github.com/cuthbertnogood/icloud-upload-eval/blob/main/ICLOUD_TOOLS.md).
+
 ## Устранение неполадок
 
 Симптомы, диагностика, заливка bird, карантин крупных файлов и журнал наблюдений: [icloud-offload-repair-runbook.md](icloud-offload-repair-runbook.md).

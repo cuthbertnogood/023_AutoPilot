@@ -1,0 +1,23 @@
+2026-12-18T18:55:31.875259+00:00 max из карты файлов: 28.72 GiB
+2026-12-18T18:55:31.876634+00:00 upload_worker: {'ok': True, 'running': True, 'pid': 64662}
+2026-12-18T18:55:31.878868+00:00 генерация bench_102400.bin (100.0 KiB)
+2026-12-18T18:56:21.672958+00:00 max из карты файлов: 28.72 GiB
+2026-12-18T18:56:21.674510+00:00 upload_worker: {'ok': True, 'running': True, 'pid': 64662}
+2026-12-18T18:56:21.678172+00:00 генерация bench_102400.bin (100.0 KiB)
+2026-12-18T19:02:14.819158+00:00 max из карты файлов: 28.72 GiB
+2026-12-18T19:02:14.824040+00:00 upload_worker: {'ok': True, 'running': True, 'pid': 34457, 'started': True}
+2026-12-18T19:02:41.028575+00:00 max из карты файлов: 28.72 GiB
+2026-12-18T19:02:41.029631+00:00 upload_worker: {'ok': True, 'running': True, 'pid': 34730}
+2026-12-18T19:42:01.757744+00:00 max лестницы (кэш только для готовых bench_*.bin): 3.00 GiB
+2026-12-18T19:42:01.758607+00:00 фикстуры и копирование: /Users/cuthbert/Library/Caches/023_AutoPilot/icloud/bench_fixtures → iCloud (без Kingston)
+2026-12-18T19:42:01.900640+00:00 upload_worker: {'ok': True, 'running': True, 'pid': 47653}
+2026-12-18T19:42:01.901707+00:00 генерация bench_102400.bin (100.0 KiB)
+2026-12-18T19:42:31.212633+00:00 max лестницы (кэш только для готовых bench_*.bin): 3.00 GiB
+2026-12-18T19:42:31.213293+00:00 фикстуры и копирование: /Users/cuthbert/Library/Caches/023_AutoPilot/icloud/bench_fixtures → iCloud (без Kingston)
+2026-12-18T19:42:31.489723+00:00 upload_worker: {'ok': True, 'running': True, 'pid': 47653}
+2026-12-18T19:46:48.821506+00:00 max лестницы (кэш только для готовых bench_*.bin): 3.00 GiB
+2026-12-18T19:46:48.822827+00:00 фикстуры и копирование: /Users/cuthbert/Library/Caches/023_AutoPilot/icloud/bench_fixtures → iCloud (без Kingston)
+2026-12-18T19:46:48.946951+00:00 upload_worker: {'ok': True, 'running': True, 'pid': 98394, 'started': True}
+2026-12-18T19:48:10.411389+00:00 max лестницы (кэш только для готовых bench_*.bin): 3.00 GiB
+2026-12-18T19:48:10.411736+00:00 фикстуры и копирование: /Users/cuthbert/Library/Caches/023_AutoPilot/icloud/bench_fixtures → iCloud (без Kingston)
+2026-12-18T19:48:10.619683+00:00 upload_worker: {'ok': True, 'running': True, 'pid': 98743, 'started': True}

@@ -1,1 +1,55 @@
 2026-12-18T18:48:00.829086+00:00 dry-run: 3 размеров до 2 MiB
+2026-12-18T18:55:31.875259+00:00 max из карты файлов: 28.72 GiB
+2026-12-18T18:55:31.876634+00:00 upload_worker: {'ok': True, 'running': True, 'pid': 64662}
+2026-12-18T18:55:31.878868+00:00 генерация bench_102400.bin (100.0 KiB)
+2026-12-18T18:55:57.614240+00:00 max из карты файлов: 28.72 GiB
+2026-12-18T18:55:57.617613+00:00 upload_worker: {'ok': True, 'running': True, 'pid': 64662}
+2026-12-18T18:56:14.855916+00:00 генерация bench_104857600.bin (100.0 MiB)
+2026-12-18T18:56:21.672958+00:00 max из карты файлов: 28.72 GiB
+2026-12-18T18:56:21.674510+00:00 upload_worker: {'ok': True, 'running': True, 'pid': 64662}
+2026-12-18T18:56:21.678172+00:00 генерация bench_102400.bin (100.0 KiB)
+2026-12-18T19:00:08.096357+00:00 max из карты файлов: 28.72 GiB
+2026-12-18T19:00:08.097679+00:00 upload_worker: {'ok': True, 'running': True, 'pid': 64662}
+2026-12-18T19:02:14.819158+00:00 max из карты файлов: 28.72 GiB
+2026-12-18T19:02:14.824040+00:00 upload_worker: {'ok': True, 'running': True, 'pid': 34457, 'started': True}
+2026-12-18T19:02:41.028575+00:00 max из карты файлов: 28.72 GiB
+2026-12-18T19:02:41.029631+00:00 upload_worker: {'ok': True, 'running': True, 'pid': 34730}
+2026-12-18T19:10:45.070205+00:00 max из карты файлов: 28.72 GiB
+2026-12-18T19:10:45.070205+00:00 max из карты файлов: 28.72 GiB
+2026-12-18T19:10:45.073939+00:00 upload_worker: {'ok': True, 'running': True, 'pid': 37676, 'started': True}
+2026-12-18T19:10:45.073939+00:00 upload_worker: {'ok': True, 'running': True, 'pid': 37676, 'started': True}
+2026-12-18T19:11:30.976778+00:00 max из карты файлов: 28.72 GiB
+2026-12-18T19:11:30.976778+00:00 max из карты файлов: 28.72 GiB
+2026-12-18T19:11:30.980872+00:00 upload_worker: {'ok': True, 'running': True, 'pid': 38058, 'started': True}
+2026-12-18T19:11:30.980872+00:00 upload_worker: {'ok': True, 'running': True, 'pid': 38058, 'started': True}
+2026-12-18T19:15:41.966097+00:00 max из кэша фикстур: 100.0 MiB
+2026-12-18T19:15:41.966993+00:00 фикстуры и копирование: /Users/cuthbert/Library/Caches/023_AutoPilot/icloud/bench_fixtures → iCloud (без Kingston)
+2026-12-18T19:15:42.144414+00:00 upload_worker: {'ok': True, 'running': True, 'pid': 47653, 'started': True}
+2026-12-18T19:17:16.815170+00:00 max лестницы (кэш только для готовых bench_*.bin): 3.00 GiB
+2026-12-18T19:17:16.815876+00:00 фикстуры и копирование: /Users/cuthbert/Library/Caches/023_AutoPilot/icloud/bench_fixtures → iCloud (без Kingston)
+2026-12-18T19:17:16.816356+00:00 dry-run: 32 размеров до 3.00 GiB
+2026-12-18T19:17:22.696227+00:00 max лестницы (кэш только для готовых bench_*.bin): 3.00 GiB
+2026-12-18T19:17:22.696640+00:00 фикстуры и копирование: /Users/cuthbert/Library/Caches/023_AutoPilot/icloud/bench_fixtures → iCloud (без Kingston)
+2026-12-18T19:17:22.768029+00:00 генерация bench_209715200.bin (200.0 MiB)
+2026-12-18T19:17:23.635474+00:00 генерация bench_314572800.bin (300.0 MiB)
+2026-12-18T19:17:25.010582+00:00 генерация bench_419430400.bin (400.0 MiB)
+2026-12-18T19:17:26.860846+00:00 генерация bench_524288000.bin (500.0 MiB)
+2026-12-18T19:18:10.940030+00:00 max лестницы (кэш только для готовых bench_*.bin): 3.00 GiB
+2026-12-18T19:18:10.940522+00:00 фикстуры и копирование: /Users/cuthbert/Library/Caches/023_AutoPilot/icloud/bench_fixtures → iCloud (без Kingston)
+2026-12-18T19:18:11.094891+00:00 upload_worker: {'ok': True, 'running': True, 'pid': 47653}
+2026-12-18T19:24:31.919312+00:00 max лестницы (кэш только для готовых bench_*.bin): 3.00 GiB
+2026-12-18T19:24:31.919829+00:00 фикстуры и копирование: /Users/cuthbert/Library/Caches/023_AutoPilot/icloud/bench_fixtures → iCloud (без Kingston)
+2026-12-18T19:24:32.105528+00:00 upload_worker: {'ok': True, 'running': True, 'pid': 47653}
+2026-12-18T19:42:01.757744+00:00 max лестницы (кэш только для готовых bench_*.bin): 3.00 GiB
+2026-12-18T19:42:01.758607+00:00 фикстуры и копирование: /Users/cuthbert/Library/Caches/023_AutoPilot/icloud/bench_fixtures → iCloud (без Kingston)
+2026-12-18T19:42:01.900640+00:00 upload_worker: {'ok': True, 'running': True, 'pid': 47653}
+2026-12-18T19:42:01.901707+00:00 генерация bench_102400.bin (100.0 KiB)
+2026-12-18T19:42:31.212633+00:00 max лестницы (кэш только для готовых bench_*.bin): 3.00 GiB
+2026-12-18T19:42:31.213293+00:00 фикстуры и копирование: /Users/cuthbert/Library/Caches/023_AutoPilot/icloud/bench_fixtures → iCloud (без Kingston)
+2026-12-18T19:42:31.489723+00:00 upload_worker: {'ok': True, 'running': True, 'pid': 47653}
+2026-12-18T19:46:48.821506+00:00 max лестницы (кэш только для готовых bench_*.bin): 3.00 GiB
+2026-12-18T19:46:48.822827+00:00 фикстуры и копирование: /Users/cuthbert/Library/Caches/023_AutoPilot/icloud/bench_fixtures → iCloud (без Kingston)
+2026-12-18T19:46:48.946951+00:00 upload_worker: {'ok': True, 'running': True, 'pid': 98394, 'started': True}
+2026-12-18T19:48:10.411389+00:00 max лестницы (кэш только для готовых bench_*.bin): 3.00 GiB
+2026-12-18T19:48:10.411736+00:00 фикстуры и копирование: /Users/cuthbert/Library/Caches/023_AutoPilot/icloud/bench_fixtures → iCloud (без Kingston)
+2026-12-18T19:48:10.619683+00:00 upload_worker: {'ok': True, 'running': True, 'pid': 98743, 'started': True}

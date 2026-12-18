@@ -1,12 +1,12 @@
 # Bench заливки в iCloud
 
-Синтетические файлы (100 КБ → 100 МБ → +100 МБ … до max на Kingston) копируются в **iCloud Drive → BACKUP_V2 → ICLOUD_BENCH → BENCH** тем же пайплайном, что offload (`copy_and_verify`, `upload_worker`, `poll_upload_window` / evict).
+Синтетические файлы (100 КБ → 100 МБ → +100 МБ … до выбранного max) **создаются в кэше**, оттуда копируются в **iCloud Drive → BACKUP_V2 → ICLOUD_BENCH → BENCH**. Kingston и `inventory.jsonl` по умолчанию **не** используются. Пайплайн заливки: `copy_and_verify`, `upload_worker`, `poll_upload_window` / evict.
 
 ## Каталоги
 
 | Путь | Роль |
 |------|------|
-| `~/Library/Caches/023_AutoPilot/icloud/bench_fixtures/` | Исходники перед копированием |
+| `~/Library/Caches/023_AutoPilot/icloud/bench_fixtures/` | Генерация и чтение фикстур (`bench_<bytes>.bin`) |
 | `Output/iCloudBench/` | `status.json`, `results.jsonl`, `bench.html`, лог веб-сервера |
 | `Output/iCloudOffload/` | Общий `icloud_upload_worker` |
 
@@ -15,9 +15,12 @@
 ```bash
 python3 scripts/icloud_bench_web.py --restart --open --port 8793
 python3 scripts/icloud_upload_bench.py --open
-# без Kingston:
+# max лестницы: --max-bytes, env ICLOUD_BENCH_MAX_BYTES, иначе 3 GiB (не от размера уже лежащих фикстур)
+python3 scripts/icloud_upload_bench.py --prepare-fixtures
 python3 scripts/icloud_upload_bench.py --max-bytes $((200*1024*1024)) --limit-sizes 2
-python3 scripts/icloud_upload_bench.py --dry-run --max-bytes $((3*1024**3))
+python3 scripts/icloud_upload_bench.py --dry-run
+# как раньше, max с SSD-карты offload:
+# python3 scripts/icloud_upload_bench.py --max-from-inventory --open
 ```
 
 Дашборд: [http://127.0.0.1:8793/bench.html](http://127.0.0.1:8793/bench.html). Очередь bird (крупные файлы): `GET /api/upload/status`.
@@ -39,4 +42,4 @@ python3 scripts/icloud_upload_bench.py --dry-run --max-bytes $((3*1024**3))
 | `live.now_since_copy_s` | Текущее t от копирования (в работе) |
 | `live.current_segment` | `copy` \| `upload` \| `after_cloud` \| `done` |
 
-Интерпретация предела: максимальный размер с `guaranteed_at_s`; сбои смотреть в `results.jsonl` и `summary.largest_failed_size` (бенч при ошибке идёт к следующему размеру).
+По умолчанию успех файла — **заливка в облако** (`isUploaded=1`), без ожидания `brctl evict` (на `ICLOUD_BENCH` часто «невозможно исключить»). Строго как offload: `--wait-evict`. Предел лестницы: максимальный размер с `guaranteed_at_s`; сбои — `results.jsonl`, `summary.largest_failed_size`.

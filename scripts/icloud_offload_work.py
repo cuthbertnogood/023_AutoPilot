@@ -23,6 +23,7 @@ from typing import Any, Callable, Iterable
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from icloud_status_publish import get_status_publisher  # noqa: E402
+from json_utf8 import dumps as json_dumps, utf8_bytes, utf8_text  # noqa: E402
 from kingston_volumes import (  # noqa: E402
     ensure_all_readonly,
     remount_readonly,
@@ -259,7 +260,7 @@ def sha256_package(pkg: Path) -> tuple[int, str]:
     total = 0
     h = hashlib.sha256()
     for relpath, fpath, size in _iter_package_files(pkg):
-        h.update(relpath.encode("utf-8"))
+        h.update(utf8_bytes(relpath))
         h.update(b"\0")
         with fpath.open("rb") as rf:
             while True:
@@ -326,7 +327,7 @@ def save_scan_cache(
         }
     path = state_dir / SCAN_CACHE_META
     tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
+    tmp.write_text(json_dumps(meta, ensure_ascii=False), encoding="utf-8")
     tmp.replace(path)
 
 
@@ -610,7 +611,7 @@ def append_quarantine_record(
         "dst": dst_field,
     }
     with log_path.open("a", encoding="utf-8") as f:
-        f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        f.write(json_dumps(row, ensure_ascii=False) + "\n")
 
 
 def shelf_dest_for_backup_path(backup_root: Path, path: Path) -> Path | None:
@@ -640,7 +641,7 @@ def append_shelf_record(
         "reason": reason,
     }
     with log_path.open("a", encoding="utf-8") as f:
-        f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        f.write(json_dumps(row, ensure_ascii=False) + "\n")
 
 
 def move_failed_upload_to_shelf(
@@ -881,6 +882,7 @@ def restore_quarantine_locals_to_backup(
     kept: list[dict[str, Any]] = []
     inflight = int(backup_local_queue_snapshot(backup_root).get("bytes") or 0)
     large_restored = 0
+    anchored_or_failed = upload_failure_keys(sd)
     items = sorted(
         by_rel.items(),
         key=lambda pair: int(pair[1].get("bytes") or 0),
@@ -889,6 +891,22 @@ def restore_quarantine_locals_to_backup(
         qpath = quarantine_path_from_record(rel, rec)
         parts = rel.split("/", 1)
         if len(parts) == 2:
+            vol, rrel = parts[0], parts[1]
+            fail_key = f"{vol}:{rrel}"
+            size_hint = int(rec.get("bytes") or 0)
+            if has_yandex_anchor(vol, rrel, size_hint):
+                if qpath.exists():
+                    try:
+                        if qpath.is_dir():
+                            shutil.rmtree(qpath)
+                        else:
+                            qpath.unlink(missing_ok=True)
+                    except OSError:
+                        kept.append(rec)
+                continue
+            if fail_key in anchored_or_failed:
+                kept.append(rec)
+                continue
             dest = backup_root / parts[0] / Path(sanitize_backup_relpath(parts[1]))
         else:
             dest = backup_root / rel
@@ -962,7 +980,7 @@ def restore_quarantine_locals_to_backup(
             inflight += size_hint if size_hint > 0 else 0
         log_fn(f"карантин → очередь: {rel}")
     log_file.write_text(
-        "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in kept),
+        "".join(json_dumps(r, ensure_ascii=False) + "\n" for r in kept),
         encoding="utf-8",
     )
     return restored
@@ -1599,7 +1617,7 @@ def load_manifest(path: Path) -> dict[str, dict[str, Any]]:
 def append_manifest(path: Path, row: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as f:
-        f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        f.write(json_dumps(row, ensure_ascii=False) + "\n")
 
 
 def load_status_file(path: Path) -> dict[str, Any]:
@@ -1823,6 +1841,90 @@ def _copy_file_to_yandex_dest(src: Path, dest: Path, *, expected_size: int) -> N
     partial_on_dest.replace(dest)
 
 
+def yandex_dest_path(
+    volume: str,
+    rel: str,
+    *,
+    dest_root: Path | None = None,
+) -> Path:
+    root = (dest_root or YANDEX_KDATA_ROOT).resolve()
+    return root / volume / rel
+
+
+def has_yandex_anchor(
+    volume: str,
+    rel: str,
+    size: int,
+    *,
+    dest_root: Path | None = None,
+) -> bool:
+    dest = yandex_dest_path(volume, rel, dest_root=dest_root)
+    try:
+        if not dest.is_file():
+            return False
+        st = dest.stat().st_size
+        return size <= 0 or st == size
+    except OSError:
+        return False
+
+
+def upload_failure_keys(state_dir: Path) -> set[str]:
+    keys: set[str] = set()
+    fail_path = state_dir / UPLOAD_FAILED_LOG
+    if not fail_path.is_file():
+        return keys
+    for line in fail_path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            rec = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        volume = str(rec.get("volume") or "")
+        rel = str(rec.get("rel") or "")
+        if volume and rel:
+            keys.add(f"{volume}:{rel}")
+    return keys
+
+
+def drop_mac_copies_outside_yandex(
+    volume: str,
+    rel: str,
+    backup_root: Path,
+    *,
+    size: int = 0,
+) -> None:
+    """Remove BACKUP / shelf / quarantine copies after a Yandex anchor (Kingston untouched)."""
+    safe = sanitize_backup_relpath(rel)
+    backup_path = backup_root / volume / Path(safe)
+    for path in (
+        backup_path,
+        UPLOAD_SHELF_DIR / volume / rel,
+        QUARANTINE_LOCAL_DIR / volume / rel,
+    ):
+        try:
+            if path.is_dir():
+                shutil.rmtree(path)
+            elif path.is_file():
+                path.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+
+def skip_backup_copy_after_upload_failure(
+    state_dir: Path,
+    entry: FileEntry,
+    backup_root: Path,
+    manifest: dict[str, dict[str, Any]],
+) -> bool:
+    """Do not copy again into BACKUP_V2 when anchored or iCloud already gave up on this key."""
+    del backup_root, manifest
+    if has_yandex_anchor(entry.volume, entry.rel, entry.size):
+        return True
+    return entry.key in upload_failure_keys(state_dir)
+
+
 def yandex_mirror_pick_source(
     volume: str,
     rel: str,
@@ -1876,6 +1978,33 @@ def mirror_failed_upload_to_yandex(
         return "bad_entry"
     size = int(item.get("size") or 0)
     hint = str(item.get("where") or item.get("path") or "") or None
+    dest_root = (dest_root or YANDEX_KDATA_ROOT).resolve()
+    dest = yandex_dest_path(volume, rel, dest_root=dest_root)
+    key = f"{volume}:{rel}"
+    note = str(item.get("reason") or "icloud upload not verified")
+    br = (backup_root or DEFAULT_BACKUP_ROOT).resolve()
+
+    if dest.is_file():
+        try:
+            dest_size = dest.stat().st_size
+            if size <= 0:
+                size = dest_size
+            if dest_size == size:
+                if not dry_run:
+                    record_storage_location(
+                        state_dir,
+                        key=key,
+                        store="yandex",
+                        path=str(dest),
+                        size=size,
+                        note=note,
+                    )
+                    drop_mac_copies_outside_yandex(
+                        volume, rel, br, size=size
+                    )
+                return "skipped_exists"
+        except OSError:
+            pass
     src = yandex_mirror_pick_source(
         volume, rel, size, hint=hint, backup_root=backup_root
     )
@@ -1886,25 +2015,6 @@ def mirror_failed_upload_to_yandex(
             size = src.stat().st_size
         except OSError:
             return "no_source"
-    dest_root = (dest_root or YANDEX_KDATA_ROOT).resolve()
-    dest = dest_root / volume / rel
-    key = f"{volume}:{rel}"
-    note = str(item.get("reason") or "icloud upload not verified")
-    if dest.is_file():
-        try:
-            if dest.stat().st_size == size:
-                if not dry_run:
-                    record_storage_location(
-                        state_dir,
-                        key=key,
-                        store="yandex",
-                        path=str(dest),
-                        size=size,
-                        note=note,
-                    )
-                return "skipped_exists"
-        except OSError:
-            pass
     if dry_run:
         return "would_copy"
     free = shutil.disk_usage(dest_root).free
@@ -1923,6 +2033,7 @@ def mirror_failed_upload_to_yandex(
         size=size,
         note=note,
     )
+    drop_mac_copies_outside_yandex(volume, rel, br, size=size)
     return "copied"
 
 
@@ -1941,10 +2052,17 @@ def run_yandex_mirror_for_failed_uploads(
     payload = build_upload_failures_payload(sd, br)
     items = list(payload.get("items") or [])
     log_path = sd / YANDEX_MIRROR_MANIFEST_LOG
+    link_ok, _link_detail = icloud_reachable(timeout=3.0)
     copied = skipped = failed = 0
     rows: list[dict[str, Any]] = []
     for item in sorted(items, key=lambda r: int(r.get("size") or 0)):
         key = str(item.get("key") or f"{item.get('volume')}:{item.get('rel')}")
+        volume = str(item.get("volume") or "")
+        rel = str(item.get("rel") or "")
+        size = int(item.get("size") or 0)
+        if not link_ok and volume and rel:
+            if not has_yandex_anchor(volume, rel, size, dest_root=dest):
+                continue
         status = mirror_failed_upload_to_yandex(
             sd, item, dry_run=dry_run, dest_root=dest, backup_root=br
         )
@@ -2167,10 +2285,14 @@ def build_upload_failures_payload(
     items: list[dict[str, Any]] = []
     qroot = QUARANTINE_LOCAL_DIR
     sroot = UPLOAD_SHELF_DIR
+    failure_keys = upload_failure_keys(sd)
     for row in by_key.values():
         key = str(row["key"])
         volume = str(row.get("volume") or "")
         rel = str(row.get("rel") or "")
+        size = int(row.get("size") or 0)
+        if volume and rel and has_yandex_anchor(volume, rel, size):
+            continue
         disk_key = disk_rel_key(volume, rel) if volume and rel else key
         path = present.get(disk_key)
         if path is not None:
@@ -2210,6 +2332,70 @@ def build_upload_failures_payload(
         "bytes": total_bytes,
         "items": items,
         "log": str(fail_path),
+        "updated_at": utc_now(),
+    }
+
+
+def build_yandex_anchors_payload(state_dir: Path | None = None) -> dict[str, Any]:
+    """Anchors in local Yandex folder (storage_locations + on-disk size check)."""
+    sd = (state_dir or DEFAULT_STATE_DIR).resolve()
+    storage = load_storage_locations(sd / STORAGE_LOCATIONS_LOG)
+    items: list[dict[str, Any]] = []
+    files = 0
+    bytes_total = 0
+    missing = 0
+    size_mismatch = 0
+    for key, row in storage.items():
+        if str(row.get("store")) != "yandex":
+            continue
+        volume = str(row.get("volume") or "")
+        rel = str(row.get("rel") or "")
+        if not volume or not rel:
+            continue
+        size = int(row.get("size") or 0)
+        path_s = str(row.get("path") or "") or str(yandex_dest_path(volume, rel))
+        p = Path(path_s)
+        if not p.is_file():
+            missing += 1
+            continue
+        try:
+            actual = p.stat().st_size
+        except OSError:
+            missing += 1
+            continue
+        if size > 0 and actual != size:
+            size_mismatch += 1
+            continue
+        use_size = size if size > 0 else actual
+        files += 1
+        bytes_total += use_size
+        items.append(
+            {
+                "key": key,
+                "volume": volume,
+                "rel": rel,
+                "size": use_size,
+                "path": str(p),
+                "restore_to_ssd": str(row.get("restore_to_ssd") or f"/Volumes/{volume}/{rel}"),
+                "note": str(row.get("note") or ""),
+                "time": str(row.get("time") or ""),
+            }
+        )
+    items.sort(key=lambda r: (-int(r.get("size") or 0), str(r.get("key"))))
+    root = YANDEX_KDATA_ROOT.resolve()
+    root_exists = root.is_dir()
+    return {
+        "root": str(root),
+        "root_exists": root_exists,
+        "mirror_enabled": yandex_mirror_enabled(),
+        "files": files,
+        "bytes": bytes_total,
+        "missing_on_disk": missing,
+        "size_mismatch": size_mismatch,
+        "journal_entries": sum(
+            1 for r in storage.values() if str(r.get("store")) == "yandex"
+        ),
+        "items": items,
         "updated_at": utc_now(),
     }
 
@@ -2291,7 +2477,7 @@ def write_inventory(path: Path, files: list[FileEntry]) -> None:
             }
             if entry.package:
                 row["package"] = True
-            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+            f.write(json_dumps(row, ensure_ascii=False) + "\n")
     tmp.replace(path)
 
 
@@ -2386,7 +2572,7 @@ def partial_for(dest: Path) -> Path:
     """Incomplete copies stay outside iCloud Drive so bird does not upload them."""
     folder = DEFAULT_ICLOUD_CACHE_DIR
     folder.mkdir(parents=True, exist_ok=True)
-    key = hashlib.sha256(os.path.abspath(dest).encode()).hexdigest()[:20]
+    key = hashlib.sha256(utf8_bytes(os.path.abspath(dest))).hexdigest()[:20]
     return folder / f"{key}{PARTIAL_TAG}"
 
 
@@ -3674,7 +3860,7 @@ def _store_icloud_link(ok: bool, detail: str) -> None:
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        tmp.write_text(json_dumps(payload, ensure_ascii=False), encoding="utf-8")
         tmp.replace(path)
     except OSError:
         pass
@@ -4178,7 +4364,7 @@ class OffloadController:
         )
 
     def log(self, msg: str, *, flush_status: bool = True) -> None:
-        line = f"{datetime.now().strftime('%H:%M:%S')} {msg}"
+        line = f"{datetime.now().strftime('%H:%M:%S')} {utf8_text(msg)}"
         print(line, file=sys.stderr, flush=True)
         try:
             same = self._log_path.is_file() and os.path.samefile(
@@ -4220,7 +4406,7 @@ class OffloadController:
             "progress": dict(self._progress),
             "rate": self._rate_view(),
             "forecast": self._forecast_view(),
-            "current_file": self._current_file,
+            "current_file": utf8_text(self._current_file),
             "batch": dict(self._batch),
             "disk_free_bytes": disk_free_bytes(Path("/")),
             "backup_root": str(self.backup_root),
@@ -4251,7 +4437,7 @@ class OffloadController:
             self.state_dir.mkdir(parents=True, exist_ok=True)
             tmp = self.status_path.with_suffix(".tmp")
             tmp.write_text(
-                json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
+                json_dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
             )
             tmp.replace(self.status_path)
         upload_raw = load_status_file(self.state_dir / "upload_status.json")
@@ -5250,6 +5436,10 @@ class OffloadController:
                 ]
             todo: list[tuple[FileEntry, bool]] = []
             for entry in scan_files:
+                if skip_backup_copy_after_upload_failure(
+                    self.state_dir, entry, self.backup_root, manifest
+                ):
+                    continue
                 dest = copy_dest_for(entry, self.backup_root)
                 key = entry.key
                 row = manifest.get(key)

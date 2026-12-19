@@ -1,60 +1,81 @@
 {
-  "phase": "reconnecting",
-  "message": "нет связи с iCloud, жду восстановления",
-  "activity": "",
+  "phase": "waiting_upload",
+  "message": "заливка iCloud, файлов: 4",
+  "activity": "смотрю, что уже в iCloud",
   "paused": false,
-  "copy_job_active": true,
+  "copy_job_active": false,
   "progress": {
-    "queue_files": 15,
-    "queue_bytes": 105222144,
-    "bytes_total": 274194511073,
-    "dataless_bytes": 32811638897
+    "queue_files": 123,
+    "queue_bytes": 1963331,
+    "bytes_total": 229667642593,
+    "dataless_bytes": 32604906221
   },
   "forecast": {
     "ssd": {
-      "remain_bytes": 274194511073,
+      "remain_bytes": 229667642593,
       "bps": null,
       "eta_s": null
     },
     "local_queue": {
-      "files": 15,
+      "files": 123,
       "bytes": 0
     },
     "upload": {
-      "remain_bytes": 241382872176,
-      "bps": null,
-      "eta_s": null
+      "remain_bytes": 197062736372,
+      "bps": 54954.6,
+      "eta_s": 3585917.6
     },
     "wall": {
-      "eta_s": null
+      "eta_s": 3585917.6
     }
   },
   "upload": {
     "busy": false,
     "stalled": false,
-    "idle_s": 78.5,
-    "queue_files": 15,
-    "queue_bytes": 105222144,
-    "bps": null,
-    "eta_s": null,
-    "checked_at": "2026-12-18T19:08:18.236008+00:00"
+    "idle_s": 112.4,
+    "queue_files": 123,
+    "queue_bytes": 1963331,
+    "bps": 52802.8,
+    "eta_s": 37.2,
+    "checked_at": "2026-12-19T22:44:26.588229+00:00"
   },
   "icloud": {
-    "ok": false,
-    "detail": "нет ответа, таймаут",
-    "checked_at": "2026-12-18T19:08:18.236008+00:00",
-    "queue_files": 15,
-    "queue_bytes": 105222144,
-    "logical_bytes": 253488242623,
-    "local_bytes": 172093440
+    "ok": true,
+    "detail": "свободно 1.55 TB",
+    "checked_at": "2026-12-19T22:44:26.588229+00:00",
+    "queue_files": 293,
+    "queue_bytes": 30669390,
+    "logical_bytes": 253268456552,
+    "local_bytes": 39251968
   },
-  "disk_free_bytes": 27218997248,
+  "disk_free_bytes": 72918847488,
   "current_file": "",
   "backup_root": "/Users/cuthbert/Library/Mobile Documents/com~apple~CloudDocs/BACKUP_V2",
-  "pid": 36717,
+  "pid": 59061,
   "log": [
-    "22:07:26 пайплайн заливки запущен",
-    "22:08:18 связь с iCloud прервана: нет ответа, таймаут"
+    "01:43:22 пайплайн заливки запущен",
+    "01:43:25 подтолкнул пакеты iCloud: 4",
+    "01:43:58 на Mac ещё 4 файлов из пачки",
+    "01:43:58 полка: не перенёс K-DATA-2/backup/macbook2025/cuthbert/work/RemoteViewer.app: [Errno 11] Resource deadlock avoided: '/Users/cuthbert/Library/Mobile Documents/com~apple~CloudDocs/BACKUP_V2/K-DATA-2/backup/macbook2025/cuthbert/work/RemoteViewer.app' -> '/Users/cuthbert/Library/Caches/023_AutoPilot/icloud/upload_shelf/K-DATA-2/backup/macbook2025/cuthbert/work/RemoteViewer.app'",
+    "01:43:58 полка: не перенёс K-DATA/BACKUP_2025/old_mackbook/work/distrib/printer/Library/Printers/Xerox/Phaser_3140_3155/PDEs/Printer.bundle: [Errno 11] Resource deadlock avoided: '/Users/cuthbert/Library/Mobile Documents/com~apple~CloudDocs/BACKUP_V2/K-DATA/BACKUP_2025/old_mackbook/work/distrib/printer/Library/Printers/Xerox/Phaser_3140_3155/PDEs/Printer.bundle' -> '/Users/cuthbert/Library/Caches/023_AutoPilot/icloud/upload_shelf/K-DATA/BACKUP_2025/old_mackbook/work/distrib/printer/Library/Printers/Xerox/Phaser_3140_3155/PDEs/Printer.bundle'",
+    "01:43:58 полка: не перенёс K-DATA/BACKUP_2025/old_mackbook/work/distrib/printer/Library/Printers/Xerox/Phaser_3140_3155/PDEs/Output.bundle: [Errno 11] Resource deadlock avoided: '/Users/cuthbert/Library/Mobile Documents/com~apple~CloudDocs/BACKUP_V2/K-DATA/BACKUP_2025/old_mackbook/work/distrib/printer/Library/Printers/Xerox/Phaser_3140_3155/PDEs/Output.bundle' -> '/Users/cuthbert/Library/Caches/023_AutoPilot/icloud/upload_shelf/K-DATA/BACKUP_2025/old_mackbook/work/distrib/printer/Library/Printers/Xerox/Phaser_3140_3155/PDEs/Output.bundle'",
+    "01:43:58 полка: не перенёс K-DATA/BACKUP_2025/old_mackbook/work/distrib/printer/Library/Printers/Xerox/Phaser_3140_3155/PDEs/Graphic2.bundle: [Errno 11] Resource deadlock avoided: '/Users/cuthbert/Library/Mobile Documents/com~apple~CloudDocs/BACKUP_V2/K-DATA/BACKUP_2025/old_mackbook/work/distrib/printer/Library/Printers/Xerox/Phaser_3140_3155/PDEs/Graphic2.bundle' -> '/Users/cuthbert/Library/Caches/023_AutoPilot/icloud/upload_shelf/K-DATA/BACKUP_2025/old_mackbook/work/distrib/printer/Library/Printers/Xerox/Phaser_3140_3155/PDEs/Graphic2.bundle'",
+    "01:44:13 на Mac ещё 4 файлов из пачки",
+    "01:44:13 полка: не перенёс K-DATA-2/backup/macbook2025/cuthbert/work/RemoteViewer.app: [Errno 11] Resource deadlock avoided: '/Users/cuthbert/Library/Mobile Documents/com~apple~CloudDocs/BACKUP_V2/K-DATA-2/backup/macbook2025/cuthbert/work/RemoteViewer.app' -> '/Users/cuthbert/Library/Caches/023_AutoPilot/icloud/upload_shelf/K-DATA-2/backup/macbook2025/cuthbert/work/RemoteViewer.app'",
+    "01:44:13 полка: не перенёс K-DATA/BACKUP_2025/old_mackbook/work/distrib/printer/Library/Printers/Xerox/Phaser_3140_3155/PDEs/Printer.bundle: [Errno 11] Resource deadlock avoided: '/Users/cuthbert/Library/Mobile Documents/com~apple~CloudDocs/BACKUP_V2/K-DATA/BACKUP_2025/old_mackbook/work/distrib/printer/Library/Printers/Xerox/Phaser_3140_3155/PDEs/Printer.bundle' -> '/Users/cuthbert/Library/Caches/023_AutoPilot/icloud/upload_shelf/K-DATA/BACKUP_2025/old_mackbook/work/distrib/printer/Library/Printers/Xerox/Phaser_3140_3155/PDEs/Printer.bundle'",
+    "01:44:13 полка: не перенёс K-DATA/BACKUP_2025/old_mackbook/work/distrib/printer/Library/Printers/Xerox/Phaser_3140_3155/PDEs/Output.bundle: [Errno 11] Resource deadlock avoided: '/Users/cuthbert/Library/Mobile Documents/com~apple~CloudDocs/BACKUP_V2/K-DATA/BACKUP_2025/old_mackbook/work/distrib/printer/Library/Printers/Xerox/Phaser_3140_3155/PDEs/Output.bundle' -> '/Users/cuthbert/Library/Caches/023_AutoPilot/icloud/upload_shelf/K-DATA/BACKUP_2025/old_mackbook/work/distrib/printer/Library/Printers/Xerox/Phaser_3140_3155/PDEs/Output.bundle'",
+    "01:44:13 полка: не перенёс K-DATA/BACKUP_2025/old_mackbook/work/distrib/printer/Library/Printers/Xerox/Phaser_3140_3155/PDEs/Graphic2.bundle: [Errno 11] Resource deadlock avoided: '/Users/cuthbert/Library/Mobile Documents/com~apple~CloudDocs/BACKUP_V2/K-DATA/BACKUP_2025/old_mackbook/work/distrib/printer/Library/Printers/Xerox/Phaser_3140_3155/PDEs/Graphic2.bundle' -> '/Users/cuthbert/Library/Caches/023_AutoPilot/icloud/upload_shelf/K-DATA/BACKUP_2025/old_mackbook/work/distrib/printer/Library/Printers/Xerox/Phaser_3140_3155/PDEs/Graphic2.bundle'",
+    "01:46:27 batch: таймаут staging, возвращаю K-DATA/BACKUP_2025/old_mackbook/work/distrib/printer/Library/Printers/Xerox/Phaser_3140_3155/PDEs/Output.bundle",
+    "01:48:27 batch: таймаут staging, возвращаю K-DATA/BACKUP_2025/old_mackbook/work/distrib/printer/Library/Printers/Xerox/Phaser_3140_3155/PDEs/Printer.bundle",
+    "01:50:27 batch: таймаут staging, возвращаю K-DATA/BACKUP_2025/old_mackbook/work/distrib/printer/Library/Printers/Xerox/Phaser_3140_3155/PDEs/Graphic2.bundle",
+    "01:52:27 batch: таймаут staging, возвращаю K-DATA-2/backup/macbook2025/cuthbert/work/RemoteViewer.app",
+    "01:52:27 batch: остаток на полку .DS_Store",
+    "01:52:27 batch: остаток на полку heal_1797626832_01_About.bundle",
+    "01:52:28 на Mac ещё 4 файлов из пачки",
+    "01:52:28 полка: не перенёс K-DATA-2/backup/macbook2025/cuthbert/work/RemoteViewer.app: [Errno 11] Resource deadlock avoided: '/Users/cuthbert/Library/Mobile Documents/com~apple~CloudDocs/BACKUP_V2/K-DATA-2/backup/macbook2025/cuthbert/work/RemoteViewer.app' -> '/Users/cuthbert/Library/Caches/023_AutoPilot/icloud/upload_shelf/K-DATA-2/backup/macbook2025/cuthbert/work/RemoteViewer.app'",
+    "01:52:28 полка: не перенёс K-DATA/BACKUP_2025/old_mackbook/work/distrib/printer/Library/Printers/Xerox/Phaser_3140_3155/PDEs/Printer.bundle: [Errno 11] Resource deadlock avoided: '/Users/cuthbert/Library/Mobile Documents/com~apple~CloudDocs/BACKUP_V2/K-DATA/BACKUP_2025/old_mackbook/work/distrib/printer/Library/Printers/Xerox/Phaser_3140_3155/PDEs/Printer.bundle' -> '/Users/cuthbert/Library/Caches/023_AutoPilot/icloud/upload_shelf/K-DATA/BACKUP_2025/old_mackbook/work/distrib/printer/Library/Printers/Xerox/Phaser_3140_3155/PDEs/Printer.bundle'",
+    "01:52:28 полка: не перенёс K-DATA/BACKUP_2025/old_mackbook/work/distrib/printer/Library/Printers/Xerox/Phaser_3140_3155/PDEs/Output.bundle: [Errno 11] Resource deadlock avoided: '/Users/cuthbert/Library/Mobile Documents/com~apple~CloudDocs/BACKUP_V2/K-DATA/BACKUP_2025/old_mackbook/work/distrib/printer/Library/Printers/Xerox/Phaser_3140_3155/PDEs/Output.bundle' -> '/Users/cuthbert/Library/Caches/023_AutoPilot/icloud/upload_shelf/K-DATA/BACKUP_2025/old_mackbook/work/distrib/printer/Library/Printers/Xerox/Phaser_3140_3155/PDEs/Output.bundle'",
+    "01:52:28 полка: не перенёс K-DATA/BACKUP_2025/old_mackbook/work/distrib/printer/Library/Printers/Xerox/Phaser_3140_3155/PDEs/Graphic2.bundle: [Errno 11] Resource deadlock avoided: '/Users/cuthbert/Library/Mobile Documents/com~apple~CloudDocs/BACKUP_V2/K-DATA/BACKUP_2025/old_mackbook/work/distrib/printer/Library/Printers/Xerox/Phaser_3140_3155/PDEs/Graphic2.bundle' -> '/Users/cuthbert/Library/Caches/023_AutoPilot/icloud/upload_shelf/K-DATA/BACKUP_2025/old_mackbook/work/distrib/printer/Library/Printers/Xerox/Phaser_3140_3155/PDEs/Graphic2.bundle'"
   ],
-  "updated_at": "2026-12-18T19:08:49.131870+00:00"
+  "updated_at": "2026-12-19T22:52:28.070378+00:00"
 }

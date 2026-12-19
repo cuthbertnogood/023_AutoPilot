@@ -380,9 +380,11 @@
         <strong>Тома и iCloud</strong>
       </button>
       <div class="fold-body">
-      <p class="sub" style="margin:.35rem 0 0">SSD: живое состояние и последний скан. iCloud: объём на диске, логический размер всего Drive и очередь в BACKUP (проверка ~15 с).</p>
+      <p class="sub" style="margin:.35rem 0 0">SSD: живое состояние и последний скан. iCloud: объём на диске, логический размер всего Drive и очередь в BACKUP (проверка ~15 с). Яндекс: облачные якоря в локальной папке Disk (клиент дольёт в облако сам).</p>
       <div id="volStatus">—</div>
       <div id="icloudStatus">—</div>
+      <div id="yandexStatus" style="margin-top:.65rem">—</div>
+      <div id="yandexAnchorList" class="fbody" style="margin-top:.45rem;max-height:11rem;overflow:auto;font-size:.78rem;display:none"></div>
       </div>
     </div>
   </div>
@@ -931,6 +933,69 @@
         + `</div>`;
     }
 
+    function renderYandex(data) {
+      const root = document.getElementById("yandexStatus");
+      const list = document.getElementById("yandexAnchorList");
+      if (!data) {
+        root.textContent = "—";
+        list.style.display = "none";
+        return;
+      }
+      const enabled = data.mirror_enabled !== false;
+      const n = data.files || 0;
+      const b = data.bytes || 0;
+      let tone = "warn";
+      if (!enabled) tone = "";
+      else if (n > 0) tone = "ok";
+      else if (data.root_exists === false) tone = "bad";
+      let badge = enabled ? "зеркало сбоев вкл." : "зеркало выкл.";
+      if (n > 0) badge = n + " якор" + (n === 1 ? "" : n < 5 ? "я" : "ей");
+      const lines = [];
+      if (data.root) lines.push(String(data.root));
+      if (n) lines.push(n + " файлов · " + fmtBytes(b));
+      else if (enabled) lines.push("пока нет якорей с совпадением размера на диске");
+      const miss = data.missing_on_disk || 0;
+      const mism = data.size_mismatch || 0;
+      if (miss || mism) {
+        lines.push(
+          "в журнале без файла на диске: " + miss
+          + (mism ? ", рассинхрон размера: " + mism : "")
+        );
+      }
+      lines.push("облако Яндекса скрипт не проверяет — только локальная папка Disk");
+      root.innerHTML = `<div class="vol ${tone}"><div class="vol-top"><b>Яндекс (якоря)</b>`
+        + `<span class="badges"><span class="badge">${esc(badge)}</span></span></div>`
+        + lines.map(line => `<div class="meta">${escBreak(line)}</div>`).join("")
+        + `</div>`;
+      const items = data.items || [];
+      if (!items.length) {
+        list.style.display = "none";
+        list.innerHTML = "";
+        return;
+      }
+      const show = items.slice(0, 40);
+      const more = items.length - show.length;
+      list.style.display = "block";
+      list.innerHTML = show.map(it => {
+        const path = (it.volume || "") + "/" + (it.rel || "");
+        const title = esc(it.restore_to_ssd || path);
+        return `<div class="frow" style="height:auto;min-height:40px;padding:.35rem .4rem">`
+          + `<span class="fsz" style="grid-row:1/-1">${fmtBytes(it.size || 0)}</span>`
+          + `<span class="fname" style="grid-column:3;white-space:normal;word-break:break-word">${esc(path)}</span>`
+          + `<span class="fst" style="grid-column:3;grid-row:2;text-align:left;color:var(--muted)" title="${title}">→ SSD: ${esc(it.restore_to_ssd || "—")}</span>`
+          + `</div>`;
+      }).join("")
+        + (more > 0 ? `<p class="sub" style="margin:.35rem .4rem">${more} ещё в storage_locations.jsonl</p>` : "");
+    }
+
+    async function refreshYandexAnchors() {
+      try {
+        renderYandex(await api("/api/yandex/anchors"));
+      } catch (e) {
+        document.getElementById("yandexStatus").textContent = String(e);
+      }
+    }
+
     function paintBatchScheme(st) {
       const el = document.getElementById("batchScheme");
       const b = (st && st.batch) || {};
@@ -1401,7 +1466,7 @@
       u: ["#5dade2", "в облаке, копия ещё на Mac"],
       g: ["#3dd68c", "проверено, гарантированно в iCloud"],
       x: ["#af7ac5", "в iCloud без сверки хеша"],
-      y: ["#e67e22", "в Yandex Disk (BACKUP/k-data)"],
+      y: ["#e67e22", "облачный якорь (Яндекс)"],
     };
     document.getElementById("mapLegend").innerHTML = Object.entries(ST).map(([k, v]) =>
       `<span><i class="swatch" style="background:${v[0]}"></i>${v[1]}</span>`
@@ -1485,7 +1550,7 @@
       document.getElementById("mapSummary").innerHTML = [
         ["Очередь", "ещё только на SSD", cf("d"), cb("d")],
         ["Итог", "в iCloud, локальная копия снята", cf("g"), cb("g")],
-        ["Yandex", "заливка в iCloud не подтверждена, копия в облаке", cf("y"), cb("y")],
+        ["Яндекс", "облачный якорь — выгрузка по скрипту готова", cf("y"), cb("y")],
       ].map(([title, hint, files, bytes]) =>
         `<div class="sum"><div class="k">${title}</div><div class="v">${files}</div><div class="k">${hint}<br>${fmtBytes(bytes)}</div></div>`
       ).join("");
@@ -1495,7 +1560,7 @@
         ["c", "3. На Mac", "/Users/cuthbert/Library/Mobile Documents/com~apple~CloudDocs/BACKUP/K-DATA/… и …/K-DATA-2/…"],
         ["u", "4. В облаке", "/Users/cuthbert/Library/Mobile Documents/com~apple~CloudDocs/BACKUP/… — копия ещё на Mac"],
         ["g", "5. В iCloud", "тот же BACKUP/…, локальных байт уже нет"],
-        ["y", "Альт.", "~/Yandex.Disk.localized/BACKUP/k-data/K-DATA/… — для сборки на SSD"],
+        ["y", "Якорь", "~/Yandex.Disk.localized/BACKUP/k-data/… — локальная папка, клиент Disk дольёт в облако"],
       ];
       document.getElementById("mapPath").innerHTML = steps.map((s, i) => {
         const box = `<div class="step" style="border-top:3px solid ${ST[s[0]][0]}"><b>${s[1]}</b>${cf(s[0])} · ${fmtBytes(cb(s[0]))}<span class="hint">${s[2]}</span></div>`;
@@ -1597,6 +1662,7 @@
     }
 
     let mapAt = 0;
+    let yandexAt = 0;
     let pollMs = 2000;
     async function tick() {
       try {
@@ -1611,6 +1677,10 @@
         if (Date.now() - mapAt > 4000) {
           mapAt = Date.now();
           refreshMap();
+        }
+        if (Date.now() - yandexAt > 8000) {
+          yandexAt = Date.now();
+          refreshYandexAnchors();
         }
         let up = null;
         try { up = await api("/api/upload/status"); renderUpload(up); updateUploadDiskWarn(st, up); } catch (e) { /* */ }
@@ -1903,6 +1973,7 @@
 
     bindFolds();
     loadSizeTables();
+    refreshYandexAnchors();
     tick();
   </script>
 </body>

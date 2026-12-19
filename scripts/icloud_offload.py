@@ -22,7 +22,9 @@ from icloud_offload_work import (  # noqa: E402
     DEFAULT_STATE_DIR,
     OffloadController,
     build_upload_failures_payload,
+    build_yandex_anchors_payload,
 )
+from json_utf8 import dumps as json_dumps  # noqa: E402
 from icloud_upload_lifecycle import (  # noqa: E402
     ensure_upload_worker,
     read_upload_status_file,
@@ -250,7 +252,7 @@ def make_handler(
             super().__init__(*args, directory=root, **kwargs)
 
         def _json_response(self, code: int, payload: dict[str, Any]) -> None:
-            data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+            data = json_dumps(payload, ensure_ascii=False).encode("utf-8")
             self.send_response(code)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(data)))
@@ -289,6 +291,9 @@ def make_handler(
                     200,
                     build_upload_failures_payload(web_dir, controller.backup_root),
                 )
+                return
+            if path == "/api/yandex/anchors":
+                self._json_response(200, build_yandex_anchors_payload(web_dir))
                 return
             if path == "/api/map":
                 self._json_response(200, controller.file_map())

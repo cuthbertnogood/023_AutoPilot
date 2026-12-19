@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Пайплайн заливки: BACKUP → iCloud → освобождение диска (+ Yandex для сбоев).
+"""Пайплайн заливки: BACKUP_V2 → iCloud → освобождение диска; Яндекс — якорь сбоя.
 
-Если заливка в iCloud не подтверждена, файл уходит на upload_shelf и копируется
-в Yandex.Disk …/BACKUP/k-data (отключить: ICLOUD_OFFLOAD_YANDEX_MIRROR=0).
+Основной путь — guaranteed в iCloud. После подтверждённого сбоя файла (при живой
+связи) — зеркало сбоев в локальную папку Яндекса ``~/Yandex.Disk.localized/BACKUP/k-data``.
+Совпадение размера там — облачный якорь: bird больше не получает этот файл, лишние
+копии с Mac (BACKUP_V2, полка, карантин) снимаются. Нет связи с iCloud — ждём, очередь
+в Яндекс пачкой не сбрасываем. Отключить зеркало: ``ICLOUD_OFFLOAD_YANDEX_MIRROR=0``.
 """
 
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import sys
 import threading
@@ -62,6 +64,7 @@ from icloud_upload_lifecycle import (  # noqa: E402
     upload_worker_alive,
     write_upload_control,
 )
+from json_utf8 import dumps as json_dumps, utf8_text  # noqa: E402
 from uploader import find_conflicts, resolve_all_conflicts  # noqa: E402
 
 UPLOAD_POLL_SEC = 5.0
@@ -94,7 +97,7 @@ class UploadWorker:
         self._last_conflict_scan = 0.0
 
     def log(self, msg: str) -> None:
-        line = f"{datetime_now()} {msg}"
+        line = f"{datetime_now()} {utf8_text(msg)}"
         try:
             self.state_dir.mkdir(parents=True, exist_ok=True)
             with self._log_path.open("a", encoding="utf-8") as lf:
@@ -223,7 +226,7 @@ class UploadWorker:
             queue_bytes=int(walk_q.get("bytes") or 0),
         )
         tmp = self.status_path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        tmp.write_text(json_dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
         tmp.replace(self.status_path)
         copy_raw = load_status_file(self.copy_status_path)
         from icloud_status_publish import build_publish_snapshot  # noqa: PLC0415

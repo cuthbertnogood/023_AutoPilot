@@ -12,6 +12,8 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any, Callable
 
+from json_utf8 import dumps as json_dumps
+
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_STATE_DIR = ROOT / "Output" / "iCloudOffload"
 DEFAULT_REPO = Path(
@@ -188,7 +190,7 @@ def _fingerprint(snapshot: dict[str, Any]) -> str:
     if isinstance(icloud, dict):
         icloud.pop("checked_at", None)
     slim.pop("rate", None)
-    return json.dumps(slim, sort_keys=True, ensure_ascii=False)
+    return json_dumps(slim, sort_keys=True, ensure_ascii=False)
 
 
 def _commit_message(snapshot: dict[str, Any]) -> str:
@@ -221,7 +223,7 @@ def publish_snapshot(
     path = root / "status.json"
     tmp = root / "status.tmp"
     tmp.write_text(
-        json.dumps(snapshot, ensure_ascii=False, indent=2), encoding="utf-8"
+        json_dumps(snapshot, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     tmp.replace(path)
 
@@ -230,7 +232,7 @@ def publish_snapshot(
         map_path = root / "map.json"
         map_tmp = root / "map.tmp"
         map_tmp.write_text(
-            json.dumps(map_data, ensure_ascii=False, separators=(",", ":")),
+            json_dumps(map_data, ensure_ascii=False, separators=(",", ":")),
             encoding="utf-8",
         )
         map_tmp.replace(map_path)

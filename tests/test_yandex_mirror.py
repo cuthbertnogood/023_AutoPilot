@@ -1,0 +1,194 @@
+"""Yandex failure mirror and cloud anchor behavior."""
+
+from __future__ import annotations
+
+import json
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+import pytest
+
+_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(_ROOT / "scripts"))
+
+from icloud_offload_work import (  # noqa: E402
+    FileEntry,
+    QUARANTINE_LOCAL_DIR,
+    UPLOAD_SHELF_DIR,
+    build_upload_failures_payload,
+    build_yandex_anchors_payload,
+    record_storage_location,
+    drop_mac_copies_outside_yandex,
+    has_yandex_anchor,
+    mirror_failed_upload_to_yandex,
+    record_upload_failure,
+    restore_quarantine_locals_to_backup,
+    run_yandex_mirror_for_failed_uploads,
+    skip_backup_copy_after_upload_failure,
+    upload_failure_keys,
+)
+
+
+@pytest.fixture
+def layout(monkeypatch):
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        state = root / "state"
+        state.mkdir()
+        backup = root / "backup"
+        backup.mkdir()
+        yandex = root / "yandex"
+        yandex.mkdir()
+        shelf = root / "shelf"
+        quarantine = root / "quarantine"
+        shelf.mkdir()
+        quarantine.mkdir()
+        monkeypatch.setattr(
+            "icloud_offload_work.DEFAULT_STATE_DIR", state, raising=False
+        )
+        monkeypatch.setattr(
+            "icloud_offload_work.YANDEX_KDATA_ROOT", yandex, raising=False
+        )
+        monkeypatch.setattr(
+            "icloud_offload_work.UPLOAD_SHELF_DIR", shelf, raising=False
+        )
+        monkeypatch.setattr(
+            "icloud_offload_work.QUARANTINE_LOCAL_DIR", quarantine, raising=False
+        )
+        yield {
+            "state": state,
+            "backup": backup,
+            "yandex": yandex,
+            "shelf": shelf,
+            "quarantine": quarantine,
+        }
+
+
+def _entry(vol: str, rel: str, size: int) -> FileEntry:
+    return FileEntry(volume=vol, rel=rel, src=Path("/dev/null"), size=size)
+
+
+def test_mirror_skipped_exists_without_source(layout):
+    yandex = layout["yandex"]
+    state = layout["state"]
+    backup = layout["backup"]
+    dest = yandex / "K-DATA-2" / "big.iso"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(b"x" * 100)
+    item = {
+        "volume": "K-DATA-2",
+        "rel": "big.iso",
+        "size": 100,
+        "reason": "test",
+    }
+    status = mirror_failed_upload_to_yandex(
+        state, item, backup_root=backup, dest_root=yandex
+    )
+    assert status == "skipped_exists"
+    assert has_yandex_anchor("K-DATA-2", "big.iso", 100, dest_root=yandex)
+
+
+def test_drop_mac_copies_after_anchor(layout):
+    backup = layout["backup"]
+    yandex = layout["yandex"]
+    rel = "K-DATA-2/foo.dat"
+    size = 8
+    ypath = yandex / "K-DATA-2" / "foo.dat"
+    ypath.parent.mkdir(parents=True)
+    ypath.write_bytes(b"01234567")
+    bpath = backup / "K-DATA-2" / "foo.dat"
+    bpath.parent.mkdir(parents=True)
+    bpath.write_bytes(b"01234567")
+    spath = layout["shelf"] / "K-DATA-2" / "foo.dat"
+    spath.parent.mkdir(parents=True)
+    spath.write_bytes(b"01234567")
+    drop_mac_copies_outside_yandex("K-DATA-2", "foo.dat", backup, size=size)
+    assert not bpath.exists()
+    assert not spath.exists()
+    assert ypath.is_file()
+
+
+def test_skip_backup_after_upload_failure_record(layout):
+    state = layout["state"]
+    entry = _entry("K-DATA-2", "a.bin", 4)
+    record_upload_failure(state, entry, "isz=0", where="/tmp/x")
+    assert "K-DATA-2:a.bin" in upload_failure_keys(state)
+    assert skip_backup_copy_after_upload_failure(
+        state, entry, layout["backup"], {}
+    )
+
+
+def test_restore_quarantine_skips_failed_keys(layout):
+    backup = layout["backup"]
+    state = layout["state"]
+    qroot = layout["quarantine"]
+    rel_key = "K-DATA-2/sub/file.bin"
+    qpath = qroot / rel_key
+    qpath.parent.mkdir(parents=True)
+    qpath.write_bytes(b"data")
+    qlog = qroot / "quarantine.jsonl"
+    qlog.write_text(
+        json.dumps({"rel": rel_key, "bytes": 4, "dst": str(qpath)}) + "\n",
+        encoding="utf-8",
+    )
+    entry = _entry("K-DATA-2", "sub/file.bin", 4)
+    record_upload_failure(state, entry, "failed", where=str(qpath))
+    n = restore_quarantine_locals_to_backup(backup, state)
+    assert n == 0
+    assert qpath.is_file()
+    assert not (backup / "K-DATA-2" / "sub" / "file.bin").exists()
+
+
+def test_build_failures_excludes_yandex_anchor(layout, monkeypatch):
+    state = layout["state"]
+    backup = layout["backup"]
+    yandex = layout["yandex"]
+    dest = yandex / "K-DATA-2" / "anchored.bin"
+    dest.parent.mkdir(parents=True)
+    dest.write_bytes(b"zz")
+    entry = _entry("K-DATA-2", "anchored.bin", 2)
+    record_upload_failure(state, entry, "timeout")
+    monkeypatch.setattr(
+        "icloud_offload_work.icloud_reachable",
+        lambda timeout=3.0: (False, "down"),
+    )
+    payload = build_upload_failures_payload(state, backup)
+    keys = {i["key"] for i in payload["items"]}
+    assert "K-DATA-2:anchored.bin" not in keys
+
+
+def test_yandex_anchors_payload(layout):
+    state = layout["state"]
+    yandex = layout["yandex"]
+    dest = yandex / "K-DATA-2" / "anchored.bin"
+    dest.parent.mkdir(parents=True)
+    dest.write_bytes(b"abcd")
+    record_storage_location(
+        state,
+        key="K-DATA-2:anchored.bin",
+        store="yandex",
+        path=str(dest),
+        size=4,
+        note="test",
+    )
+    payload = build_yandex_anchors_payload(state)
+    assert payload["files"] == 1
+    assert payload["bytes"] == 4
+    assert payload["items"][0]["restore_to_ssd"] == "/Volumes/K-DATA-2/anchored.bin"
+
+
+def test_run_mirror_skips_copy_when_link_down(layout, monkeypatch):
+    state = layout["state"]
+    backup = layout["backup"]
+    entry = _entry("K-DATA-2", "need_copy.bin", 5)
+    record_upload_failure(state, entry, "fail")
+    monkeypatch.setattr(
+        "icloud_offload_work.icloud_reachable",
+        lambda timeout=3.0: (False, "down"),
+    )
+    summary = run_yandex_mirror_for_failed_uploads(state, backup)
+    assert summary["copied"] == 0
+    assert summary["failed"] == 0
+    assert summary["planned_files"] == 1

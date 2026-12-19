@@ -1,5 +1,5 @@
 {
   "paused": false,
-  "stop": true,
+  "stop": false,
   "hold_large_quarantine": false
 }

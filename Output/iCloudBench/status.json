@@ -1,10 +1,10 @@
 {
-  "phase": "running",
+  "phase": "stopped",
   "run_id": "40682c93",
-  "updated_at": "2026-12-18T19:48:16.978480+00:00",
+  "updated_at": "2026-12-18T19:54:09.388895+00:00",
   "sizes_total": 3,
   "index": 0,
-  "current_size": 102400,
+  "current_size": null,
   "max_bytes_source": "default_cache",
   "max_bytes_flash": 3221225472,
   "backup_root": "/Users/cuthbert/Library/Mobile Documents/com~apple~CloudDocs/BACKUP_V2",

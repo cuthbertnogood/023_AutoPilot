@@ -1401,6 +1401,7 @@
       u: ["#5dade2", "в облаке, копия ещё на Mac"],
       g: ["#3dd68c", "проверено, гарантированно в iCloud"],
       x: ["#af7ac5", "в iCloud без сверки хеша"],
+      y: ["#e67e22", "в Yandex Disk (BACKUP/k-data)"],
     };
     document.getElementById("mapLegend").innerHTML = Object.entries(ST).map(([k, v]) =>
       `<span><i class="swatch" style="background:${v[0]}"></i>${v[1]}</span>`
@@ -1450,7 +1451,7 @@
     function tallyBits(blocks) {
       const tally = {};
       for (const b of blocks) tally[b[2]] = (tally[b[2]] || 0) + 1;
-      return ["d", "p", "c", "u", "g", "x"].filter(k => tally[k]).map(k => `${ST[k][1]} ${tally[k]}`).join(" · ");
+      return ["d", "p", "c", "u", "g", "x", "y"].filter(k => tally[k]).map(k => `${ST[k][1]} ${tally[k]}`).join(" · ");
     }
 
     function groupTitle(g) {
@@ -1484,6 +1485,7 @@
       document.getElementById("mapSummary").innerHTML = [
         ["Очередь", "ещё только на SSD", cf("d"), cb("d")],
         ["Итог", "в iCloud, локальная копия снята", cf("g"), cb("g")],
+        ["Yandex", "заливка в iCloud не подтверждена, копия в облаке", cf("y"), cb("y")],
       ].map(([title, hint, files, bytes]) =>
         `<div class="sum"><div class="k">${title}</div><div class="v">${files}</div><div class="k">${hint}<br>${fmtBytes(bytes)}</div></div>`
       ).join("");
@@ -1493,12 +1495,13 @@
         ["c", "3. На Mac", "/Users/cuthbert/Library/Mobile Documents/com~apple~CloudDocs/BACKUP/K-DATA/… и …/K-DATA-2/…"],
         ["u", "4. В облаке", "/Users/cuthbert/Library/Mobile Documents/com~apple~CloudDocs/BACKUP/… — копия ещё на Mac"],
         ["g", "5. В iCloud", "тот же BACKUP/…, локальных байт уже нет"],
+        ["y", "Альт.", "~/Yandex.Disk.localized/BACKUP/k-data/K-DATA/… — для сборки на SSD"],
       ];
       document.getElementById("mapPath").innerHTML = steps.map((s, i) => {
         const box = `<div class="step" style="border-top:3px solid ${ST[s[0]][0]}"><b>${s[1]}</b>${cf(s[0])} · ${fmtBytes(cb(s[0]))}<span class="hint">${s[2]}</span></div>`;
         return i ? `<span class="arrow">→</span>${box}` : box;
       }).join("");
-      document.getElementById("mapCounts").innerHTML = ["d", "c", "u", "g"].map(k => {
+      document.getElementById("mapCounts").innerHTML = ["d", "c", "u", "g", "y"].map(k => {
         const c = counts[k] || {};
         return `<div><div class="k">${ST[k][1]}</div><div class="v">${c.files || 0}</div><div class="k">${fmtBytes(c.bytes || 0)}</div></div>`;
       }).join("");
@@ -1537,7 +1540,8 @@
           const cells = band.blocks.map(b => {
             const key = item.g.volume + ":" + b[0];
             const cur = data.current && key === data.current ? " now" : "";
-            return `<i class="${cur.trim()}" style="background:${(ST[b[2]] || ST.d)[0]}" data-st="${b[2]}" data-n="${esc(b[0])}" data-s="${b[1]}" data-k="${esc(key)}"></i>`;
+            const loc = b[3] ? ` data-loc="${esc(b[3])}"` : "";
+            return `<i class="${cur.trim()}" style="background:${(ST[b[2]] || ST.d)[0]}" data-st="${b[2]}" data-n="${esc(b[0])}" data-s="${b[1]}" data-k="${esc(key)}"${loc}></i>`;
           }).join("");
           return `<div class="bm-band"><div class="bm-sub">${escBreak(bandTitle(band))}</div><div class="bm-grid">${cells}</div></div>`;
         }).join("");
@@ -1549,7 +1553,9 @@
       mapSquares.forEach(el => {
         el.addEventListener("mouseenter", () => {
           tip.style.display = "block";
-          tip.textContent = softBreak(`${el.dataset.n} · ${fmtBytes(Number(el.dataset.s))} · ${ST[el.dataset.st][1]}`);
+          let t = `${el.dataset.n} · ${fmtBytes(Number(el.dataset.s))} · ${ST[el.dataset.st][1]}`;
+          if (el.dataset.loc) t += ` · ${el.dataset.loc}`;
+          tip.textContent = softBreak(t);
         });
         el.addEventListener("mousemove", ev => {
           const pad = 8;

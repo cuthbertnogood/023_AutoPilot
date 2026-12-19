@@ -1731,6 +1731,237 @@ def collect_material_upload_paths(
 
 
 UPLOAD_FAILED_LOG = "upload_failed.jsonl"
+STORAGE_LOCATIONS_LOG = "storage_locations.jsonl"
+YANDEX_KDATA_ROOT = (
+    Path.home() / "Yandex.Disk.localized" / "BACKUP" / "k-data"
+)
+
+
+def load_storage_locations(path: Path) -> dict[str, dict[str, Any]]:
+    latest: dict[str, dict[str, Any]] = {}
+    if not path.is_file():
+        return latest
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        row = json.loads(line)
+        key = str(row.get("key") or "")
+        if key:
+            latest[key] = row
+    return latest
+
+
+def yandex_kdata_path(volume: str, rel: str) -> Path:
+    return YANDEX_KDATA_ROOT / volume / rel
+
+
+def record_storage_location(
+    state_dir: Path,
+    *,
+    key: str,
+    store: str,
+    path: str,
+    size: int,
+    note: str = "",
+) -> None:
+    if ":" not in key:
+        return
+    volume, rel = key.split(":", 1)
+    append_manifest(
+        state_dir / STORAGE_LOCATIONS_LOG,
+        {
+            "time": utc_now(),
+            "key": key,
+            "volume": volume,
+            "rel": rel,
+            "store": store,
+            "path": path,
+            "size": size,
+            "note": note,
+            "restore_to_ssd": f"/Volumes/{volume}/{rel}",
+        },
+    )
+
+
+YANDEX_MIRROR_HEADROOM_BYTES = 512 * 1024 * 1024
+YANDEX_MIRROR_STAGING_DIR = DEFAULT_ICLOUD_CACHE_DIR / "yandex_mirror_staging"
+YANDEX_MIRROR_MANIFEST_LOG = "yandex_kdata_manifest.jsonl"
+
+
+def _copy_file_to_yandex_dest(src: Path, dest: Path, *, expected_size: int) -> None:
+    """Stage outside Yandex sync folder — клиент иначе сносит .part при copy2."""
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    YANDEX_MIRROR_STAGING_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = YANDEX_MIRROR_STAGING_DIR / f"{abs(hash(str(dest))) & 0xFFFFFFFFFFFFFFF:x}.part"
+    tmp.unlink(missing_ok=True)
+    with open(src, "rb") as fsrc, open(tmp, "wb") as fdst:
+        shutil.copyfileobj(fsrc, fdst, length=8 * 1024 * 1024)
+    if tmp.stat().st_size != expected_size:
+        tmp.unlink(missing_ok=True)
+        raise ValueError("size mismatch after staging copy")
+    partial_on_dest = dest.with_suffix(dest.suffix + ".part")
+    partial_on_dest.unlink(missing_ok=True)
+    os.replace(tmp, partial_on_dest)
+    partial_on_dest.replace(dest)
+
+
+def yandex_mirror_pick_source(
+    volume: str,
+    rel: str,
+    size: int,
+    *,
+    hint: str | None = None,
+    backup_root: Path | None = None,
+) -> Path | None:
+    """SSD → upload_shelf → quarantine → BACKUP_V2 for failed-iCloud backlog."""
+    root_backup = (backup_root or DEFAULT_BACKUP_ROOT).resolve()
+    vol_roots = dict(VOLUMES)
+    if hint:
+        p = Path(hint)
+        try:
+            if p.is_file() and (size <= 0 or p.stat().st_size == size):
+                return p
+        except OSError:
+            pass
+    for root in (
+        vol_roots.get(volume),
+        UPLOAD_SHELF_DIR / volume,
+        QUARANTINE_LOCAL_DIR / volume,
+        root_backup / volume,
+    ):
+        if root is None:
+            continue
+        p = root / rel
+        try:
+            if not p.is_file():
+                continue
+            if size > 0 and p.stat().st_size != size:
+                continue
+            return p
+        except OSError:
+            continue
+    return None
+
+
+def mirror_failed_upload_to_yandex(
+    state_dir: Path,
+    item: dict[str, Any],
+    *,
+    dry_run: bool = False,
+    dest_root: Path | None = None,
+    backup_root: Path | None = None,
+) -> str:
+    """Copy one upload-failure row to Yandex; update storage_locations for the file map."""
+    volume = str(item.get("volume") or "")
+    rel = str(item.get("rel") or "")
+    if not volume or not rel:
+        return "bad_entry"
+    size = int(item.get("size") or 0)
+    hint = str(item.get("where") or item.get("path") or "") or None
+    src = yandex_mirror_pick_source(
+        volume, rel, size, hint=hint, backup_root=backup_root
+    )
+    if src is None:
+        return "no_source"
+    if size <= 0:
+        try:
+            size = src.stat().st_size
+        except OSError:
+            return "no_source"
+    dest_root = (dest_root or YANDEX_KDATA_ROOT).resolve()
+    dest = dest_root / volume / rel
+    key = f"{volume}:{rel}"
+    note = str(item.get("reason") or "icloud upload not verified")
+    if dest.is_file():
+        try:
+            if dest.stat().st_size == size:
+                if not dry_run:
+                    record_storage_location(
+                        state_dir,
+                        key=key,
+                        store="yandex",
+                        path=str(dest),
+                        size=size,
+                        note=note,
+                    )
+                return "skipped_exists"
+        except OSError:
+            pass
+    if dry_run:
+        return "would_copy"
+    free = shutil.disk_usage(dest_root).free
+    need = size + YANDEX_MIRROR_HEADROOM_BYTES
+    if free < need:
+        return f"no_space_need_{size}_free_{free}"
+    try:
+        _copy_file_to_yandex_dest(src, dest, expected_size=size)
+    except (OSError, ValueError):
+        return "size_mismatch_after_copy"
+    record_storage_location(
+        state_dir,
+        key=key,
+        store="yandex",
+        path=str(dest),
+        size=size,
+        note=note,
+    )
+    return "copied"
+
+
+def run_yandex_mirror_for_failed_uploads(
+    state_dir: Path | None = None,
+    backup_root: Path | None = None,
+    *,
+    dry_run: bool = False,
+    stop_on_no_space: bool = True,
+    dest_root: Path | None = None,
+) -> dict[str, Any]:
+    """Queue from upload_failed / shelf / quarantine; skip files already guaranteed in iCloud."""
+    sd = (state_dir or DEFAULT_STATE_DIR).resolve()
+    br = (backup_root or DEFAULT_BACKUP_ROOT).resolve()
+    dest = (dest_root or YANDEX_KDATA_ROOT).resolve()
+    payload = build_upload_failures_payload(sd, br)
+    items = list(payload.get("items") or [])
+    log_path = sd / YANDEX_MIRROR_MANIFEST_LOG
+    copied = skipped = failed = 0
+    rows: list[dict[str, Any]] = []
+    for item in sorted(items, key=lambda r: int(r.get("size") or 0)):
+        key = str(item.get("key") or f"{item.get('volume')}:{item.get('rel')}")
+        status = mirror_failed_upload_to_yandex(
+            sd, item, dry_run=dry_run, dest_root=dest, backup_root=br
+        )
+        row = {
+            "time": utc_now(),
+            "key": key,
+            "status": status,
+            "size": item.get("size"),
+            "reason": item.get("reason"),
+            "src": item.get("path") or item.get("where"),
+        }
+        rows.append(row)
+        if status == "copied" or status == "would_copy":
+            copied += 1
+        elif status == "skipped_exists":
+            skipped += 1
+        else:
+            failed += 1
+            if stop_on_no_space and str(status).startswith("no_space"):
+                break
+    if not dry_run:
+        for row in rows:
+            append_manifest(log_path, row)
+    return {
+        "dest_root": str(dest),
+        "planned_files": len(items),
+        "planned_bytes": int(payload.get("bytes") or 0),
+        "copied": copied,
+        "skipped_exists": skipped,
+        "failed": failed,
+        "rows": rows,
+        "manifest_log": str(log_path),
+        "dry_run": dry_run,
+    }
 
 
 def record_upload_failure(
@@ -1928,7 +2159,7 @@ def classify_stage(
     dataless: bool,
     partial: bool,
 ) -> str:
-    """d disk, p copying, c copied, u on iCloud, g guaranteed, x dest without hash."""
+    """d disk, p copying, c copied, u on iCloud, g guaranteed, y alt cloud, x dest without hash."""
     stage = str((row or {}).get("stage") or "")
     hashed = bool(row and row.get("sha256"))
     if stage == "guaranteed" or (hashed and dataless):
@@ -3670,6 +3901,7 @@ def build_file_map_payload(
         rows = [(v, r, s) for v, r, s, _pkg in read_inventory(inventory_path)]
         from_scan = False
     manifest = load_manifest(manifest_path)
+    storage = load_storage_locations(state_dir / STORAGE_LOCATIONS_LOG)
     present, partials = index_backup(backup_root)
     current_key = ""
     current = current_file or ""
@@ -3678,15 +3910,18 @@ def build_file_map_payload(
         if current.startswith(prefix):
             current_key = f"{name}:{current[len(prefix) :]}"
             break
-    counts = {code: {"files": 0, "bytes": 0} for code in ("d", "p", "c", "u", "g", "x")}
+    counts = {code: {"files": 0, "bytes": 0} for code in ("d", "p", "c", "u", "g", "x", "y")}
     grouped: dict[tuple[str, str], list[list[Any]]] = {}
     seen: set[str] = set()
 
-    def add(volume: str, rel: str, size: int, code: str) -> None:
+    def add(volume: str, rel: str, size: int, code: str, *, store_path: str = "") -> None:
         counts[code]["files"] += 1
         counts[code]["bytes"] += size
         folder = rel.split("/", 1)[0] if "/" in rel else "·"
-        grouped.setdefault((volume, folder), []).append([rel, size, code])
+        block: list[Any] = [rel, size, code]
+        if store_path:
+            block.append(store_path)
+        grouped.setdefault((volume, folder), []).append(block)
 
     for volume, rel, size in rows:
         key = f"{volume}:{rel}"
@@ -3706,7 +3941,12 @@ def build_file_map_payload(
             dataless=dataless,
             partial=disk_key in partials,
         )
-        add(volume, rel, size, code)
+        loc = storage.get(key)
+        store_path = ""
+        if loc and str(loc.get("store")) == "yandex" and code != "g":
+            code = "y"
+            store_path = str(loc.get("path") or "")
+        add(volume, rel, size, code, store_path=store_path)
 
     for disk_key, path in present.items():
         if ":" not in disk_key:
@@ -3728,7 +3968,13 @@ def build_file_map_payload(
             dataless=dataless,
             partial=disk_key in partials,
         )
-        add(volume, display_rel, size, code)
+        mk_key = mk or disk_key
+        loc = storage.get(mk_key)
+        store_path = ""
+        if loc and str(loc.get("store")) == "yandex" and code != "g":
+            code = "y"
+            store_path = str(loc.get("path") or "")
+        add(volume, display_rel, size, code, store_path=store_path)
 
     groups = []
     for (volume, folder), blocks in sorted(grouped.items()):
@@ -3743,7 +3989,8 @@ def build_file_map_payload(
             }
         )
     stamp = "|".join(
-        f"{code}:{counts[code]['files']}" for code in ("d", "p", "c", "u", "g", "x")
+        f"{code}:{counts[code]['files']}"
+        for code in ("d", "p", "c", "u", "g", "x", "y")
     )
     stamp += f"|{len(rows)}|{phase}|{from_scan}"
     return {
@@ -3754,6 +4001,8 @@ def build_file_map_payload(
         "counts": counts,
         "groups": groups,
         "stamp": stamp,
+        "storage_roots": {"yandex": str(YANDEX_KDATA_ROOT)},
+        "storage_locations": storage,
     }
 
 

@@ -83,6 +83,7 @@ python3 scripts/icloud_status_publish.py --once
 | жёлтый | скопировано в `BACKUP`, SHA-256 совпал, iCloud ещё не подтвердил |
 | голубой | попало на iCloud (`brctl` принял файл), байты ещё на Mac |
 | зелёный | проверено и гарантированно в iCloud: хеш в журнале и файл `dataless` после `brctl evict` |
+| оранжевый | копия в Yandex Disk `~/Yandex.Disk.localized/BACKUP/k-data/…` (заливка в iCloud не подтверждена); журнал `Output/iCloudOffload/storage_locations.jsonl`, поле `restore_to_ssd` — куда класть при сборке с облака на Kingston |
 
 ## Как работает скрипт
 

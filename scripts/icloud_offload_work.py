@@ -679,6 +679,14 @@ def move_failed_upload_to_shelf(
         reason,
         where=str(shelf),
     )
+    try_mirror_failed_upload_to_yandex(
+        state_dir,
+        entry,
+        reason,
+        where=str(shelf),
+        backup_root=backup_root,
+        log=log_fn,
+    )
     log_fn(f"полка: {entry.volume}/{entry.rel} → вне iCloud")
     return True
 
@@ -1789,6 +1797,15 @@ YANDEX_MIRROR_STAGING_DIR = DEFAULT_ICLOUD_CACHE_DIR / "yandex_mirror_staging"
 YANDEX_MIRROR_MANIFEST_LOG = "yandex_kdata_manifest.jsonl"
 
 
+def yandex_mirror_enabled() -> bool:
+    return os.environ.get("ICLOUD_OFFLOAD_YANDEX_MIRROR", "1").strip().lower() not in (
+        "0",
+        "false",
+        "no",
+        "off",
+    )
+
+
 def _copy_file_to_yandex_dest(src: Path, dest: Path, *, expected_size: int) -> None:
     """Stage outside Yandex sync folder — клиент иначе сносит .part при copy2."""
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -1962,6 +1979,51 @@ def run_yandex_mirror_for_failed_uploads(
         "manifest_log": str(log_path),
         "dry_run": dry_run,
     }
+
+
+def try_mirror_failed_upload_to_yandex(
+    state_dir: Path,
+    entry: FileEntry,
+    reason: str,
+    *,
+    where: str = "",
+    backup_root: Path | None = None,
+    log: Callable[[str], None] | None = None,
+) -> str:
+    """After iCloud upload could not be confirmed — copy bytes to Yandex BACKUP/k-data."""
+    log_fn = log or (lambda _msg: None)
+    if not yandex_mirror_enabled():
+        return "disabled"
+    item = {
+        "volume": entry.volume,
+        "rel": entry.rel,
+        "size": entry.size,
+        "reason": reason,
+        "where": where,
+    }
+    status = mirror_failed_upload_to_yandex(
+        state_dir,
+        item,
+        backup_root=backup_root,
+    )
+    append_manifest(
+        state_dir / YANDEX_MIRROR_MANIFEST_LOG,
+        {
+            "time": utc_now(),
+            "key": entry.key,
+            "status": status,
+            "size": entry.size,
+            "reason": reason,
+            "src": where,
+        },
+    )
+    log_fn(f"yandex: {status} {entry.volume}/{entry.rel}")
+    if str(status).startswith("no_space"):
+        log_fn(
+            "yandex: не хватило места на диске Mac — позже "
+            "python3 scripts/icloud_yandex_mirror.py"
+        )
+    return status
 
 
 def record_upload_failure(
@@ -2217,9 +2279,10 @@ def index_backup(root: Path) -> tuple[dict[str, Path], set[str]]:
 
 
 def write_inventory(path: Path, files: list[FileEntry]) -> None:
+    """inventory.jsonl — paths may contain UTF-16 surrogates from APFS names."""
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
-    with tmp.open("w", encoding="utf-8") as f:
+    with tmp.open("w", encoding="utf-8", errors="surrogatepass") as f:
         for entry in files:
             row: dict[str, Any] = {
                 "volume": entry.volume,
@@ -2236,7 +2299,7 @@ def read_inventory(path: Path) -> list[tuple[str, str, int, bool]]:
     rows: list[tuple[str, str, int, bool]] = []
     if not path.is_file():
         return rows
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in path.read_text(encoding="utf-8", errors="surrogatepass").splitlines():
         line = line.strip()
         if not line:
             continue
@@ -2650,7 +2713,9 @@ def queue_upload_rate(remain_bytes: int) -> dict[str, Any]:
 def bird_upload_view(*, probe_busy: bool = True) -> dict[str, Any]:
     """Live upload activity for the dashboard (busy / stalled / rate)."""
     snap = icloud_link_snapshot()
-    walked = backup_local_queue_snapshot()
+    walked = _upload_queue_from_worker_status(DEFAULT_STATE_DIR)
+    if walked is None:
+        walked = backup_local_queue_snapshot()
     qf = walked.get("files")
     qb = walked.get("bytes")
     qb_i = int(qb) if isinstance(qb, int) else 0
@@ -2691,7 +2756,7 @@ def tick_bird_stall(
     global _bird_idle_since, _bird_last_restart_at, _bird_last_queue_bytes
     global _bird_soft_restarts, _bird_last_drive_local_bytes
     log_fn = log or _bird_stall_log
-    walked = backup_local_queue_snapshot()
+    walked = backup_local_queue_snapshot(force=True)
     queue_files = int(walked.get("files") or 0)
     queue_bytes = int(walked.get("bytes") or 0)
     note_queue_bytes(queue_bytes)
@@ -3451,11 +3516,24 @@ _link_state: dict[str, Any] = {
 }
 _link_probe_backup_root = DEFAULT_BACKUP_ROOT
 _link_lock_fh: Any = None
+_queue_snapshot_cache: tuple[float, str, dict[str, int]] | None = None
+QUEUE_SNAPSHOT_CACHE_SEC = 25.0
 
 
-def backup_local_queue_snapshot(root: Path | None = None) -> dict[str, int]:
+def backup_local_queue_snapshot(
+    root: Path | None = None,
+    *,
+    force: bool = False,
+) -> dict[str, int]:
     """Files in BACKUP that are not yet dataless (logical size)."""
     base = (root or _link_probe_backup_root).resolve()
+    base_s = str(base)
+    global _queue_snapshot_cache
+    now = time.time()
+    if not force and _queue_snapshot_cache is not None:
+        cached_at, cached_root, data = _queue_snapshot_cache
+        if cached_root == base_s and now - cached_at < QUEUE_SNAPSHOT_CACHE_SEC:
+            return dict(data)
     if not base.is_dir():
         return {"files": 0, "bytes": 0}
     files = 0
@@ -3474,7 +3552,26 @@ def backup_local_queue_snapshot(root: Path | None = None) -> dict[str, int]:
                 continue
             files += 1
             bytes_total += st.st_size
-    return {"files": files, "bytes": bytes_total}
+    out = {"files": files, "bytes": bytes_total}
+    _queue_snapshot_cache = (now, base_s, out)
+    return dict(out)
+
+
+def _upload_queue_from_worker_status(state_dir: Path) -> dict[str, int] | None:
+    path = state_dir / "upload_status.json"
+    try:
+        st = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    if not isinstance(st, dict):
+        return None
+    pr = st.get("progress") or {}
+    if pr.get("queue_files") is None:
+        return None
+    return {
+        "files": int(pr.get("queue_files") or 0),
+        "bytes": int(pr.get("queue_bytes") or 0),
+    }
 
 
 def _fmt_bytes(n: int) -> str:
@@ -4727,7 +4824,7 @@ class OffloadController:
         try:
             write_inventory(self.inventory_path, scan.files)
             save_scan_cache(self.state_dir, scan, self.inventory_path)
-        except OSError as exc:
+        except (OSError, UnicodeEncodeError) as exc:
             self.log(f"inventory: {exc}")
         with self._lock:
             self._ready_for_copy = True
@@ -4899,7 +4996,7 @@ class OffloadController:
         try:
             write_inventory(self.inventory_path, scan.files)
             save_scan_cache(self.state_dir, scan, self.inventory_path)
-        except OSError as exc:
+        except (OSError, UnicodeEncodeError) as exc:
             self.log(f"inventory: {exc}")
         self.log(
             f"сканирование после очистки: {len(scan.files)} файлов, "

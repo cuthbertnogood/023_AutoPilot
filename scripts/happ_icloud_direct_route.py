@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Apple / iCloud bypass for Happ VPN.
+"""Apple / iCloud / Yandex Disk bypass for Happ VPN.
 
 1. Roscom routing merge (``~/bin/happ-merge-ru-route.py --happ``) into plist.
-2. Optional kernel /32 routes via ``happ_icloud_os_bypass.sh`` (needs sudoers once).
+2. Optional kernel routes via ``happ_icloud_os_bypass.sh`` (needs sudoers once).
 
 Happ (non-Plus) often ignores plist routing until the profile is applied; kernel
-routes are the reliable fix while VPN stays on.
+routes are the reliable fix for system apps (bird, Yandex.Disk) while VPN stays on.
 """
 
 from __future__ import annotations
@@ -81,23 +81,38 @@ def access_log(which: str) -> Path:
     return base
 
 
-def os_route_direct() -> tuple[bool, str]:
+PROBE_HOSTS = (
+    ("gateway.icloud.com", "icloud"),
+    ("disk.yandex.ru", "yandex"),
+)
+
+
+def os_route_direct(host: str) -> tuple[bool, str]:
     out = subprocess.run(
-        ["route", "-n", "get", "gateway.icloud.com"],
+        ["route", "-n", "get", host],
         capture_output=True,
         text=True,
         check=False,
     )
     body = out.stdout or ""
     if "interface: en0" in body and "gateway:" in body:
-        return True, "gateway.icloud.com via en0 (kernel bypass)"
+        return True, f"{host} via en0 (kernel bypass)"
     return False, (body.strip() or "route get failed")[:200]
 
 
 def probe(which: str) -> tuple[bool, str]:
-    ok_os, os_detail = os_route_direct()
-    if ok_os:
+    lines: list[str] = []
+    all_ok = True
+    for host, label in PROBE_HOSTS:
+        ok_os, detail = os_route_direct(host)
+        lines.append(f"{label}: {detail}")
+        all_ok = all_ok and ok_os
+    os_detail = "; ".join(lines)
+    icloud_ok, _ = os_route_direct(PROBE_HOSTS[0][0])
+    if all_ok:
         return True, os_detail
+    if icloud_ok:
+        return False, os_detail
 
     log = access_log(which)
     if not log.is_file():

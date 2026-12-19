@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Зеркало в Yandex только для файлов без подтверждённой заливки в iCloud.
+"""Ручной догон Yandex для очереди «Не в iCloud».
 
-Очередь: upload_failed.jsonl, полка upload_shelf, локальный карантин (как вкладка
-«Не в iCloud»). Уже guaranteed в iCloud пропускаются. Пути на карте — storage_locations.jsonl.
+В обычной работе зеркало вызывается из пайплайна заливки (icloud_upload_worker)
+при каждом сбое подтверждения iCloud. Этот скрипт — для бэклога или no_space.
 """
 
 from __future__ import annotations

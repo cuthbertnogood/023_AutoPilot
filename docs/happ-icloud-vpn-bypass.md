@@ -1,6 +1,6 @@
-# Happ VPN: обход для iCloud (заливка с включённым VPN)
+# Happ VPN: обход для iCloud и Yandex Disk (с включённым VPN)
 
-Заливка `bird`/`cloudd` идёт **системным** сетевым стеком. Надёжный обход — **ядренные маршруты** Apple/`17.0.0.0/8` и /32 на хосты iCloud через шлюз Wi‑Fi (`en0`), плюс merge `geosite:APPLE` в plist Happ (`~/bin/happ-merge-ru-route.py`).
+Заливка `bird`/`cloudd` и клиент **Yandex.Disk** идут **системным** стеком, не через SOCKS Happ. Надёжный обход — **ядренные маршруты** через Wi‑Fi (`en0`): Apple/`17.0.0.0/8` и хосты iCloud, сети Яндекса и /32 на `disk.yandex.*` / API, плюс merge `geosite:APPLE` в plist (`~/bin/happ-merge-ru-route.py`).
 
 Скрипты offload **не отключают** Happ.
 
@@ -22,7 +22,7 @@ sudo ./scripts/install_happ_icloud_vpn_bypass.sh
 
 ```bash
 python3 scripts/happ_icloud_direct_route.py --probe
-# gateway.icloud.com via en0 (kernel bypass)
+# icloud: gateway.icloud.com via en0 …; yandex: disk.yandex.ru via en0 …
 ```
 
 ## Ручной сброс

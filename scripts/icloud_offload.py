@@ -9,6 +9,7 @@ import os
 import signal
 import subprocess
 import sys
+import threading
 import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -382,11 +383,6 @@ def serve_foreground(
         ro_ok = kingston_readonly_startup()
 
     ctrl = get_controller(web_dir, backup_root)
-    ctrl.log(
-        "Kingston: Spotlight выключен, тома read-only"
-        if ro_ok
-        else "Kingston: Spotlight или read-only не на всех томах — см. консоль/лог"
-    )
 
     url = f"http://127.0.0.1:{port}/"
     handler = make_handler(web_dir, ctrl)
@@ -403,13 +399,26 @@ def serve_foreground(
     signal.signal(signal.SIGTERM, _request_stop)
     signal.signal(signal.SIGHUP, _request_stop)
 
-    print(f"icloud offload UI at {url}", file=sys.stderr)
-    print(f"destination {ctrl.backup_root}", file=sys.stderr)
-    print("Сервер в этом терминале. Ctrl+C останавливает выгрузку.", file=sys.stderr)
-    ctrl.log(f"сервер слушает {url}")
-    ctrl.request_wait_for_ssd()
-    if should_ensure_upload_worker(web_dir):
-        ensure_upload_worker(web_dir, backup_root=ctrl.backup_root)
+    print(f"icloud offload UI at {url}", file=sys.stderr, flush=True)
+    print(f"destination {ctrl.backup_root}", file=sys.stderr, flush=True)
+    print("Сервер в этом терминале. Ctrl+C останавливает выгрузку.", file=sys.stderr, flush=True)
+    ctrl.log(
+        "Kingston: Spotlight выключен, тома read-only"
+        if ro_ok
+        else "Kingston: Spotlight или read-only не на всех томах — см. консоль/лог",
+        flush_status=False,
+    )
+    ctrl.log(f"сервер слушает {url}", flush_status=False)
+
+    def _post_listen_boot() -> None:
+        ctrl.request_wait_for_ssd()
+        if should_ensure_upload_worker(web_dir):
+            ensure_upload_worker(web_dir, backup_root=ctrl.backup_root)
+
+    threading.Thread(
+        target=_post_listen_boot, name="offload-boot", daemon=True
+    ).start()
+
     if open_browser:
         subprocess.Popen(
             ["open", url],

@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Пайплайн заливки: BACKUP → iCloud → освобождение диска (отдельный OS-процесс)."""
+"""Пайплайн заливки: BACKUP → iCloud → освобождение диска (+ Yandex для сбоев).
+
+Если заливка в iCloud не подтверждена, файл уходит на upload_shelf и копируется
+в Yandex.Disk …/BACKUP/k-data (отключить: ICLOUD_OFFLOAD_YANDEX_MIRROR=0).
+"""
 
 from __future__ import annotations
 
@@ -47,9 +51,11 @@ from icloud_offload_work import (  # noqa: E402
     quarantine_has_pending,
     restore_quarantine_locals_to_backup,
     transfer_rate,
+    run_yandex_mirror_for_failed_uploads,
     upload_still_local,
     utc_now,
     wait_upload,
+    yandex_mirror_enabled,
 )
 from icloud_upload_lifecycle import (  # noqa: E402
     read_upload_control,
@@ -350,11 +356,28 @@ class UploadWorker:
     def _quarantine_pending(self) -> bool:
         return quarantine_has_pending(self.state_dir)
 
+    def _mirror_yandex_backlog(self) -> None:
+        if not yandex_mirror_enabled():
+            return
+        summary = run_yandex_mirror_for_failed_uploads(
+            self.state_dir,
+            self.backup_root,
+            stop_on_no_space=False,
+        )
+        c = int(summary.get("copied") or 0)
+        f = int(summary.get("failed") or 0)
+        if c or f:
+            self.log(
+                f"yandex backlog: copied={c} skipped={summary.get('skipped_exists')} "
+                f"failed={f}"
+            )
+
     def run(self) -> None:
         self.log("пайплайн заливки запущен")
         ensure_bird_stall_watch()
         write_upload_control(self.state_dir, stop=False, paused=False)
         self._initial_reclaim()
+        self._mirror_yandex_backlog()
 
         while not self._stop_check():
             manifest = load_manifest(self.manifest_path)
@@ -509,12 +532,51 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--state-dir", type=Path, default=DEFAULT_STATE_DIR)
     ap.add_argument("--backup-root", type=Path, default=DEFAULT_BACKUP_ROOT)
+    ap.add_argument(
+        "--force",
+        action="store_true",
+        help="остановить уже запущенный worker и стартовать заново",
+    )
     args = ap.parse_args()
-    worker = UploadWorker(args.state_dir, args.backup_root)
+    state_dir = args.state_dir.resolve()
+    log_path = state_dir / "icloud_upload.log"
+    status_path = state_dir / "upload_status.json"
+    pid_path = state_dir / "icloud_upload.pid"
+
+    from icloud_upload_lifecycle import (  # noqa: PLC0415
+        stop_upload_worker,
+        upload_worker_alive,
+        upload_worker_pid,
+    )
+
+    other = upload_worker_pid(state_dir)
+    if upload_worker_alive(state_dir) and other not in (None, os.getpid()):
+        if not args.force:
+            print(
+                f"upload worker уже работает (pid {other}), второй не запускаю.",
+                file=sys.stderr,
+            )
+            print(f"  лог:    tail -f {log_path}", file=sys.stderr)
+            print(f"  статус: {status_path}", file=sys.stderr)
+            print(
+                "  перезапуск: python3 scripts/icloud_upload_worker.py --force",
+                file=sys.stderr,
+            )
+            return 0
+        stop_upload_worker(state_dir)
+
+    state_dir.mkdir(parents=True, exist_ok=True)
+    pid_path.write_text(f"{os.getpid()}\n", encoding="utf-8")
+    print(f"upload worker pid {os.getpid()} (Ctrl+C — остановка)", file=sys.stderr)
+    print(f"  лог:    tail -f {log_path}", file=sys.stderr)
+    print(f"  статус: {status_path}", file=sys.stderr)
+
+    worker = UploadWorker(state_dir, args.backup_root)
     try:
         worker.run()
     except KeyboardInterrupt:
         worker.log("прервано")
+        print("\nостановлено", file=sys.stderr)
     return 0
 
 

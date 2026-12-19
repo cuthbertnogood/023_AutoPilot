@@ -101,6 +101,9 @@
     .bar.upload {
       background: linear-gradient(90deg, #0e7490, #5dade2);
     }
+    .bar.yandex {
+      background: linear-gradient(90deg, #c45c10, #e67e22);
+    }
     .bar-label {
       display: flex;
       justify-content: space-between;
@@ -302,6 +305,18 @@
     .fname, .fst { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
     .fscroll { overflow: auto; border: 1px solid #2a3548; border-radius: 8px; }
     .fbody { border: 1px solid #2a3548; border-radius: 8px; }
+    .yandex-anchor-row {
+      display: grid;
+      grid-template-columns: 4.6rem minmax(0, 1fr);
+      gap: .2rem .35rem;
+      padding: .4rem;
+      border-top: 1px solid #2a3548;
+      font-size: .78rem;
+      min-width: 0;
+    }
+    .yandex-anchor-row .ya-size { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .yandex-anchor-row .ya-path { word-break: break-word; line-height: 1.25; }
+    .yandex-anchor-row .ya-ssd { grid-column: 2; color: var(--muted); font-size: .72rem; line-height: 1.2; }
     #markedBox { margin-top: .6rem; }
     .band-set { display: flex; align-items: center; gap: .45rem; margin-top: .7rem; font-size: .9rem; }
     .band-set input {
@@ -338,8 +353,11 @@
       <pre id="now">—</pre>
       <div class="bar-label"><span>С SSD</span><span id="barCopyPct">—</span></div>
       <div class="bar-wrap"><div class="bar" id="bar"></div></div>
-      <div class="bar-label"><span>Заливка в iCloud</span><span id="barUploadPct">—</span></div>
-      <div class="bar-wrap"><div class="bar upload" id="barUpload"></div></div>
+      <div class="bar-label"><span title="Файлы плана минус маршрут в Яндекс (сбои заливки). Прогресс — dataless/guaranteed">iCloud (целевой путь)</span><span id="barIcloudPct">—</span></div>
+      <div class="bar-wrap"><div class="bar upload" id="barIcloud"></div></div>
+      <div class="bar-label"><span title="Якорь в локальной папке Yandex Disk; облако Диска дольёт клиент">Яндекс (якорь)</span><span id="barYandexPct">—</span></div>
+      <div class="bar-wrap"><div class="bar yandex" id="barYandex"></div></div>
+      <p id="destPlanHint" class="sub" style="margin:.25rem 0 0;font-size:.76rem"></p>
       <div class="row"><span>Файлы</span><span id="filesProg">—</span></div>
       <div class="row"><span>Не скопировано</span><span id="failedProg">0</span></div>
       <div class="row"><span>Данные</span><span id="bytesProg">—</span></div>
@@ -370,7 +388,8 @@
       <p class="sub" style="margin:.35rem 0 0">По всему плану выгрузки; «до конца» — не сумма этапов.</p>
       <div class="row"><span title="Весь план: остаток байт и время по средней скорости копирования с Kingston">1. С SSD</span><span id="fcSsd">—</span></div>
       <div class="row"><span title="Уже в BACKUP на Mac, ещё не dataless — без отдельного таймера">2. Локальная папка iCloud</span><span id="fcLocal">—</span></div>
-      <div class="row"><span title="Байты плана, ещё не dataless в облаке">3. Заливка в iCloud</span><span id="fcUpload">—</span></div>
+      <div class="row"><span title="Только целевой объём iCloud (без маршрута в Яндекс), ещё не dataless">3. Заливка в iCloud</span><span id="fcUpload">—</span></div>
+      <div class="row"><span title="Подтверждённые сбои и уже готовые якоря в ~/Yandex.Disk.localized/…">4. Яндекс (якорь)</span><span id="fcYandex">—</span></div>
       <div class="row"><span title="Большее из прогнозов 1 и 3, не сумма">До конца</span><span id="fcWall">—</span></div>
       </div>
     </div>
@@ -380,11 +399,9 @@
         <strong>Тома и iCloud</strong>
       </button>
       <div class="fold-body">
-      <p class="sub" style="margin:.35rem 0 0">SSD: живое состояние и последний скан. iCloud: объём на диске, логический размер всего Drive и очередь в BACKUP (проверка ~15 с). Яндекс: облачные якоря в локальной папке Disk (клиент дольёт в облако сам).</p>
+      <p class="sub" style="margin:.35rem 0 0">SSD: живое состояние и последний скан. iCloud: объём на диске, логический размер всего Drive и очередь в BACKUP (проверка ~15 с). Якоря Яндекса — на вкладке «Заливка».</p>
       <div id="volStatus">—</div>
       <div id="icloudStatus">—</div>
-      <div id="yandexStatus" style="margin-top:.65rem">—</div>
-      <div id="yandexAnchorList" class="fbody" style="margin-top:.45rem;max-height:11rem;overflow:auto;font-size:.78rem;display:none"></div>
       </div>
     </div>
   </div>
@@ -442,8 +459,11 @@
         <span id="upPhase" class="phase phase-idle">—</span>
         <p id="upMessage" class="sub" style="margin:.35rem 0 0"></p>
         <pre id="upNow">—</pre>
-        <div class="bar-label"><span>Заливка в iCloud</span><span id="upBarPct">—</span></div>
+        <div class="bar-label"><span>iCloud (целевой путь)</span><span id="upBarPct">—</span></div>
         <div class="bar-wrap"><div class="bar upload" id="upBar"></div></div>
+        <div class="bar-label"><span>Яндекс (якорь)</span><span id="upBarYandexPct">—</span></div>
+        <div class="bar-wrap"><div class="bar yandex" id="upBarYandex"></div></div>
+        <p id="upDestPlanHint" class="sub" style="margin:.25rem 0 0;font-size:.76rem"></p>
         <div class="row"><span>Очередь локальной папки</span><span id="upQueue">—</span></div>
         <div class="row"><span>Скорость заливки</span><span id="upSpeed">—</span></div>
         <div class="row"><span>Осталось примерно</span><span id="upEta">—</span></div>
@@ -460,6 +480,11 @@
         <div id="upBird" class="sub" style="margin-top:.5rem">—</div>
         <div id="upIcloud" class="sub" style="margin-top:.35rem">—</div>
       </div>
+    </div>
+    <div class="card" style="margin-top:1rem">
+      <p class="sub" style="margin:0">Локальная папка Yandex Disk: клиент сам дольёт в облако. Скрипт проверяет только файлы на диске Mac.</p>
+      <div id="yandexStatus" style="margin-top:.65rem">—</div>
+      <div id="yandexAnchorList" class="fbody" style="margin-top:.45rem;max-height:16rem;overflow:auto;display:none"></div>
     </div>
     <div class="card" style="margin-top:1rem">
       <strong>Журнал заливки</strong>
@@ -629,7 +654,7 @@
       const total = (st.progress || {}).bytes_total || 0;
       const dash = (id) => { document.getElementById(id).textContent = "—"; };
       if (!total) {
-        ["fcSsd", "fcLocal", "fcUpload", "fcWall"].forEach(dash);
+        ["fcSsd", "fcLocal", "fcUpload", "fcYandex", "fcWall"].forEach(dash);
         return;
       }
       const fc = st.forecast || {};
@@ -652,15 +677,24 @@
       const qb = q.bytes || 0;
       document.getElementById("fcLocal").textContent =
         qf || qb ? qf + " файлов · " + fmtBytes(qb) : "0 файлов · 0 B";
+      const split = destSplit(st);
+      const icloudRem = split.icloudTarget ? split.icloudRemain : (up.remain_bytes || 0);
       document.getElementById("fcUpload").textContent = forecastStageLine(
-        up.remain_bytes || 0,
+        icloudRem,
         upEta,
         upBps,
         job,
         live
       );
+      const yaEl = document.getElementById("fcYandex");
+      if (split.yandexTotal > 0) {
+        const tail = fmtBytes(split.yandexAnchored) + " / " + fmtBytes(split.yandexTotal);
+        yaEl.textContent = split.yandexPending > 0
+          ? tail + " · ждут зеркала " + fmtBytes(split.yandexPending)
+          : tail;
+      } else yaEl.textContent = "нет";
       const ssdRem = ssd.remain_bytes || 0;
-      const upRem = up.remain_bytes || 0;
+      const upRem = icloudRem;
       const wallEl = document.getElementById("fcWall");
       if (!ssdRem && !upRem) wallEl.textContent = "готово";
       else if (wall.eta_s != null && isFinite(wall.eta_s)) wallEl.textContent = fmtEta(wall.eta_s);
@@ -688,12 +722,98 @@
       error: ["Ошибка", "phase-error"],
     };
 
-    function queueRemain(st) {
+    function destSplit(st) {
+      const d = st.destination;
+      if (d && d.icloud && d.yandex) {
+        return {
+          icloudTarget: Number(d.icloud.target_bytes) || 0,
+          icloudDone: Number(d.icloud.done_bytes) || 0,
+          icloudRemain: Number(d.icloud.remain_bytes) || 0,
+          yandexTotal: Number(d.yandex.total_bytes) || 0,
+          yandexAnchored: Number(d.yandex.anchored_bytes) || 0,
+          yandexPending: Number(d.yandex.pending_bytes) || 0,
+          plan: Number(d.plan_bytes) || (st.progress || {}).bytes_total || 0,
+        };
+      }
+      const pr = st.progress || {};
+      const total = pr.bytes_total || 0;
+      const up = (st.forecast || {}).upload || {};
+      const target = up.target_bytes != null ? Number(up.target_bytes) : total;
+      const rawRem = Number(up.remain_bytes);
+      const icloudRemain = Number.isFinite(rawRem)
+        ? Math.max(0, rawRem)
+        : (queueRemainLegacy(st) ?? 0);
+      const icloudDone = Math.max(0, target - icloudRemain);
+      return {
+        icloudTarget: target,
+        icloudDone,
+        icloudRemain,
+        yandexTotal: 0,
+        yandexAnchored: 0,
+        yandexPending: 0,
+        plan: total,
+      };
+    }
+
+    function queueRemainLegacy(st) {
       const upRem = Number((st.forecast || {}).upload && (st.forecast || {}).upload.remain_bytes);
       if (Number.isFinite(upRem)) return Math.max(0, upRem);
       const qb = Number((st.icloud || {}).queue_bytes);
       if (Number.isFinite(qb)) return Math.max(0, qb);
       return null;
+    }
+
+    function queueRemain(st) {
+      const split = destSplit(st);
+      if (split.icloudTarget) return split.icloudRemain;
+      return queueRemainLegacy(st);
+    }
+
+    function paintDestinationBars(st, ids) {
+      const split = destSplit(st);
+      const ic = document.getElementById(ids.icloudBar);
+      const icPct = document.getElementById(ids.icloudPct);
+      const ya = document.getElementById(ids.yandexBar);
+      const yaPct = document.getElementById(ids.yandexPct);
+      const hint = document.getElementById(ids.hint);
+      if (!ic || !icPct) return;
+      const iTarget = split.icloudTarget;
+      const iDone = split.icloudDone;
+      if (iTarget > 0) {
+        const ip = Math.min(100, (iDone / iTarget) * 100);
+        ic.style.width = ip.toFixed(1) + "%";
+        icPct.textContent = ip.toFixed(1) + "% · " + fmtBytes(iDone) + " / " + fmtBytes(iTarget)
+          + " · осталось " + fmtBytes(split.icloudRemain);
+      } else {
+        ic.style.width = "0%";
+        icPct.textContent = "—";
+      }
+      if (ya && yaPct) {
+        const yTot = split.yandexTotal;
+        if (yTot > 0) {
+          const yDone = split.yandexAnchored;
+          const yp = Math.min(100, (yDone / yTot) * 100);
+          ya.style.width = yp.toFixed(1) + "%";
+          let lbl = yp.toFixed(1) + "% · " + fmtBytes(yDone) + " / " + fmtBytes(yTot);
+          if (split.yandexPending > 0) {
+            lbl += " · в очереди зеркала " + fmtBytes(split.yandexPending);
+          }
+          yaPct.textContent = lbl;
+        } else {
+          ya.style.width = "0%";
+          yaPct.textContent = "нет маршрута в Яндекс";
+        }
+      }
+      if (hint) {
+        if (split.plan > 0 && split.yandexTotal > 0) {
+          hint.textContent = "По плану: " + fmtBytes(split.icloudTarget) + " → iCloud · "
+            + fmtBytes(split.yandexTotal) + " → Яндекс (якорь после сбоя заливки)";
+        } else if (split.plan > 0) {
+          hint.textContent = "Весь план идёт в iCloud, пока нет подтверждённых сбоев с маршрутом в Яндекс.";
+        } else {
+          hint.textContent = "";
+        }
+      }
     }
 
     function ssdCopyFinished(st) {
@@ -710,11 +830,46 @@
 
     async function api(path, opts) {
       const r = await fetch(path, opts);
+      const ct = (r.headers.get("Content-Type") || "").toLowerCase();
+      if (!r.ok) {
+        const body = await r.text();
+        const hint = body.trimStart().startsWith("<")
+          ? " (страница HTML — откройте http://127.0.0.1:8792/, перезапустите icloud_offload.py)"
+          : (body ? ": " + body.slice(0, 160) : "");
+        throw new Error(path + " HTTP " + r.status + hint);
+      }
+      if (ct && !ct.includes("json")) {
+        throw new Error(path + ": ожидался JSON, получен " + ct.split(";")[0]);
+      }
       return r.json();
     }
 
     function mountedNames(st) {
       return Object.entries(st.volumes || {}).filter(([, v]) => v.mounted).map(([name]) => name);
+    }
+
+    function requiredVolumesUp(st) {
+      const vols = st.volumes || {};
+      return ["K-DATA", "K-DATA-2"].every((n) => (vols[n] || {}).mounted);
+    }
+
+    function effectivePhase(st) {
+      const phase = st.phase || "idle";
+      const volsUp = mountedNames(st);
+      const msg = st.message || "";
+      const staleUnmount = phase === "error" && volsUp.length
+        && /не осталось смонтированных/.test(msg);
+      const staleRo = phase === "error" && volsUp.length
+        && /read-only/.test(msg)
+        && Object.values(st.volumes || {}).filter((v) => v.mounted).every((v) => v.read_only === true);
+      const staleWaitingSsd = phase === "waiting_ssd" && requiredVolumesUp(st);
+      let eff = phase;
+      if (staleUnmount || staleRo) {
+        eff = st.paused ? "paused" : "idle";
+      } else if (staleWaitingSsd) {
+        eff = "scanning";
+      }
+      return { phase: eff, rawPhase: phase, staleUnmount, staleRo, staleWaitingSsd };
     }
 
     function tailPath(p, n) {
@@ -979,10 +1134,10 @@
       list.innerHTML = show.map(it => {
         const path = (it.volume || "") + "/" + (it.rel || "");
         const title = esc(it.restore_to_ssd || path);
-        return `<div class="frow" style="height:auto;min-height:40px;padding:.35rem .4rem">`
-          + `<span class="fsz" style="grid-row:1/-1">${fmtBytes(it.size || 0)}</span>`
-          + `<span class="fname" style="grid-column:3;white-space:normal;word-break:break-word">${esc(path)}</span>`
-          + `<span class="fst" style="grid-column:3;grid-row:2;text-align:left;color:var(--muted)" title="${title}">→ SSD: ${esc(it.restore_to_ssd || "—")}</span>`
+        return `<div class="yandex-anchor-row">`
+          + `<span class="ya-size">${fmtBytes(it.size || 0)}</span>`
+          + `<span class="ya-path">${esc(path)}</span>`
+          + `<span class="ya-ssd" title="${title}">→ SSD: ${esc(it.restore_to_ssd || "—")}</span>`
           + `</div>`;
       }).join("")
         + (more > 0 ? `<p class="sub" style="margin:.35rem .4rem">${more} ещё в storage_locations.jsonl</p>` : "");
@@ -1025,15 +1180,16 @@
 
     function render(st) {
       shownRate = estimateRate(st);
-      const p = phases[st.phase] || [st.phase || "?", "phase-idle"];
+      const eff = effectivePhase(st);
+      const phase = eff.phase;
+      const rawPhase = eff.rawPhase;
+      const p = phases[phase] || [phase || "?", "phase-idle"];
       const pr0 = st.progress || {};
       const pct0 = pr0.bytes_total ? Math.min(100, (pr0.bytes_done || 0) / pr0.bytes_total * 100) : 0;
       const volsUp = mountedNames(st);
-      const staleUnmount = st.phase === "error" && volsUp.length
-        && /не осталось смонтированных/.test(st.message || "");
-      const staleRo = st.phase === "error" && volsUp.length
-        && /read-only/.test(st.message || "")
-        && Object.values(st.volumes || {}).filter(v => v.mounted).every(v => v.read_only === true);
+      const staleUnmount = eff.staleUnmount;
+      const staleRo = eff.staleRo;
+      const staleWaitingSsd = eff.staleWaitingSsd;
       const stillUploading = uploadingAfterCopy(st);
       const uploadRemain0 = queueRemain(st);
       const uploadPct0 = pr0.bytes_total && uploadRemain0 != null
@@ -1047,25 +1203,30 @@
       } else if (staleRo) {
         phaseTitle = "Диски только для чтения, жду продолжения";
         phaseClass = "phase-paused";
-      } else if (stillUploading && (st.phase === "done" || st.phase === "idle")) {
+      } else if (staleWaitingSsd) {
+        phaseTitle = "Подготовка и сканирование";
+        phaseClass = "phase-active";
+      } else if (stillUploading && (phase === "done" || phase === "idle")) {
         phaseTitle = "Заливка в iCloud";
         phaseClass = "phase-active";
         if (uploadPct0 != null) phaseTitle += " · " + uploadPct0.toFixed(1) + "%";
-      } else if (st.phase === "done" && ssdCopyFinished(st) && uploadRemain0 === 0) {
-        phaseTitle = "Готово · SSD и iCloud";
+      } else if (phase === "done" && ssdCopyFinished(st) && uploadRemain0 === 0) {
+        phaseTitle = destSplit(st).yandexTotal > 0
+          ? "Готово · iCloud и якоря Яндекса"
+          : "Готово · SSD и iCloud";
       } else {
-        const etaBit = shownRate.bps && (st.phase === "copying" || st.phase === "paused")
+        const etaBit = shownRate.bps && (phase === "copying" || phase === "paused")
           ? " · " + fmtEta(shownRate.eta_s) : "";
-        const copyPct = pr0.files_total && ["copying", "waiting_upload", "paused"].includes(st.phase);
+        const copyPct = pr0.files_total && ["copying", "waiting_upload", "paused"].includes(phase);
         if (copyPct) phaseTitle = p[0] + " · " + pct0.toFixed(1) + "%" + etaBit;
         else phaseTitle = p[0] + etaBit;
         if (uploadPct0 != null && uploadRemain0 > 0
-          && ["waiting_upload", "evicting"].includes(st.phase)) {
+          && ["waiting_upload", "evicting"].includes(phase)) {
           phaseTitle += " · заливка " + uploadPct0.toFixed(1) + "%";
         }
       }
       phaseEl.dataset.phase = staleUnmount || staleRo ? "error"
-        : (stillUploading && (st.phase === "done" || st.phase === "idle") ? "waiting_upload" : (st.phase || ""));
+        : (stillUploading && (phase === "done" || phase === "idle") ? "waiting_upload" : (phase || ""));
       phaseEl.textContent = phaseTitle;
       phaseEl.className = "phase " + phaseClass;
       let msg = st.message || "";
@@ -1073,7 +1234,9 @@
         msg = "Тома снова смонтированы. Остановка была из-за краткого пропадания диска.";
       } else if (staleRo) {
         msg = "Тома уже только для чтения. Ошибка перемонтирования устарела.";
-      } else if (stillUploading && (st.phase === "done" || st.phase === "idle")) {
+      } else if (staleWaitingSsd) {
+        msg = "Тома K-DATA и K-DATA-2 на месте. Идёт подготовка (read-only) и сканирование — фраза «подключите SSD» устарела.";
+      } else if (stillUploading && (phase === "done" || phase === "idle")) {
         const live = uploadLive(st);
         const qf = (st.icloud || {}).queue_files;
         if (live.stalled) {
@@ -1090,8 +1253,13 @@
             + (typeof qf === "number" ? qf + " файлов · " : "")
             + fmtBytes(uploadRemain0) + " на Mac.";
         }
-      } else if (st.phase === "done" && ssdCopyFinished(st) && uploadRemain0 === 0) {
-        msg = "С SSD и заливка в iCloud завершены.";
+      } else if (phase === "done" && ssdCopyFinished(st) && uploadRemain0 === 0) {
+        const ds = destSplit(st);
+        msg = ds.yandexTotal > 0
+          ? "С SSD готово. iCloud по целевому плану закрыт; якоря Яндекса: "
+            + fmtBytes(ds.yandexAnchored) + (ds.yandexPending > 0
+              ? " (ещё " + fmtBytes(ds.yandexPending) + " ждут зеркала)" : "") + "."
+          : "С SSD и заливка в iCloud завершены.";
       }
       document.getElementById("message").textContent = msg;
       document.getElementById("now").textContent = softBreak(explain(st));
@@ -1105,24 +1273,13 @@
       document.getElementById("barCopyPct").textContent = total
         ? pct.toFixed(1) + "% · " + fmtBytes(done) + " / " + fmtBytes(total)
         : "—";
-      const fc = st.forecast || {};
-      const upRem = Number((fc.upload || {}).remain_bytes);
-      let uploadPct = 0;
-      let uploadLabel = "—";
-      if (total > 0 && Number.isFinite(upRem)) {
-        const upDone = Math.max(0, Math.min(total, total - Math.max(0, upRem)));
-        uploadPct = Math.min(100, (upDone / total) * 100);
-        uploadLabel = uploadPct.toFixed(1) + "% · осталось " + fmtBytes(Math.max(0, upRem));
-      } else if (total > 0 && done >= total) {
-        const qb = Number((st.icloud || {}).queue_bytes);
-        if (Number.isFinite(qb)) {
-          const upDone = Math.max(0, Math.min(total, total - Math.max(0, qb)));
-          uploadPct = Math.min(100, (upDone / total) * 100);
-          uploadLabel = uploadPct.toFixed(1) + "% · осталось " + fmtBytes(Math.max(0, qb));
-        }
-      }
-      document.getElementById("barUpload").style.width = uploadPct.toFixed(1) + "%";
-      document.getElementById("barUploadPct").textContent = uploadLabel;
+      paintDestinationBars(st, {
+        icloudBar: "barIcloud",
+        icloudPct: "barIcloudPct",
+        yandexBar: "barYandex",
+        yandexPct: "barYandexPct",
+        hint: "destPlanHint",
+      });
       document.getElementById("filesProg").textContent =
         (pr.files_done ?? 0) + " / " + (pr.files_total ?? 0);
       const failed = st.failed || {};
@@ -1164,7 +1321,7 @@
       const warn = document.getElementById("volWarn");
       const missing = Object.entries(vols).filter(([, v]) => !v.mounted);
       const rw = Object.entries(vols).filter(([, v]) => v.mounted && v.read_only === false);
-      if (st.phase === "waiting_ssd") {
+      if (rawPhase === "waiting_ssd" && !requiredVolumesUp(st)) {
         warn.style.display = "block";
         warn.textContent = "Подключите Kingston XS2000 по USB. Скрипт сам увидит тома, "
           + "переведёт их в read-only и просканирует — в журнале обновления каждые ~3 с.";
@@ -1187,12 +1344,12 @@
       const errs = st.errors || [];
       document.getElementById("errors").textContent = errs.length ? softBreak(errs.join("\n")) : "";
 
-      const cleanup = st.cleanup || st.phase === "cleanup";
-      const busy = ["scanning", "copying", "waiting_upload", "evicting", "reconnecting"].includes(st.phase);
+      const cleanup = st.cleanup || phase === "cleanup";
+      const busy = ["scanning", "copying", "waiting_upload", "evicting", "reconnecting"].includes(phase);
       const canStart = st.ready_for_copy && !busy && !cleanup;
       document.getElementById("btnStart").disabled = !canStart;
       document.getElementById("btnPause").disabled = cleanup;
-      document.getElementById("btnScan").disabled = cleanup || st.phase === "scanning";
+      document.getElementById("btnScan").disabled = cleanup || phase === "scanning";
       const btnCleanup = document.getElementById("btnCleanup");
       cleanupShown = !!cleanup;
       const bothMounted = Object.entries(vols).filter(([, v]) => v.mounted).length >= 2;
@@ -1207,7 +1364,7 @@
       if (document.activeElement !== autoEl && typeof st.auto_copy === "boolean") {
         autoEl.checked = st.auto_copy;
       }
-      if (st.auto_copy !== false && st.ready_for_copy && st.phase === "idle" && !window.__autoStarted) {
+      if (st.auto_copy !== false && st.ready_for_copy && phase === "idle" && !window.__autoStarted) {
         window.__autoStarted = true;
         api("/api/start", { method: "POST" }).then(refresh);
       }
@@ -1233,13 +1390,14 @@
     pe.className = "phase " + pc;
     document.getElementById("upMessage").textContent = st.message || "";
     document.getElementById("upNow").textContent = st.activity || "—";
-    const pr = st.progress || {};
+    paintDestinationBars(st, {
+      icloudBar: "upBar",
+      icloudPct: "upBarPct",
+      yandexBar: "upBarYandex",
+      yandexPct: "upBarYandexPct",
+      hint: "upDestPlanHint",
+    });
     const fc = (st.forecast || {}).upload || {};
-    const total = pr.bytes_total || 0;
-    const dataless = pr.dataless_bytes || 0;
-    const pct = total ? Math.min(100, (dataless / total) * 100) : 0;
-    document.getElementById("upBar").style.width = pct.toFixed(1) + "%";
-    document.getElementById("upBarPct").textContent = total ? pct.toFixed(1) + "%" : "—";
     document.getElementById("upQueue").textContent =
       (pr.queue_files != null ? pr.queue_files + " файлов · " : "") + fmtBytes(pr.queue_bytes || 0);
     document.getElementById("upSpeed").textContent =
@@ -1285,7 +1443,7 @@
   }
 
   document.getElementById("tabBtnCopy").onclick = () => switchTab("copy");
-  document.getElementById("tabBtnUpload").onclick = () => { switchTab("upload"); refreshUpload(); };
+  document.getElementById("tabBtnUpload").onclick = () => { switchTab("upload"); refreshUpload(); refreshYandexAnchors(); };
   document.getElementById("tabBtnUploadFail").onclick = () => { switchTab("uploadFail"); refreshUploadFailures(); };
 
   function uploadFailLine(item) {
@@ -1377,6 +1535,7 @@
         renderUpload(up);
         updateUploadDiskWarn(st, up);
         if (activeTab === "uploadFail") refreshUploadFailures();
+        refreshMap();
       } catch (e) {
         document.getElementById("errors").textContent = String(e);
       }
@@ -1605,8 +1764,12 @@
           const cells = band.blocks.map(b => {
             const key = item.g.volume + ":" + b[0];
             const cur = data.current && key === data.current ? " now" : "";
-            const loc = b[3] ? ` data-loc="${esc(b[3])}"` : "";
-            return `<i class="${cur.trim()}" style="background:${(ST[b[2]] || ST.d)[0]}" data-st="${b[2]}" data-n="${esc(b[0])}" data-s="${b[1]}" data-k="${esc(key)}"${loc}></i>`;
+            const isY = b[2] === "y";
+            const loc = isY && b[3] ? ` data-loc="${esc(b[3])}"` : "";
+            const cloudIdx = isY ? 4 : 3;
+            const cloud = b[cloudIdx] && b[cloudIdx] !== b[0] ? String(b[cloudIdx]) : "";
+            const cloudAttr = cloud ? ` data-cloud="${esc(cloud)}"` : "";
+            return `<i class="${cur.trim()}" style="background:${(ST[b[2]] || ST.d)[0]}" data-st="${b[2]}" data-n="${esc(b[0])}" data-s="${b[1]}" data-k="${esc(key)}"${loc}${cloudAttr}></i>`;
           }).join("");
           return `<div class="bm-band"><div class="bm-sub">${escBreak(bandTitle(band))}</div><div class="bm-grid">${cells}</div></div>`;
         }).join("");
@@ -1618,8 +1781,9 @@
       mapSquares.forEach(el => {
         el.addEventListener("mouseenter", () => {
           tip.style.display = "block";
-          let t = `${el.dataset.n} · ${fmtBytes(Number(el.dataset.s))} · ${ST[el.dataset.st][1]}`;
-          if (el.dataset.loc) t += ` · ${el.dataset.loc}`;
+          let t = `SSD: ${el.dataset.n} · ${fmtBytes(Number(el.dataset.s))} · ${ST[el.dataset.st][1]}`;
+          if (el.dataset.cloud) t += `\nоблако: ${el.dataset.cloud}`;
+          if (el.dataset.loc) t += `\nяндекс: ${el.dataset.loc}`;
           tip.textContent = softBreak(t);
         });
         el.addEventListener("mousemove", ev => {
@@ -1653,15 +1817,30 @@
 
     document.getElementById("btnReload").onclick = refresh;
 
+    let mapAt = 0;
+    let mapBusy = false;
+    let mapHaveData = false;
+
     async function refreshMap() {
+      if (mapBusy) return;
+      mapBusy = true;
+      const note = document.getElementById("mapNote");
+      if (!mapHaveData) {
+        note.textContent = "Собираю карту файлов… на полном скане это может занять до минуты.";
+      }
       try {
-        paintMap(await api("/api/map"));
+        const data = await api("/api/map");
+        paintMap(data);
+        mapHaveData = !!(data && data.ready);
+        mapAt = Date.now();
       } catch (e) {
-        document.getElementById("mapNote").textContent = String(e);
+        note.textContent = String(e);
+        mapAt = Date.now() - 6000;
+      } finally {
+        mapBusy = false;
       }
     }
 
-    let mapAt = 0;
     let yandexAt = 0;
     let pollMs = 2000;
     async function tick() {
@@ -1674,18 +1853,18 @@
           } catch (e) { /* страница жива и без файла проверки */ }
         }
         render(st);
-        if (Date.now() - mapAt > 4000) {
-          mapAt = Date.now();
+        if (!mapBusy && Date.now() - mapAt > 4000) {
           refreshMap();
         }
-        if (Date.now() - yandexAt > 8000) {
+        if (activeTab === "upload" && Date.now() - yandexAt > 8000) {
           yandexAt = Date.now();
           refreshYandexAnchors();
         }
         let up = null;
         try { up = await api("/api/upload/status"); renderUpload(up); updateUploadDiskWarn(st, up); } catch (e) { /* */ }
         const upLive = up && ["waiting_upload", "evicting", "reconnecting"].includes(up.phase);
-        const live = ["waiting_ssd", "scanning", "copying", "reconnecting"].includes(st.phase)
+        const uiPhase = effectivePhase(st).phase;
+        const live = ["waiting_ssd", "scanning", "copying", "reconnecting"].includes(uiPhase)
           || uploadingAfterCopy(st) || upLive;
         pollMs = live ? 1000 : 2000;
       } catch (e) {
@@ -1973,7 +2152,6 @@
 
     bindFolds();
     loadSizeTables();
-    refreshYandexAnchors();
     tick();
   </script>
 </body>

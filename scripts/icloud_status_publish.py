@@ -43,6 +43,7 @@ def _redact_pipeline(raw: dict[str, Any]) -> dict[str, Any]:
         "progress": dict(raw.get("progress") or {}),
         "rate": dict(raw.get("rate") or {}),
         "forecast": deepcopy(raw.get("forecast") or {}),
+        "destination": deepcopy(raw.get("destination") or {}),
         "batch": dict(raw.get("batch") or {}),
         "ready_for_copy": raw.get("ready_for_copy"),
         "auto_copy": raw.get("auto_copy"),
@@ -61,6 +62,7 @@ def _redact_upload_pipeline(raw: dict[str, Any]) -> dict[str, Any]:
         "copy_job_active": raw.get("copy_job_active"),
         "progress": dict(raw.get("progress") or {}),
         "forecast": deepcopy(raw.get("forecast") or {}),
+        "destination": deepcopy(raw.get("destination") or {}),
         "upload": deepcopy(raw.get("upload") or {}),
         "updated_at": raw.get("updated_at"),
     }
@@ -119,6 +121,7 @@ def redact_status(raw: dict[str, Any]) -> dict[str, Any]:
         "progress": dict(raw.get("progress") or {}),
         "rate": dict(raw.get("rate") or {}),
         "forecast": deepcopy(raw.get("forecast") or {}),
+        "destination": deepcopy(raw.get("destination") or {}),
         "batch": dict(raw.get("batch") or {}),
         "disk_free_bytes": raw.get("disk_free_bytes"),
         "volumes": _redact_volumes(raw.get("volumes")),

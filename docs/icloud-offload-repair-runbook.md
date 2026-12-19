@@ -21,6 +21,8 @@
 
 ## Фазы и что они значат
 
+**Карточка тома** в `status.json` (`volumes.K-DATA.mounted`) обновляется при каждом flush и может не совпадать с устаревшим текстом фазы. Если тома `mounted: true`, а в UI или `message` всё ещё «подключите SSD» — обновите страницу или смотрите `phase` после reconcile (`status_reconciled`, `phase_raw` в JSON); см. [ADR 0007](adr/0007-offload-status-reconcile.md).
+
 | Фаза | Обычная причина | Что делать |
 |------|-----------------|------------|
 | `waiting_ssd` | Том отвалился во время чтения (`_await_volume`) | Подключить K-DATA / K-DATA-2; скрипт сам ждёт `path.is_dir() && ismount`, потом снова read-only |

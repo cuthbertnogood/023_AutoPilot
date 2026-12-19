@@ -26,6 +26,7 @@ from icloud_offload_work import (  # noqa: E402
     DEFAULT_STATE_DIR,
     bird_upload_view,
     backup_local_queue_snapshot,
+    build_destination_summary,
     build_forecast,
     QUARANTINE_RESTORE_MAX_INFLIGHT_BYTES,
     collect_material_upload_paths,
@@ -170,6 +171,12 @@ class UploadWorker:
             dataless = self._plan_dataless_bytes
         copy_st = load_status_file(self.copy_status_path)
         copy_active = copy_job_active(copy_st)
+        destination = build_destination_summary(
+            state_dir=self.state_dir,
+            bytes_total=bytes_total,
+            dataless_bytes=dataless,
+        )
+        y_reserved = int((destination.get("yandex") or {}).get("total_bytes") or 0)
         fc = build_forecast(
             bytes_total=bytes_total,
             bytes_done=int((copy_st.get("progress") or {}).get("bytes_done") or 0),
@@ -178,6 +185,7 @@ class UploadWorker:
             queue_files=queue_files,
             copy_rate=dict((copy_st.get("rate") or {})),
             upload_rate=upload_rate,
+            yandex_reserved_bytes=y_reserved,
         )
         ctrl = read_upload_control(self.state_dir)
         # Avoid lsof on every flush (walk queue + idle timer are enough for UI).
@@ -195,6 +203,7 @@ class UploadWorker:
                 "dataless_bytes": dataless,
             },
             "forecast": fc,
+            "destination": destination,
             "upload": bird,
             "icloud": icloud_link_snapshot(),
             "disk_free_bytes": disk_free_bytes(Path("/")),

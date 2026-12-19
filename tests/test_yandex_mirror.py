@@ -18,6 +18,7 @@ from icloud_offload_work import (  # noqa: E402
     QUARANTINE_LOCAL_DIR,
     UPLOAD_SHELF_DIR,
     build_upload_failures_payload,
+    build_destination_summary,
     build_yandex_anchors_payload,
     record_storage_location,
     drop_mac_copies_outside_yandex,
@@ -192,3 +193,33 @@ def test_run_mirror_skips_copy_when_link_down(layout, monkeypatch):
     assert summary["copied"] == 0
     assert summary["failed"] == 0
     assert summary["planned_files"] == 1
+
+
+def test_destination_summary_splits_icloud_and_yandex(layout):
+    state = layout["state"]
+    yandex = layout["yandex"]
+    plan = 1_000_000
+    entry = _entry("K-DATA-2", "big.bin", 400_000)
+    record_upload_failure(state, entry, "upload timeout")
+    dest = yandex / "K-DATA-2" / "small.bin"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(b"z" * 100_000)
+    record_storage_location(
+        state,
+        key="K-DATA-2:small.bin",
+        store="yandex",
+        path=str(dest),
+        size=100_000,
+        note="test",
+    )
+    summary = build_destination_summary(
+        state_dir=state,
+        bytes_total=plan,
+        dataless_bytes=200_000,
+    )
+    assert summary["yandex"]["anchored_bytes"] == 100_000
+    assert summary["yandex"]["pending_bytes"] == 400_000
+    assert summary["yandex"]["total_bytes"] == 500_000
+    assert summary["icloud"]["target_bytes"] == plan - 500_000
+    assert summary["icloud"]["done_bytes"] == 200_000
+    assert summary["icloud"]["remain_bytes"] == summary["icloud"]["target_bytes"] - 200_000

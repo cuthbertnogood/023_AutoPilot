@@ -22,6 +22,7 @@ from typing import Any, Callable, Iterable
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+from icloud_offload_status import ThreadHints, reconcile_offload_snapshot  # noqa: E402
 from icloud_status_publish import get_status_publisher  # noqa: E402
 from json_utf8 import dumps as json_dumps, utf8_bytes, utf8_text  # noqa: E402
 from kingston_volumes import (  # noqa: E402
@@ -113,16 +114,15 @@ VOLUMES: tuple[tuple[str, Path], ...] = (
 
 
 def volume_mount_status() -> dict[str, dict[str, Any]]:
+    """Live volume cards: listable mount, not a ghost /Volumes point after USB yank."""
     out: dict[str, dict[str, Any]] = {}
     for name, path in VOLUMES:
-        exists = path.is_dir()
-        mounted = exists and os.path.ismount(path)
-        ro = volume_is_readonly(path) if mounted else None
+        available = volume_is_available(path)
         out[name] = {
             "path": str(path),
-            "exists": exists,
-            "mounted": mounted,
-            "read_only": ro,
+            "exists": available or path.is_dir(),
+            "mounted": available,
+            "read_only": volume_is_readonly(path) if available else None,
         }
     return out
 
@@ -501,8 +501,61 @@ def sanitize_backup_relpath(rel: str) -> str:
     return str(Path(*[sanitize_filename(p) for p in Path(rel).parts]))
 
 
+_KNOWN_SURROGATE_UNIT_PAIRS: dict[str, str] = {
+    "\udcd0\udc9d": "Н",
+    "\udcd0\udc9e": "О",
+}
+
+
+def decode_surrogate_pairs(text: str) -> str:
+    """APFS / JSON inventory may store raw UTF-16 code units as scalars."""
+    for bad, good in _KNOWN_SURROGATE_UNIT_PAIRS.items():
+        text = text.replace(bad, good)
+    out: list[str] = []
+    i = 0
+    while i < len(text):
+        if (
+            i + 1 < len(text)
+            and 0xD800 <= ord(text[i]) <= 0xDBFF
+            and 0xDC00 <= ord(text[i + 1]) <= 0xDFFF
+        ):
+            hi, lo = ord(text[i]), ord(text[i + 1])
+            cp = 0x10000 + ((hi - 0xD800) << 10) + (lo - 0xDC00)
+            out.append(chr(cp))
+            i += 2
+            continue
+        out.append(text[i])
+        i += 1
+    return "".join(out)
+
+
+def repair_mojibake_basename(name: str) -> str:
+    """Box-drawing / тДЦ filenames on SSD → readable basename in cloud."""
+    if not re.search(r"[\u2500-\u25ff]|тДЦ", name):
+        return name
+    m = re.search(r"тДЦ_?(\d+(?:\.\d+)?)", name)
+    num = (
+        m.group(1)
+        if m
+        else hashlib.sha256(utf8_bytes(name)).hexdigest()[:8]
+    )
+    return f"Приложение_№_{num}{Path(name).suffix}"
+
+
+def inventory_cloud_relpath(rel: str) -> str:
+    """Relative path under BACKUP_V2 / Яндекс (may differ from SSD scan path)."""
+    rel = decode_surrogate_pairs(rel)
+    parts = list(Path(rel).parts)
+    if parts:
+        fixed = repair_mojibake_basename(parts[-1])
+        if fixed != parts[-1]:
+            parts[-1] = fixed
+            rel = str(Path(*parts))
+    return sanitize_backup_relpath(rel)
+
+
 def disk_rel_key(volume: str, source_rel: str) -> str:
-    return f"{volume}:{sanitize_backup_relpath(source_rel)}"
+    return f"{volume}:{inventory_cloud_relpath(source_rel)}"
 
 
 def resolve_manifest_key(
@@ -522,7 +575,7 @@ def resolve_manifest_key(
 
 
 def dest_for(entry: FileEntry, backup_root: Path) -> Path:
-    return backup_root / entry.volume / Path(sanitize_backup_relpath(entry.rel))
+    return backup_root / entry.volume / Path(inventory_cloud_relpath(entry.rel))
 
 
 def quarantine_dest_for(
@@ -1757,6 +1810,7 @@ def collect_material_upload_paths(
 
 
 UPLOAD_FAILED_LOG = "upload_failed.jsonl"
+PATH_ALIASES_LOG = "path_aliases.jsonl"
 STORAGE_LOCATIONS_LOG = "storage_locations.jsonl"
 YANDEX_KDATA_ROOT = (
     Path.home() / "Yandex.Disk.localized" / "BACKUP" / "k-data"
@@ -1866,6 +1920,69 @@ def has_yandex_anchor(
         return size <= 0 or st == size
     except OSError:
         return False
+
+
+def record_path_alias(state_dir: Path, volume: str, ssd_rel: str, cloud_rel: str) -> None:
+    if not cloud_rel or cloud_rel == ssd_rel:
+        return
+    key = f"{volume}:{ssd_rel}"
+    path = state_dir / PATH_ALIASES_LOG
+    row = {
+        "key": key,
+        "volume": volume,
+        "ssd_rel": ssd_rel,
+        "cloud_rel": cloud_rel,
+        "recorded_at": utc_now(),
+    }
+    with path.open("a", encoding="utf-8") as f:
+        f.write(json_dumps(row, ensure_ascii=False) + "\n")
+
+
+def load_path_aliases(path: Path) -> dict[str, str]:
+    latest: dict[str, str] = {}
+    if not path.is_file():
+        return latest
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        key = str(row.get("key") or "")
+        cloud = str(row.get("cloud_rel") or "")
+        if key and cloud:
+            latest[key] = cloud
+    return latest
+
+
+def remove_upload_failure_key(state_dir: Path, volume: str, rel: str) -> bool:
+    """Drop confirmed-failure skip so copy can retry (e.g. printer bundles)."""
+    fail_path = state_dir / UPLOAD_FAILED_LOG
+    if not fail_path.is_file():
+        return False
+    target = f"{volume}:{rel}"
+    kept: list[str] = []
+    removed = False
+    for line in fail_path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            rec = json.loads(line)
+        except json.JSONDecodeError:
+            kept.append(line)
+            continue
+        key = f"{rec.get('volume')}:{rec.get('rel')}"
+        if key == target:
+            removed = True
+            continue
+        kept.append(line)
+    if removed:
+        fail_path.write_text(
+            ("\n".join(kept) + "\n") if kept else "", encoding="utf-8"
+        )
+    return removed
 
 
 def upload_failure_keys(state_dir: Path) -> set[str]:
@@ -2333,6 +2450,73 @@ def build_upload_failures_payload(
         "items": items,
         "log": str(fail_path),
         "updated_at": utc_now(),
+    }
+
+
+def yandex_route_totals(state_dir: Path) -> dict[str, int]:
+    """Anchored + confirmed failures still waiting for mirror (excluded from iCloud plan)."""
+    sd = state_dir.resolve()
+    anchors = build_yandex_anchors_payload(sd)
+    anchored_files = int(anchors.get("files") or 0)
+    anchored_bytes = int(anchors.get("bytes") or 0)
+    pending_files = 0
+    pending_bytes = 0
+    fail_path = sd / UPLOAD_FAILED_LOG
+    seen: set[str] = set()
+    if fail_path.is_file():
+        for line in fail_path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                rec = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            volume = str(rec.get("volume") or "")
+            rel = str(rec.get("rel") or "")
+            if not volume or not rel:
+                continue
+            key = f"{volume}:{rel}"
+            if key in seen:
+                continue
+            seen.add(key)
+            size = int(rec.get("size") or 0)
+            if has_yandex_anchor(volume, rel, size):
+                continue
+            pending_files += 1
+            pending_bytes += size
+    total_files = anchored_files + pending_files
+    total_bytes = anchored_bytes + pending_bytes
+    return {
+        "anchored_files": anchored_files,
+        "anchored_bytes": anchored_bytes,
+        "pending_files": pending_files,
+        "pending_bytes": pending_bytes,
+        "total_files": total_files,
+        "total_bytes": total_bytes,
+    }
+
+
+def build_destination_summary(
+    *,
+    state_dir: Path,
+    bytes_total: int,
+    dataless_bytes: int,
+) -> dict[str, Any]:
+    """Split plan volume: iCloud target vs Yandex failure route (anchored + pending)."""
+    y = yandex_route_totals(state_dir)
+    y_bytes = int(y["total_bytes"])
+    plan = max(0, int(bytes_total))
+    icloud_target = max(0, plan - y_bytes)
+    done = min(max(0, int(dataless_bytes)), icloud_target)
+    return {
+        "plan_bytes": plan,
+        "icloud": {
+            "target_bytes": icloud_target,
+            "done_bytes": done,
+            "remain_bytes": max(0, icloud_target - done),
+        },
+        "yandex": dict(y),
     }
 
 
@@ -4129,9 +4313,11 @@ def build_forecast(
     queue_files: int,
     copy_rate: dict[str, Any],
     upload_rate: dict[str, Any],
+    yandex_reserved_bytes: int = 0,
 ) -> dict[str, Any]:
     copy_remain = max(0, bytes_total - bytes_done)
-    upload_remain = max(0, bytes_total - dataless_bytes)
+    icloud_plan = max(0, bytes_total - max(0, yandex_reserved_bytes))
+    upload_remain = max(0, icloud_plan - dataless_bytes)
     queue_bytes = max(0, bytes_done - dataless_bytes - partial_progress)
     copy_eta = copy_rate.get("eta_s")
     upload_eta = upload_rate.get("eta_s")
@@ -4157,6 +4343,7 @@ def build_forecast(
         },
         "upload": {
             "remain_bytes": upload_remain,
+            "target_bytes": icloud_plan,
             "bps": upload_rate.get("bps"),
             "eta_s": upload_eta if upload_remain > 0 else 0.0,
         },
@@ -4185,6 +4372,7 @@ def build_file_map_payload(
         from_scan = False
     manifest = load_manifest(manifest_path)
     storage = load_storage_locations(state_dir / STORAGE_LOCATIONS_LOG)
+    aliases = load_path_aliases(state_dir / PATH_ALIASES_LOG)
     present, partials = index_backup(backup_root)
     current_key = ""
     current = current_file or ""
@@ -4204,6 +4392,10 @@ def build_file_map_payload(
         block: list[Any] = [rel, size, code]
         if store_path:
             block.append(store_path)
+        key = f"{volume}:{rel}"
+        cloud = aliases.get(key) or inventory_cloud_relpath(rel)
+        if cloud != rel:
+            block.append(cloud)
         grouped.setdefault((volume, folder), []).append(block)
 
     for volume, rel, size in rows:
@@ -4286,6 +4478,7 @@ def build_file_map_payload(
         "stamp": stamp,
         "storage_roots": {"yandex": str(YANDEX_KDATA_ROOT)},
         "storage_locations": storage,
+        "path_aliases": aliases,
     }
 
 
@@ -4397,7 +4590,19 @@ class OffloadController:
             }
         elif self._scan_live:
             scan_payload = {"live": dict(self._scan_live)}
-        return {
+        bytes_total = int(self._progress.get("bytes_total") or 0)
+        dataless_for_dest = int(self._plan_dataless_bytes)
+        upload_st = load_status_file(self.state_dir / "upload_status.json")
+        if upload_st:
+            up_prog = upload_st.get("progress") or {}
+            if up_prog.get("dataless_bytes") is not None:
+                dataless_for_dest = int(up_prog.get("dataless_bytes") or dataless_for_dest)
+        destination = build_destination_summary(
+            state_dir=self.state_dir,
+            bytes_total=bytes_total,
+            dataless_bytes=dataless_for_dest,
+        )
+        draft = {
             "phase": self._phase,
             "message": self._message,
             "activity": self._activity,
@@ -4423,8 +4628,19 @@ class OffloadController:
             },
             "cleanup": self._cleanup_open,
             "upload": bird_upload_view(probe_busy=False),
+            "destination": destination,
             "updated_at": utc_now(),
         }
+        hints = ThreadHints(
+            scan_alive=(
+                self._scan_thread is not None and self._scan_thread.is_alive()
+            ),
+            wait_ssd_alive=(
+                self._wait_thread is not None and self._wait_thread.is_alive()
+            ),
+            copy_alive=self._worker is not None and self._worker.is_alive(),
+        )
+        return reconcile_offload_snapshot(draft, hints=hints)
 
     def flush_status(self, *, force: bool = True, min_interval: float = 0.75) -> None:
         now = time.time()
@@ -4622,6 +4838,12 @@ class OffloadController:
             up_fc = upload_st.get("forecast") or {}
             if isinstance(up_fc.get("upload"), dict):
                 upload_rate = dict(up_fc["upload"])
+        destination = build_destination_summary(
+            state_dir=self.state_dir,
+            bytes_total=int(progress.get("bytes_total") or 0),
+            dataless_bytes=dataless,
+        )
+        y_reserved = int((destination.get("yandex") or {}).get("total_bytes") or 0)
         fc = build_forecast(
             bytes_total=int(progress.get("bytes_total") or 0),
             bytes_done=int(progress.get("bytes_done") or 0),
@@ -4630,6 +4852,7 @@ class OffloadController:
             queue_files=queue_files,
             copy_rate=copy_rate,
             upload_rate=upload_rate,
+            yandex_reserved_bytes=y_reserved,
         )
         if not upload_st:
             snap = icloud_link_snapshot()
@@ -4827,6 +5050,9 @@ class OffloadController:
                     self.log("окно очистки открыто — не перевожу тома в read-only")
                     return
                 self.log("SSD обнаружен: " + ", ".join(present))
+                self.set_phase(
+                    "scanning", "подготовка томов перед сканированием"
+                )
                 _ro_ok, ro_lines = ensure_all_readonly(remount=True, log=self.log)
                 for line in ro_lines:
                     if "пропуск" not in line and "не смонтирован" not in line:
@@ -4919,6 +5145,12 @@ class OffloadController:
     def _run_scan(self) -> None:
         with self._lock:
             self._ready_for_copy = False
+            if self._phase == "waiting_ssd":
+                stale_phase = True
+            else:
+                stale_phase = False
+        if stale_phase:
+            self.set_phase("scanning", "подготовка томов перед сканированием")
         if not self._ensure_mounts(for_copy=False):
             return
         scan: ScanSummary | None = load_scan_cache(self.state_dir, self.inventory_path)

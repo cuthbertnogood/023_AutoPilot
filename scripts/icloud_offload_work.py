@@ -2619,6 +2619,25 @@ def dest_observation(dest: Path) -> tuple[bool, bool, bool]:
     return True, bool(getattr(st, "st_flags", 0) & SF_DATALESS), False
 
 
+def map_file_observation(
+    row: dict[str, Any] | None,
+    disk_key: str,
+    present: dict[str, Path],
+    partials: set[str],
+) -> tuple[bool, bool, bool]:
+    """Fast map colouring: manifest stage + presence in backup index (no per-file stat)."""
+    if disk_key in partials:
+        return False, False, True
+    if disk_key not in present:
+        return False, False, False
+    stage = str((row or {}).get("stage") or "")
+    if stage == "guaranteed":
+        return True, True, False
+    if stage == "uploaded":
+        return True, False, False
+    return True, False, False
+
+
 def index_backup(root: Path) -> tuple[dict[str, Path], set[str]]:
     present: dict[str, Path] = {}
     partials: set[str] = set()
@@ -4371,6 +4390,17 @@ def build_file_map_payload(
         rows = [(v, r, s) for v, r, s, _pkg in read_inventory(inventory_path)]
         from_scan = False
     manifest = load_manifest(manifest_path)
+    manifest_by_disk: dict[tuple[str, str], str] = {}
+    for mk in manifest:
+        if ":" not in mk:
+            continue
+        vol, src = mk.split(":", 1)
+        manifest_by_disk.setdefault((vol, src), mk)
+        manifest_by_disk.setdefault((vol, sanitize_backup_relpath(src)), mk)
+
+    def manifest_for_disk(volume: str, disk_rel: str) -> str | None:
+        return manifest_by_disk.get((volume, disk_rel))
+
     storage = load_storage_locations(state_dir / STORAGE_LOCATIONS_LOG)
     aliases = load_path_aliases(state_dir / PATH_ALIASES_LOG)
     present, partials = index_backup(backup_root)
@@ -4405,11 +4435,9 @@ def build_file_map_payload(
         if row and row.get("size") not in (None, size):
             row = None
         disk_key = disk_rel_key(volume, rel)
-        path = present.get(disk_key)
-        if path is not None:
-            exists, dataless, _ = dest_observation(path)
-        else:
-            exists, dataless = False, False
+        exists, dataless, _ = map_file_observation(
+            row, disk_key, present, partials
+        )
         code = classify_stage(
             row,
             exists=exists,
@@ -4427,16 +4455,23 @@ def build_file_map_payload(
         if ":" not in disk_key:
             continue
         volume, disk_rel = disk_key.split(":", 1)
-        mk = resolve_manifest_key(volume, disk_rel, manifest)
+        mk = manifest_for_disk(volume, disk_rel)
         if mk and mk in seen:
             continue
         display_rel = mk.split(":", 1)[1] if mk else disk_rel
-        try:
-            size = path.stat().st_size
-        except OSError:
-            size = 0
-        exists, dataless, _ = dest_observation(path)
         row = manifest.get(mk) if mk else manifest.get(disk_key)
+        try:
+            size = int((row or {}).get("size") or 0)
+        except (TypeError, ValueError):
+            size = 0
+        if not size:
+            try:
+                size = path.stat().st_size
+            except OSError:
+                size = 0
+        exists, dataless, _ = map_file_observation(
+            row, disk_key, present, partials
+        )
         code = classify_stage(
             row,
             exists=exists,
@@ -4493,6 +4528,7 @@ class OffloadController:
         self.status_path = self.state_dir / "status.json"
         self._map_cache: dict[str, Any] | None = None
         self._map_cache_at = 0.0
+        self._map_build_lock = threading.Lock()
         self._lock = threading.RLock()
         self._scan_live: dict[str, Any] | None = None
         self._last_status_flush = 0.0
@@ -4991,16 +5027,38 @@ class OffloadController:
         self._map_cache = None
 
     def file_map(self) -> dict[str, Any]:
+        ttl = 60.0
         now = time.time()
         with self._lock:
             cached = self._map_cache
-            if cached and now - self._map_cache_at < 3.0:
+            if cached and now - self._map_cache_at < ttl:
                 return cached
-        data = self._build_file_map()
-        with self._lock:
-            self._map_cache = data
-            self._map_cache_at = time.time()
-        return data
+            stale = cached
+        if self._map_build_lock.acquire(blocking=False):
+            try:
+                now = time.time()
+                with self._lock:
+                    cached = self._map_cache
+                    if cached and now - self._map_cache_at < ttl:
+                        return cached
+                data = self._build_file_map()
+                with self._lock:
+                    self._map_cache = data
+                    self._map_cache_at = time.time()
+                return data
+            finally:
+                self._map_build_lock.release()
+        if stale is not None:
+            return stale
+        with self._map_build_lock:
+            with self._lock:
+                if self._map_cache is not None:
+                    return self._map_cache
+            data = self._build_file_map()
+            with self._lock:
+                self._map_cache = data
+                self._map_cache_at = time.time()
+            return data
 
     def _build_file_map(self) -> dict[str, Any]:
         with self._lock:
@@ -5358,11 +5416,9 @@ class OffloadController:
             row = manifest.get(key)
             size = int((row or {}).get("size") or 0)
             disk_key = disk_rel_key(volume, rel)
-            path = present.get(disk_key)
-            if path is not None:
-                exists, dataless, _ = dest_observation(path)
-            else:
-                exists, dataless = False, False
+            exists, dataless, _ = map_file_observation(
+                row, disk_key, present, partials
+            )
             code = classify_stage(
                 row,
                 exists=exists,

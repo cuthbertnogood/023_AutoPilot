@@ -18,6 +18,8 @@ from icloud_offload_work import (  # noqa: E402
     QUARANTINE_LOCAL_DIR,
     UPLOAD_SHELF_DIR,
     append_manifest,
+    apply_manifest_copy_credit,
+    apply_plan_copy_credit,
     apply_yandex_ssd_credit,
     build_upload_failures_payload,
     build_destination_summary,
@@ -560,3 +562,126 @@ def test_yandex_ssd_credit_skips_empty_plan(layout):
         empty, state_dir=state, backup_root=backup
     )
     assert progress == empty
+
+
+def test_manifest_copy_credit_fills_restart_hole(layout):
+    state = layout["state"]
+    man = state / "manifest.jsonl"
+    append_manifest(
+        man,
+        {
+            "key": "K-DATA:a.bin",
+            "volume": "K-DATA",
+            "rel": "a.bin",
+            "size": 10,
+            "stage": "guaranteed",
+        },
+    )
+    append_manifest(
+        man,
+        {
+            "key": "K-DATA:b.bin",
+            "volume": "K-DATA",
+            "rel": "b.bin",
+            "size": 20,
+            "stage": "guaranteed",
+        },
+    )
+    append_manifest(
+        man,
+        {
+            "key": "K-DATA:c.bin",
+            "volume": "K-DATA",
+            "rel": "c.bin",
+            "size": 5,
+            "stage": "copied",
+        },
+    )
+    import icloud_offload_work as work
+
+    work._manifest_copy_credit_cache = None
+    keys = {"K-DATA:a.bin", "K-DATA:b.bin", "K-DATA:c.bin"}
+    progress = apply_manifest_copy_credit(
+        {
+            "files_done": 1,
+            "files_total": 3,
+            "bytes_done": 10,
+            "bytes_total": 35,
+        },
+        state_dir=state,
+        inventory_keys=keys,
+    )
+    assert progress["files_done"] == 2
+    assert progress["bytes_done"] == 30
+
+
+def test_manifest_copy_credit_keeps_higher_live_count(layout):
+    state = layout["state"]
+    append_manifest(
+        state / "manifest.jsonl",
+        {
+            "key": "K-DATA:a.bin",
+            "volume": "K-DATA",
+            "rel": "a.bin",
+            "size": 10,
+            "stage": "guaranteed",
+        },
+    )
+    import icloud_offload_work as work
+
+    work._manifest_copy_credit_cache = None
+    progress = apply_manifest_copy_credit(
+        {
+            "files_done": 2,
+            "files_total": 2,
+            "bytes_done": 30,
+            "bytes_total": 30,
+        },
+        state_dir=state,
+        inventory_keys={"K-DATA:a.bin", "K-DATA:b.bin"},
+    )
+    assert progress["files_done"] == 2
+    assert progress["bytes_done"] == 30
+
+
+def test_plan_copy_credit_does_not_double_count_yandex(layout):
+    state = layout["state"]
+    backup = layout["backup"]
+    yandex = layout["yandex"]
+    dest = yandex / "K-DATA-2" / "win.vdi"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(b"x" * 50)
+    record_storage_location(
+        state,
+        key="K-DATA-2:win.vdi",
+        store="yandex",
+        path=str(dest),
+        size=50,
+        note="isz=0",
+    )
+    append_manifest(
+        state / "manifest.jsonl",
+        {
+            "key": "K-DATA-2:win.vdi",
+            "volume": "K-DATA-2",
+            "rel": "win.vdi",
+            "size": 50,
+            "stage": "guaranteed",
+        },
+    )
+    import icloud_offload_work as work
+
+    work._manifest_copy_credit_cache = None
+    progress = apply_plan_copy_credit(
+        {
+            "files_done": 0,
+            "files_total": 1,
+            "bytes_done": 0,
+            "bytes_total": 50,
+        },
+        state_dir=state,
+        backup_root=backup,
+        inventory_keys={"K-DATA-2:win.vdi"},
+    )
+    assert progress["files_done"] == 1
+    assert progress["bytes_done"] == 50

@@ -179,3 +179,16 @@ def overlay_live_backup_queue(
             wall["eta_s"] = eta
     fc["wall"] = wall
     return fc
+
+
+def overlay_icloud_link_queue(
+    icloud: dict[str, Any],
+    *,
+    queue_files: int,
+    queue_bytes: int,
+) -> dict[str, Any]:
+    """Link snapshot keeps quota/ok; queue always comes from the BACKUP walk."""
+    out = dict(icloud or {})
+    out["queue_files"] = max(0, int(queue_files or 0))
+    out["queue_bytes"] = max(0, int(queue_bytes or 0))
+    return out

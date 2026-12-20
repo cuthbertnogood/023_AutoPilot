@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from icloud_offload_status import (  # noqa: E402
     ThreadHints,
+    overlay_icloud_link_queue,
     overlay_live_backup_queue,
     prefer_fresh_icloud_link,
     reconcile_offload_snapshot,
@@ -2914,6 +2915,7 @@ def yandex_only_anchor_totals(
     state_dir: Path,
     backup_root: Path,
     inventory_keys: set[str] | None = None,
+    exclude_keys: set[str] | frozenset[str] | None = None,
 ) -> dict[str, int]:
     """Live Yandex anchors that are no longer in BACKUP — still copied from SSD."""
     files = 0
@@ -2921,6 +2923,7 @@ def yandex_only_anchor_totals(
     storage = load_storage_locations(state_dir.resolve() / STORAGE_LOCATIONS_LOG)
     seen: set[str] = set()
     root = backup_root.resolve()
+    excluded = exclude_keys or ()
     for key, row in storage.items():
         if str(row.get("store")) != "yandex":
             continue
@@ -2929,6 +2932,8 @@ def yandex_only_anchor_totals(
         if not volume or not rel or key in seen:
             continue
         seen.add(key)
+        if key in excluded:
+            continue
         if inventory_keys is not None and key not in inventory_keys:
             continue
         size = int(row.get("size") or 0)
@@ -2945,6 +2950,7 @@ def apply_yandex_ssd_credit(
     state_dir: Path,
     backup_root: Path,
     inventory_keys: set[str] | None = None,
+    exclude_keys: set[str] | frozenset[str] | None = None,
 ) -> dict[str, Any]:
     """Count Yandex-only anchors as SSD copy done (capped at the scan plan)."""
     out = dict(progress)
@@ -2953,7 +2959,10 @@ def apply_yandex_ssd_credit(
     if files_total <= 0 and bytes_total <= 0:
         return out
     credit = yandex_only_anchor_totals(
-        state_dir, backup_root, inventory_keys=inventory_keys
+        state_dir,
+        backup_root,
+        inventory_keys=inventory_keys,
+        exclude_keys=exclude_keys,
     )
     files_done = int(out.get("files_done") or 0) + int(credit["files"])
     bytes_done = int(out.get("bytes_done") or 0) + int(credit["bytes"])
@@ -2964,6 +2973,104 @@ def apply_yandex_ssd_credit(
     out["files_done"] = files_done
     out["bytes_done"] = bytes_done
     return out
+
+
+_manifest_copy_credit_cache: tuple[str, dict[str, int], frozenset[str]] | None = None
+
+
+def manifest_copy_credit_totals(
+    state_dir: Path,
+    *,
+    inventory_keys: set[str] | None = None,
+) -> tuple[dict[str, int], frozenset[str]]:
+    """Inventory keys already a cloud anchor (guaranteed journal or Yandex dest)."""
+    global _manifest_copy_credit_cache
+    path = (state_dir / "manifest.jsonl").resolve()
+    try:
+        st = path.stat()
+        sig = f"{path}:{st.st_mtime_ns}:{st.st_size}:{0 if inventory_keys is None else len(inventory_keys)}"
+    except OSError:
+        sig = f"{path}:missing"
+    if (
+        _manifest_copy_credit_cache is not None
+        and _manifest_copy_credit_cache[0] == sig
+    ):
+        return dict(_manifest_copy_credit_cache[1]), _manifest_copy_credit_cache[2]
+    man = load_manifest(path)
+    keys: Iterable[str] = inventory_keys if inventory_keys is not None else man.keys()
+    files = 0
+    bytes_total = 0
+    counted: set[str] = set()
+    for key in keys:
+        row = man.get(key)
+        if not row:
+            continue
+        size = int(row.get("size") or 0)
+        if str(row.get("stage") or "") == "guaranteed":
+            files += 1
+            bytes_total += size
+            counted.add(key)
+            continue
+        if ":" not in key:
+            continue
+        volume, rel = key.split(":", 1)
+        if has_yandex_anchor(volume, rel, size):
+            files += 1
+            bytes_total += size
+            counted.add(key)
+    out = {"files": files, "bytes": bytes_total}
+    counted_f = frozenset(counted)
+    _manifest_copy_credit_cache = (sig, out, counted_f)
+    return dict(out), counted_f
+
+
+def apply_manifest_copy_credit(
+    progress: dict[str, Any],
+    *,
+    state_dir: Path,
+    inventory_keys: set[str] | None = None,
+) -> dict[str, Any]:
+    """Journal cloud anchors survive copy restart; never drop a higher live count."""
+    out = dict(progress)
+    files_total = int(out.get("files_total") or 0)
+    bytes_total = int(out.get("bytes_total") or 0)
+    if files_total <= 0 and bytes_total <= 0:
+        return out
+    credit, _counted = manifest_copy_credit_totals(
+        state_dir, inventory_keys=inventory_keys
+    )
+    files_done = max(int(out.get("files_done") or 0), int(credit["files"]))
+    bytes_done = max(int(out.get("bytes_done") or 0), int(credit["bytes"]))
+    if files_total > 0:
+        files_done = min(files_done, files_total)
+    if bytes_total > 0:
+        bytes_done = min(bytes_done, bytes_total)
+    out["files_done"] = files_done
+    out["bytes_done"] = bytes_done
+    return out
+
+
+def apply_plan_copy_credit(
+    progress: dict[str, Any],
+    *,
+    state_dir: Path,
+    backup_root: Path,
+    inventory_keys: set[str] | None = None,
+) -> dict[str, Any]:
+    """Journal anchors plus Yandex-only dests, without double-counting the same key."""
+    out = apply_manifest_copy_credit(
+        progress, state_dir=state_dir, inventory_keys=inventory_keys
+    )
+    _credit, counted = manifest_copy_credit_totals(
+        state_dir, inventory_keys=inventory_keys
+    )
+    return apply_yandex_ssd_credit(
+        out,
+        state_dir=state_dir,
+        backup_root=backup_root,
+        inventory_keys=inventory_keys,
+        exclude_keys=counted,
+    )
 
 
 def build_destination_summary(
@@ -3579,9 +3686,7 @@ def queue_upload_rate(remain_bytes: int) -> dict[str, Any]:
 def bird_upload_view(*, probe_busy: bool = True) -> dict[str, Any]:
     """Live upload activity for the dashboard (busy / stalled / rate)."""
     snap = icloud_link_snapshot()
-    walked = _upload_queue_from_worker_status(DEFAULT_STATE_DIR)
-    if walked is None:
-        walked = backup_local_queue_snapshot()
+    walked = backup_local_queue_snapshot()
     qf = walked.get("files")
     qb = walked.get("bytes")
     qb_i = int(qb) if isinstance(qb, int) else 0
@@ -4423,23 +4528,6 @@ def backup_local_queue_snapshot(
     return dict(out)
 
 
-def _upload_queue_from_worker_status(state_dir: Path) -> dict[str, int] | None:
-    path = state_dir / "upload_status.json"
-    try:
-        st = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return None
-    if not isinstance(st, dict):
-        return None
-    pr = st.get("progress") or {}
-    if pr.get("queue_files") is None:
-        return None
-    return {
-        "files": int(pr.get("queue_files") or 0),
-        "bytes": int(pr.get("queue_bytes") or 0),
-    }
-
-
 def _fmt_bytes(n: int) -> str:
     v = float(n)
     for unit in ("B", "KB", "MB", "GB", "TB"):
@@ -5127,12 +5215,15 @@ class OffloadController:
         scan_keys = (
             {entry.key for entry in self._scan.files} if self._scan else None
         )
-        progress = apply_yandex_ssd_credit(
+        walk_q = backup_local_queue_snapshot(self.backup_root)
+        progress = apply_plan_copy_credit(
             dict(self._progress),
             state_dir=self.state_dir,
             backup_root=self.backup_root,
             inventory_keys=scan_keys,
         )
+        progress["queue_files"] = int(walk_q.get("files") or 0)
+        progress["queue_bytes"] = int(walk_q.get("bytes") or 0)
         rate = self._rate_view()
         if int(progress.get("bytes_total") or 0) > 0 and int(
             progress.get("bytes_done") or 0
@@ -5155,7 +5246,11 @@ class OffloadController:
             "log": list(self._log[-120:]),
             "errors": list(self._errors[-20:]),
             "volumes": volume_mount_status(),
-            "icloud": icloud_link_snapshot(),
+            "icloud": overlay_icloud_link_queue(
+                icloud_link_snapshot(),
+                queue_files=int(walk_q.get("files") or 0),
+                queue_bytes=int(walk_q.get("bytes") or 0),
+            ),
             "ready_for_copy": self._ready_for_copy,
             "auto_copy": self._auto_copy,
             "failed": {
@@ -5364,14 +5459,13 @@ class OffloadController:
             raw_progress = dict(self._progress)
             partial = self._partial_progress
             dataless = self._plan_dataless_bytes
-            queue_files = len(self._dataless_watch)
             copy_rate = self._rate_view()
             upload_rate = self._dataless_rate_view()
         if progress is None:
             scan_keys = (
                 {entry.key for entry in self._scan.files} if self._scan else None
             )
-            progress = apply_yandex_ssd_credit(
+            progress = apply_plan_copy_credit(
                 raw_progress,
                 state_dir=self.state_dir,
                 backup_root=self.backup_root,
@@ -5382,8 +5476,6 @@ class OffloadController:
             up_prog = upload_st.get("progress") or {}
             if up_prog.get("dataless_bytes") is not None:
                 dataless = int(up_prog.get("dataless_bytes") or dataless)
-            if up_prog.get("queue_files") is not None:
-                queue_files = int(up_prog.get("queue_files") or queue_files)
             up_fc = upload_st.get("forecast") or {}
             if isinstance(up_fc.get("upload"), dict):
                 upload_rate = dict(up_fc["upload"])
@@ -5393,29 +5485,19 @@ class OffloadController:
             dataless_bytes=dataless,
         )
         y_reserved = int((destination.get("yandex") or {}).get("total_bytes") or 0)
+        walked = backup_local_queue_snapshot(self.backup_root)
+        walk_files = int(walked.get("files") or 0)
+        walk_bytes = int(walked.get("bytes") or 0)
         fc = build_forecast(
             bytes_total=int(progress.get("bytes_total") or 0),
             bytes_done=int(progress.get("bytes_done") or 0),
             dataless_bytes=dataless,
             partial_progress=partial,
-            queue_files=queue_files,
+            queue_files=walk_files,
             copy_rate=copy_rate,
             upload_rate=upload_rate,
             yandex_reserved_bytes=y_reserved,
         )
-        walk_files = queue_files
-        walk_bytes = 0
-        if upload_st:
-            up_prog = upload_st.get("progress") or {}
-            if up_prog.get("queue_bytes") is not None:
-                walk_bytes = int(up_prog.get("queue_bytes") or 0)
-            if up_prog.get("queue_files") is not None:
-                walk_files = int(up_prog.get("queue_files") or 0)
-        else:
-            snap = icloud_link_snapshot()
-            qf, qb = snap.get("queue_files"), snap.get("queue_bytes")
-            if isinstance(qf, int) and isinstance(qb, int):
-                walk_files, walk_bytes = qf, qb
         live_rate = queue_upload_rate(walk_bytes) if walk_bytes else {}
         rate_for_eta = dict(upload_rate)
         if live_rate.get("bps"):

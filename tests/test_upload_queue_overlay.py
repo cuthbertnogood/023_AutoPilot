@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from icloud_offload_status import (  # noqa: E402
+    overlay_icloud_link_queue,
     overlay_live_backup_queue,
     prefer_fresh_icloud_link,
 )
@@ -103,3 +104,50 @@ def test_link_file_used_when_memory_empty() -> None:
     memory = {"ok": None, "detail": ""}
     loaded = {"ok": True, "checked_at": "2026-12-20T01:00:00+00:00", "queue_bytes": 5}
     assert prefer_fresh_icloud_link(memory, loaded)["queue_bytes"] == 5
+
+
+def test_overlay_icloud_link_queue_keeps_quota() -> None:
+    out = overlay_icloud_link_queue(
+        {
+            "ok": True,
+            "detail": "свободно 1.55 TB",
+            "queue_files": 448,
+            "queue_bytes": 64_345_139,
+            "logical_bytes": 1,
+        },
+        queue_files=42,
+        queue_bytes=596_128,
+    )
+    assert out["queue_files"] == 42
+    assert out["queue_bytes"] == 596_128
+    assert out["ok"] is True
+    assert out["logical_bytes"] == 1
+
+
+def test_bird_upload_view_ignores_stale_worker(monkeypatch, tmp_path) -> None:
+    from icloud_offload_work import bird_upload_view
+
+    stale = tmp_path / "upload_status.json"
+    stale.write_text(
+        '{"progress": {"queue_files": 448, "queue_bytes": 64345139}}',
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(
+        "icloud_offload_work.DEFAULT_STATE_DIR", tmp_path, raising=False
+    )
+    monkeypatch.setattr(
+        "icloud_offload_work.backup_local_queue_snapshot",
+        lambda root=None, force=False: {"files": 42, "bytes": 596128},
+    )
+    monkeypatch.setattr(
+        "icloud_offload_work.icloud_link_snapshot",
+        lambda: {"checked_at": "2026-12-20T02:00:00+00:00"},
+    )
+    monkeypatch.setattr("icloud_offload_work.note_queue_bytes", lambda _n: None)
+    monkeypatch.setattr(
+        "icloud_offload_work.queue_upload_rate",
+        lambda _n: {"bps": None, "eta_s": None, "idle_s": 0},
+    )
+    view = bird_upload_view(probe_busy=False)
+    assert view["queue_files"] == 42
+    assert view["queue_bytes"] == 596128

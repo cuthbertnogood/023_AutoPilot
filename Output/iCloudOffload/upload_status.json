@@ -1,93 +1,75 @@
 {
-  "phase": "waiting_upload",
-  "message": "заливка iCloud, файлов: 120",
-  "activity": "смотрю, что уже в iCloud",
+  "phase": "evicting",
+  "message": "освобождение диска, файлов: 120",
+  "activity": "освобождаю диск: Структурная схема КТС АСОДУ.pdf",
   "paused": false,
-  "copy_job_active": true,
+  "copy_job_active": false,
   "progress": {
-    "queue_files": 582,
-    "queue_bytes": 15462473900,
+    "queue_files": 448,
+    "queue_bytes": 64345139,
     "bytes_total": 229667642593,
-    "dataless_bytes": 274207608468
+    "dataless_bytes": 263178501192
   },
   "forecast": {
     "ssd": {
-      "remain_bytes": 15235265951,
-      "bps": 38188469.0,
-      "eta_s": 745.6
+      "remain_bytes": 0,
+      "bps": 660046294.2,
+      "eta_s": 0.0
     },
     "local_queue": {
-      "files": 582,
+      "files": 448,
       "bytes": 0
     },
     "upload": {
       "remain_bytes": 0,
-      "target_bytes": 208509260477,
-      "bps": 102910.4,
+      "target_bytes": 193378162749,
+      "bps": null,
       "eta_s": 0.0
     },
     "wall": {
-      "eta_s": 745.6
+      "eta_s": 0.0
     }
   },
   "destination": {
     "plan_bytes": 229667642593,
     "icloud": {
-      "target_bytes": 208509260477,
-      "done_bytes": 208509260477,
+      "target_bytes": 193378162749,
+      "done_bytes": 193378162749,
       "remain_bytes": 0
     },
     "yandex": {
-      "anchored_files": 123,
-      "anchored_bytes": 13240202591,
-      "pending_files": 124,
-      "pending_bytes": 7918179525,
-      "total_files": 247,
-      "total_bytes": 21158382116
+      "anchored_files": 248,
+      "anchored_bytes": 28626690732,
+      "pending_files": 4,
+      "pending_bytes": 7662789112,
+      "total_files": 252,
+      "total_bytes": 36289479844
     }
   },
   "upload": {
     "busy": false,
     "stalled": false,
-    "idle_s": 0.5,
-    "queue_files": 572,
-    "queue_bytes": 15434561920,
-    "bps": null,
-    "eta_s": null,
-    "checked_at": "2026-12-20T01:14:38.763392+00:00"
+    "idle_s": 204.1,
+    "queue_files": 448,
+    "queue_bytes": 64345139,
+    "bps": 25408926.0,
+    "eta_s": 2.5,
+    "checked_at": "2026-12-20T01:23:26.143115+00:00"
   },
   "icloud": {
     "ok": true,
-    "detail": "свободно 1.55 TB",
-    "checked_at": "2026-12-20T01:14:38.763392+00:00",
-    "queue_files": 563,
-    "queue_bytes": 4436614291,
-    "logical_bytes": 257835156902,
-    "local_bytes": 4461047808
+    "detail": "свободно 1.54 TB",
+    "checked_at": "2026-12-20T01:23:26.143115+00:00",
+    "queue_files": 464,
+    "queue_bytes": 15431936957,
+    "logical_bytes": 268830479568,
+    "local_bytes": 15462842368
   },
-  "disk_free_bytes": 75063529472,
-  "current_file": "",
+  "disk_free_bytes": 68854550528,
+  "current_file": "/Users/cuthbert/Library/Mobile Documents/com~apple~CloudDocs/BACKUP_V2/K-DATA/work_no_sync/норникель/ТОФ/ТОФ/Реализация/02_Технический Проект/00_Совместная работа ТОФиР/Отчеты о дообследовании/Архив/Отчет рудник Таймырский/Приложение Б Анкеты АСУТП/08_АСОДУ _/Структурная схема КТС АСОДУ.pdf",
   "backup_root": "/Users/cuthbert/Library/Mobile Documents/com~apple~CloudDocs/BACKUP_V2",
   "pid": 37278,
   "log": [
-    "04:19:44 yandex: copied K-DATA/work_no_sync/норникель/ОУУ/ОУУ/Отчетные документы/КПЭ 2022/ЗР_МихалёвАН/1 квартал/Материалы/Актуализация паспортов АСУ ТП-30_/63_(23)Паспорт_АСУ_склада_масел_и_смазок_склада_ГСМ_v1.5.docx",
-    "04:19:44 полка: K-DATA/work_no_sync/норникель/ОУУ/ОУУ/Отчетные документы/КПЭ 2022/ЗР_МихалёвАН/1 квартал/Материалы/Актуализация паспортов АСУ ТП-30_/63_(23)Паспорт_АСУ_склада_масел_и_смазок_склада_ГСМ_v1.5.docx → вне iCloud",
-    "04:19:44 yandex: copied K-DATA/Ultimatec/work/Задачи/012_Тех Защита_Башнефть/Архив (1)/Приложение_№_6.1.pdf",
-    "04:19:44 полка: K-DATA/Ultimatec/work/Задачи/012_Тех Защита_Башнефть/Архив (1)/Приложение_№_6.1.pdf → вне iCloud",
-    "04:19:44 yandex: copied K-DATA/work_no_sync/норникель/ОУУ/ОУУ/Проектная деятельность/БКЗ СЗТП ТОФ/08_Сводный IP План/!Archive/2022-11-02(11-30-07)/ТОФ_План_IP_адресации_arp_mac_17.03.2022_ЛАН_1019.xlsx",
-    "04:19:44 полка: K-DATA/work_no_sync/норникель/ОУУ/ОУУ/Проектная деятельность/БКЗ СЗТП ТОФ/08_Сводный IP План/!Archive/2022-11-02(11-30-07)/ТОФ_План_IP_адресации_arp_mac_17.03.2022_ЛАН_1019.xlsx → вне iCloud",
-    "04:19:44 yandex: copied K-DATA/work_no_sync/норникель/ТОФ/ТОФ/Реализация/05_Волна 2/03_АСУТП/План IP адресации/2022-10-13_От БАМ/IP_планы площадок/ТОФ_План_IP_адресации_arp_mac_17.03.2022_ЛАН_1019.xlsx",
-    "04:19:44 полка: K-DATA/work_no_sync/норникель/ТОФ/ТОФ/Реализация/05_Волна 2/03_АСУТП/План IP адресации/2022-10-13_От БАМ/IP_планы площадок/ТОФ_План_IP_адресации_arp_mac_17.03.2022_ЛАН_1019.xlsx → вне iCloud",
-    "04:19:44 yandex: copied K-DATA/work_no_sync/норникель/ОУУ/ОУУ/Отчетные документы/КПЭ 2022/ЗР_МихалёвАН/2 квартал/1.Актуализация паспортов АСУ ТП-50_/04_(15)Паспорт_АСУ_ИС_АВТ_№1-2_v1.5.docx",
-    "04:19:44 полка: K-DATA/work_no_sync/норникель/ОУУ/ОУУ/Отчетные документы/КПЭ 2022/ЗР_МихалёвАН/2 квартал/1.Актуализация паспортов АСУ ТП-50_/04_(15)Паспорт_АСУ_ИС_АВТ_№1-2_v1.5.docx → вне iCloud",
-    "04:19:44 yandex: copied K-DATA/work_no_sync/норникель/ОУУ/ОУУ/Отчетные документы/КПЭ 2022/BACKUP/2023-02-14_УИБ/КПЭ/Сканы/Комаров КЕ_Карта КПЭ_22_v3 _.pdf",
-    "04:19:44 полка: K-DATA/work_no_sync/норникель/ОУУ/ОУУ/Отчетные документы/КПЭ 2022/BACKUP/2023-02-14_УИБ/КПЭ/Сканы/Комаров КЕ_Карта КПЭ_22_v3 _.pdf → вне iCloud",
-    "04:19:44 yandex: copied K-DATA/Ultimatec/work/Задачи/012_Тех Защита_Башнефть/Архив (1)/Приложение_№_12.pdf",
-    "04:19:44 полка: K-DATA/Ultimatec/work/Задачи/012_Тех Защита_Башнефть/Архив (1)/Приложение_№_12.pdf → вне iCloud",
-    "04:19:44 yandex: copied K-DATA-2/backup/NLMK/work/Вендоры/Kaspersky/Продукты/KICS4Networks/KICS_3.0.0.480/package/python2-pyyaml-3.12-16.module_el8.3.0_478_7570e00c.x86_64.rpm",
-    "04:19:44 полка: K-DATA-2/backup/NLMK/work/Вендоры/Kaspersky/Продукты/KICS4Networks/KICS_3.0.0.480/package/python2-pyyaml-3.12-16.module_el8.3.0_478_7570e00c.x86_64.rpm → вне iCloud",
-    "04:19:44 yandex: copied K-DATA/Ultimatec/work/Задачи/012_Тех Защита_Башнефть/Архив (1)/Приложение_№_9.pdf",
-    "04:19:44 полка: K-DATA/Ultimatec/work/Задачи/012_Тех Защита_Башнефть/Архив (1)/Приложение_№_9.pdf → вне iCloud",
     "04:19:44 yandex: copied K-DATA/work_no_sync/норникель/ОУУ/ОУУ/Отчетные документы/КПЭ 2022/ЗР_МихалёвАН/2 квартал/1.Актуализация паспортов АСУ ТП-50_/08_(19)Паспорт_АСУ_ИС_РММ_v1.5.docx",
     "04:19:44 полка: K-DATA/work_no_sync/норникель/ОУУ/ОУУ/Отчетные документы/КПЭ 2022/ЗР_МихалёвАН/2 квартал/1.Актуализация паспортов АСУ ТП-50_/08_(19)Паспорт_АСУ_ИС_РММ_v1.5.docx → вне iCloud",
     "04:19:44 yandex: copied K-DATA/work_no_sync/норникель/ОУУ/ОУУ/Отчетные документы/КПЭ 2022/ЗР_МихалёвАН/2 квартал/1.Актуализация паспортов АСУ ТП-50_/29_(45)Паспорт_АСУТП_ЦТП_ПБ_v1.5.docx",
@@ -149,7 +131,25 @@
     "04:19:44 yandex: copied K-DATA/Ultimatec/work/Задачи/012_Тех Защита_Башнефть/Архив (1)/Приложение_№_11.pdf",
     "04:19:44 полка: K-DATA/Ultimatec/work/Задачи/012_Тех Защита_Башнефть/Архив (1)/Приложение_№_11.pdf → вне iCloud",
     "04:19:44 yandex: copied K-DATA/work_no_sync/норникель/ОУУ/ОУУ/Отчетные документы/КПЭ 2022/ЗР_МихалёвАН/2 квартал/1.Актуализация паспортов АСУ ТП-50_/01_(35)Паспорт_АСУТП_котлов_№1-2-3_v1.5.docx",
-    "04:19:44 полка: K-DATA/work_no_sync/норникель/ОУУ/ОУУ/Отчетные документы/КПЭ 2022/ЗР_МихалёвАН/2 квартал/1.Актуализация паспортов АСУ ТП-50_/01_(35)Паспорт_АСУТП_котлов_№1-2-3_v1.5.docx → вне iCloud"
+    "04:19:44 полка: K-DATA/work_no_sync/норникель/ОУУ/ОУУ/Отчетные документы/КПЭ 2022/ЗР_МихалёвАН/2 квартал/1.Актуализация паспортов АСУ ТП-50_/01_(35)Паспорт_АСУТП_котлов_№1-2-3_v1.5.docx → вне iCloud",
+    "04:19:56 manifest: поднял settled → guaranteed: 118",
+    "04:25:27 batch: таймаут staging, возвращаю K-DATA-2/Distrib/OST_Converter/Скачать SysTools OST Converter 10.0 _ ключ бесплатно_files/img.css",
+    "04:27:27 batch: таймаут staging, возвращаю K-DATA-2/Distrib/OST_Converter/Скачать SysTools OST Converter 10.0 _ ключ бесплатно_files/hit",
+    "04:29:28 batch: таймаут staging, возвращаю K-DATA-2/Distrib/OST_Converter/Скачать SysTools OST Converter 10.0 _ ключ бесплатно_files/005.gif",
+    "04:31:28 batch: таймаут staging, возвращаю K-DATA/work_no_sync/норникель/ОУУ/ОУУ/Автоматизация/Импорт задач в JIRA/Jira 2022-12-12T16_25_52_0300.TXT",
+    "04:33:28 batch: таймаут staging, возвращаю K-DATA/work_no_sync/норникель/ОУУ/ОУУ/Автоматизация/Импорт задач в JIRA/Jira 2022-12-12T16_25_52_0300.csv",
+    "04:35:28 batch: таймаут staging, возвращаю K-DATA-2/Distrib/OST_Converter/Скачать SysTools OST Converter 10.0 _ ключ бесплатно_files/027.gif",
+    "04:37:28 batch: таймаут staging, возвращаю K-DATA-2/Distrib/OST_Converter/Скачать SysTools OST Converter 10.0 _ ключ бесплатно_files/m5.png",
+    "04:39:28 batch: таймаут staging, возвращаю K-DATA/work_no_sync/норникель/ОУУ/ОУУ/Автоматизация/Импорт задач в JIRA/ЛАН - Экспорт (Jira) 2022-12-12T16_44_34_0300.TXT",
+    "04:41:29 batch: таймаут staging, возвращаю K-DATA-2/Distrib/OST_Converter/Скачать SysTools OST Converter 10.0 _ ключ бесплатно_files/030.gif",
+    "04:43:29 batch: таймаут staging, возвращаю K-DATA-2/Distrib/OST_Converter/Скачать SysTools OST Converter 10.0 _ ключ бесплатно_files/042.gif",
+    "04:45:29 batch: таймаут staging, возвращаю K-DATA-2/Distrib/OST_Converter/Скачать SysTools OST Converter 10.0 _ ключ бесплатно_files/007.gif",
+    "04:47:29 batch: таймаут staging, возвращаю K-DATA-2/Distrib/OST_Converter/Скачать SysTools OST Converter 10.0 _ ключ бесплатно_files/026.gif",
+    "04:49:29 batch: таймаут staging, возвращаю K-DATA-2/Distrib/OST_Converter/Скачать SysTools OST Converter 10.0 _ ключ бесплатно_files/044.gif",
+    "04:51:30 batch: таймаут staging, возвращаю K-DATA-2/Distrib/OST_Converter/Скачать SysTools OST Converter 10.0 _ ключ бесплатно_files/004.gif",
+    "04:53:30 batch: таймаут staging, возвращаю K-DATA-2/Distrib/OST_Converter/Скачать SysTools OST Converter 10.0 _ ключ бесплатно_files/003.gif",
+    "04:53:30 batch: остаток на полку heal_1797728034_05_027.gif",
+    "04:53:30 batch: остаток на полку heal_1797726377_01_hit"
   ],
-  "updated_at": "2026-12-20T01:19:44.168552+00:00"
+  "updated_at": "2026-12-20T01:57:14.980938+00:00"
 }

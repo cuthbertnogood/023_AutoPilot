@@ -688,26 +688,26 @@
       }
       const fc = st.forecast || {};
       const ssd = fc.ssd || {};
-      const q = fc.local_queue || {};
       const up = fc.upload || {};
       const wall = fc.wall || {};
       const live = uploadLive(st);
       const job = ["copying", "waiting_upload", "evicting", "paused"].includes(st.phase)
         || uploadingAfterCopy(st);
+      const split = destSplit(st);
+      const icloudRem = split.icloudTarget ? split.icloudRemain : (up.remain_bytes || 0);
       const upBps = (up.bps != null && up.bps > 0) ? up.bps : live.bps;
-      const upEta = (up.eta_s != null && isFinite(up.eta_s)) ? up.eta_s : live.eta_s;
+      const upEta = uploadEtaSeconds(st);
       document.getElementById("fcSsd").textContent = forecastStageLine(
         ssd.remain_bytes || 0,
         ssd.eta_s,
         ssd.bps,
         st.phase === "copying" || st.phase === "paused"
       );
-      const qf = q.files || 0;
-      const qb = q.bytes || 0;
+      const liveQ = liveDriveQueue(st);
+      const qf = liveQ.files;
+      const qb = liveQ.bytes;
       document.getElementById("fcLocal").textContent =
         qf || qb ? qf + " файлов · " + fmtBytes(qb) : "0 файлов · 0 B";
-      const split = destSplit(st);
-      const icloudRem = split.icloudTarget ? split.icloudRemain : (up.remain_bytes || 0);
       document.getElementById("fcUpload").textContent = forecastStageLine(
         icloudRem,
         upEta,
@@ -726,8 +726,9 @@
       const upRem = icloudRem;
       const wallEl = document.getElementById("fcWall");
       if (!ssdRem && !upRem) wallEl.textContent = "готово";
-      else if (wall.eta_s != null && isFinite(wall.eta_s)) wallEl.textContent = fmtEta(wall.eta_s);
-      else if (upEta != null && isFinite(upEta)) wallEl.textContent = fmtEta(upEta);
+      else if (wall.eta_s != null && isFinite(wall.eta_s) && !(upRem > 0 && wall.eta_s === 0)) {
+        wallEl.textContent = fmtEta(wall.eta_s);
+      } else if (upEta != null && isFinite(upEta)) wallEl.textContent = fmtEta(upEta);
       else if (live.stalled && upRem > 0) {
         wallEl.textContent = "очередь стоит " + Math.max(0, Math.round(live.idle_s || 0)) + " с";
       } else if (upRem > 0) wallEl.textContent = "жду скорость";
@@ -751,19 +752,53 @@
       error: ["Ошибка", "phase-error"],
     };
 
+    function queuePair(files, bytes) {
+      const f = Number(files);
+      const b = Number(bytes);
+      if (!Number.isFinite(f) || !Number.isFinite(b)) return null;
+      return { files: Math.max(0, f), bytes: Math.max(0, b) };
+    }
+
     function liveDriveQueue(st) {
       const ic = st.icloud || {};
       const up = st.upload || {};
       const pr = st.progress || {};
       const q = (st.forecast || {}).local_queue || {};
-      const files = [up.queue_files, ic.queue_files, pr.queue_files, q.files]
-        .map(Number)
-        .find((n) => Number.isFinite(n) && n > 0) || 0;
-      const bytes = Math.max(
-        0,
-        ...[up.queue_bytes, ic.queue_bytes, pr.queue_bytes, q.bytes].map((n) => Number(n) || 0)
+      return (
+        queuePair(pr.queue_files, pr.queue_bytes) ||
+        queuePair(up.queue_files, up.queue_bytes) ||
+        queuePair(q.files, q.bytes) ||
+        queuePair(ic.queue_files, ic.queue_bytes) ||
+        { files: 0, bytes: 0 }
       );
-      return { files, bytes };
+    }
+
+    function uploadEtaSeconds(st) {
+      const live = liveDriveQueue(st);
+      const fc = (st.forecast || {}).upload || {};
+      const bird = st.upload || {};
+      const remain = live.bytes || 0;
+      const bps = (Number(fc.bps) > 0 ? Number(fc.bps) : 0)
+        || (Number(bird.bps) > 0 ? Number(bird.bps) : 0);
+      const planRemain = Number(fc.remain_bytes);
+      const planEta = fc.eta_s;
+      if (remain > 0 && bps > 0) {
+        if (planRemain > 0 && planEta != null && isFinite(planEta) && planEta > 0) {
+          return planEta;
+        }
+        return remain / bps;
+      }
+      if (remain > 0) return null;
+      if (planEta != null && isFinite(planEta)) return planEta;
+      if (bird.eta_s != null && isFinite(bird.eta_s)) return bird.eta_s;
+      return null;
+    }
+
+    function birdSpeedSuffix(bird) {
+      const idle = Number(bird.idle_s) || 0;
+      if (!bird.bps) return "";
+      if (!bird.busy && idle >= 30) return "";
+      return ", ~" + fmtBytes(bird.bps) + "/с";
     }
 
     function destSplit(st) {
@@ -1447,7 +1482,11 @@
       + fmtBytes(live.bytes) + " ещё на Mac";
     if (bird.stalled) line += " · очередь стоит " + Math.round(bird.idle_s || 0) + " с";
     else if (bird.busy) line += " · bird занят";
-    if (bird.bps) line += " · ~" + fmtBytes(bird.bps) + "/с";
+    else if ((bird.idle_s || 0) >= 30) {
+      line += " · bird простаивает " + Math.round(bird.idle_s) + " с";
+    }
+    const speed = birdSpeedSuffix(bird);
+    if (speed) line += " · " + speed.replace(/^, /, "");
     return line;
   }
 
@@ -1473,29 +1512,34 @@
       hint: "upDestPlanHint",
     });
     const fc = (st.forecast || {}).upload || {};
-    const pr = st.progress || {};
-    const qFiles = live.files || pr.queue_files;
-    const qBytes = live.bytes || pr.queue_bytes || 0;
+    const bird = st.upload || {};
+    const qFiles = live.files;
+    const qBytes = live.bytes || 0;
     document.getElementById("upDriveLive").textContent = driveLiveLine(st);
     document.getElementById("upQueue").textContent =
       (qFiles ? qFiles + " файлов · " : "") + fmtBytes(qBytes);
+    const speedBps = (Number(fc.bps) > 0 ? fc.bps : null)
+      || (bird.bps && ((bird.busy) || (bird.idle_s || 0) < 30) ? bird.bps : null);
     document.getElementById("upSpeed").textContent =
-      fc.bps ? fmtBytes(fc.bps) + "/с" : (st.upload && st.upload.bps ? fmtBytes(st.upload.bps) + "/с" : "—");
+      speedBps ? fmtBytes(speedBps) + "/с" : "—";
+    const etaS = uploadEtaSeconds(st);
     document.getElementById("upEta").textContent =
-      fc.eta_s != null && isFinite(fc.eta_s) ? fmtEta(fc.eta_s)
-        : (st.upload && st.upload.eta_s != null ? fmtEta(st.upload.eta_s) : (driveOn ? "жду скорость" : "—"));
+      etaS != null && isFinite(etaS) ? fmtEta(etaS)
+        : (driveOn ? "жду скорость" : "—");
     document.getElementById("upDiskFree").textContent = fmtBytes(st.disk_free_bytes);
-    document.getElementById("upCurrent").textContent = tailPath(st.current_file || "", 4);
-    const bird = st.upload || {};
+    document.getElementById("upCurrent").textContent = tailPath(st.current_file || "", 2);
     document.getElementById("upBird").textContent = bird.stalled
       ? "очередь стоит " + Math.round(bird.idle_s || 0) + " с"
-      : (bird.busy ? "заливка активна" : (driveOn ? "байты уходят в Drive" : "ожидание"))
-        + (bird.bps ? ", ~" + fmtBytes(bird.bps) + "/с" : "");
+      : (bird.busy
+        ? "заливка активна" + birdSpeedSuffix(bird)
+        : (driveOn && (bird.idle_s || 0) >= 30
+          ? "bird простаивает " + Math.round(bird.idle_s || 0) + " с"
+          : (driveOn ? "байты уходят в Drive" + birdSpeedSuffix(bird) : "ожидание")));
     const ic = st.icloud || {};
     document.getElementById("upIcloud").textContent =
       ic.ok === false ? "нет связи: " + (ic.detail || "")
-        : "связь ок · BACKUP на диске: " + fmtBytes(ic.local_bytes || ic.queue_bytes || 0)
-          + (ic.queue_files ? " · " + ic.queue_files + " в очереди" : "");
+        : "связь ок · очередь BACKUP: " + fmtBytes(qBytes)
+          + (qFiles ? " · " + qFiles + " файлов" : "");
     document.getElementById("upLog").textContent = (st.log || []).join("\n") || "—";
     document.getElementById("btnUpPause").textContent = st.paused ? "Продолжить" : "Пауза";
     document.getElementById("btnUpStart").disabled = !!st.running && !st.paused && phase !== "done";

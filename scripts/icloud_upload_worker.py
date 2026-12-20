@@ -23,6 +23,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from icloud_offload_status import overlay_live_backup_queue  # noqa: E402
 from icloud_offload_work import (  # noqa: E402
     DEFAULT_BACKUP_ROOT,
     DEFAULT_STATE_DIR,
@@ -186,19 +187,33 @@ class UploadWorker:
             dataless_bytes=dataless,
         )
         y_reserved = int((destination.get("yandex") or {}).get("total_bytes") or 0)
-        fc = build_forecast(
-            bytes_total=bytes_total,
-            bytes_done=int((copy_st.get("progress") or {}).get("bytes_done") or 0),
-            dataless_bytes=dataless,
-            partial_progress=0,
+        live_rate = queue_upload_rate(queue_bytes)
+        fc = overlay_live_backup_queue(
+            build_forecast(
+                bytes_total=bytes_total,
+                bytes_done=int((copy_st.get("progress") or {}).get("bytes_done") or 0),
+                dataless_bytes=dataless,
+                partial_progress=0,
+                queue_files=queue_files,
+                copy_rate=dict((copy_st.get("rate") or {})),
+                upload_rate=upload_rate,
+                yandex_reserved_bytes=y_reserved,
+            ),
             queue_files=queue_files,
-            copy_rate=dict((copy_st.get("rate") or {})),
-            upload_rate=upload_rate,
-            yandex_reserved_bytes=y_reserved,
+            queue_bytes=queue_bytes,
+            upload_rate=live_rate,
         )
         ctrl = read_upload_control(self.state_dir)
         # Avoid lsof on every flush (walk queue + idle timer are enough for UI).
-        bird = bird_upload_view(probe_busy=False)
+        bird = dict(bird_upload_view(probe_busy=False))
+        bird["queue_files"] = queue_files
+        bird["queue_bytes"] = queue_bytes
+        if fc["upload"].get("bps") is not None:
+            bird["bps"] = fc["upload"]["bps"]
+            bird["eta_s"] = fc["upload"]["eta_s"]
+        icloud = dict(icloud_link_snapshot())
+        icloud["queue_files"] = queue_files
+        icloud["queue_bytes"] = queue_bytes
         return {
             "phase": self._phase,
             "message": self._message,
@@ -214,7 +229,7 @@ class UploadWorker:
             "forecast": fc,
             "destination": destination,
             "upload": bird,
-            "icloud": icloud_link_snapshot(),
+            "icloud": icloud,
             "disk_free_bytes": disk_free_bytes(Path("/")),
             "current_file": self._current_file,
             "backup_root": str(self.backup_root),

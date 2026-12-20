@@ -31,6 +31,7 @@ from icloud_offload_work import (  # noqa: E402
     record_upload_failure,
     restore_quarantine_locals_to_backup,
     build_local_queue_remainder_items,
+    build_local_queue_remainder_items_from_keys,
     run_yandex_mirror_for_failed_uploads,
     run_yandex_mirror_local_queue_remainder,
     skip_backup_copy_after_upload_failure,
@@ -280,6 +281,84 @@ def test_local_queue_remainder_skips_guaranteed_and_anchor(layout):
     keys = {i["key"] for i in items}
     assert "K-DATA-2:done.bin" not in keys
     assert "K-DATA-2:anchored.bin" not in keys
+
+
+def test_local_queue_min_bytes_and_include_guaranteed(layout):
+    state = layout["state"]
+    backup = layout["backup"]
+    mp = state / "manifest.jsonl"
+    small = backup / "K-DATA-2" / "small.bin"
+    large = backup / "K-DATA-2" / "big.iso"
+    small.parent.mkdir(parents=True, exist_ok=True)
+    small.write_bytes(b"s" * 8)
+    large.write_bytes(b"L" * 64)
+    append_manifest(
+        mp,
+        {
+            "key": "K-DATA-2:small.bin",
+            "volume": "K-DATA-2",
+            "rel": "small.bin",
+            "size": 8,
+            "sha256": "d" * 64,
+            "stage": "copied",
+        },
+    )
+    append_manifest(
+        mp,
+        {
+            "key": "K-DATA-2:big.iso",
+            "volume": "K-DATA-2",
+            "rel": "big.iso",
+            "size": 64,
+            "sha256": "e" * 64,
+            "stage": "guaranteed",
+        },
+    )
+    manifest = load_manifest(mp)
+    only_large = build_local_queue_remainder_items(
+        backup, manifest, min_bytes=32, include_guaranteed=True
+    )
+    assert {i["key"] for i in only_large} == {"K-DATA-2:big.iso"}
+    skipped_g = build_local_queue_remainder_items(
+        backup, manifest, min_bytes=32, include_guaranteed=False
+    )
+    assert skipped_g == []
+    from_keys = build_local_queue_remainder_items_from_keys(
+        backup,
+        manifest,
+        ["K-DATA-2:big.iso", "K-DATA-2:small.bin"],
+        min_bytes=32,
+        include_guaranteed=True,
+    )
+    assert {i["key"] for i in from_keys} == {"K-DATA-2:big.iso"}
+
+
+def test_run_local_queue_remainder_records_failure_skip_bird(layout):
+    state = layout["state"]
+    backup = layout["backup"]
+    yandex = layout["yandex"]
+    mp = state / "manifest.jsonl"
+    bpath = backup / "K-DATA-2" / "iso.bin"
+    bpath.parent.mkdir(parents=True, exist_ok=True)
+    bpath.write_bytes(b"01234567")
+    append_manifest(
+        mp,
+        {
+            "key": "K-DATA-2:iso.bin",
+            "volume": "K-DATA-2",
+            "rel": "iso.bin",
+            "size": 8,
+            "sha256": "f" * 64,
+            "stage": "copied",
+        },
+    )
+    summary = run_yandex_mirror_local_queue_remainder(
+        state, backup, dest_root=yandex
+    )
+    assert summary["copied"] == 1
+    ent = _entry("K-DATA-2", "iso.bin", 8)
+    assert skip_backup_copy_after_upload_failure(state, ent, backup, load_manifest(mp))
+    assert "K-DATA-2:iso.bin" in upload_failure_keys(state)
 
 
 def test_run_local_queue_remainder_mirrors_and_drops_backup(layout):

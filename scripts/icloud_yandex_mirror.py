@@ -63,20 +63,45 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="разово: остаток очереди BACKUP (copied/uploaded с локальными байтами) → якорь Яндекса",
     )
+    p.add_argument(
+        "--min-bytes",
+        type=int,
+        default=0,
+        help="только файлы не меньше N байт (с --local-queue); 0 = без порога",
+    )
+    p.add_argument(
+        "--include-guaranteed",
+        action="store_true",
+        help="с --local-queue: брать и ложный guaranteed, пока байты ещё на Mac",
+    )
+    p.add_argument(
+        "--key",
+        action="append",
+        default=[],
+        metavar="VOLUME:REL",
+        help="с --local-queue: только эти ключи, без обхода BACKUP (можно повторять)",
+    )
     args = p.parse_args(argv)
 
-    run_fn = (
-        run_yandex_mirror_local_queue_remainder
-        if args.local_queue
-        else run_yandex_mirror_for_failed_uploads
-    )
-    summary = run_fn(
-        args.state_dir,
-        args.backup_root,
-        dry_run=args.dry_run,
-        stop_on_no_space=not args.continue_on_no_space,
-        dest_root=args.dest,
-    )
+    if args.local_queue:
+        summary = run_yandex_mirror_local_queue_remainder(
+            args.state_dir,
+            args.backup_root,
+            dry_run=args.dry_run,
+            stop_on_no_space=not args.continue_on_no_space,
+            dest_root=args.dest,
+            min_bytes=args.min_bytes,
+            include_guaranteed=args.include_guaranteed,
+            keys=args.key or None,
+        )
+    else:
+        summary = run_yandex_mirror_for_failed_uploads(
+            args.state_dir,
+            args.backup_root,
+            dry_run=args.dry_run,
+            stop_on_no_space=not args.continue_on_no_space,
+            dest_root=args.dest,
+        )
     gb = summary["planned_bytes"] / 1e9
     mode = "dry-run" if summary["dry_run"] else "run"
     print(

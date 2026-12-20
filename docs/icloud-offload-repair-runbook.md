@@ -64,6 +64,8 @@ fileproviderctl evaluate "$PATH_TO_FILE"
 
 Управление: `Output/iCloudOffload/upload_control.json` — `hold_large_quarantine`, `restore_quarantine` (см. `restore_quarantine_locals_to_backup`).
 
+Дожать iso/img из очереди в якоря Яндекса, не кормить bird: пауза воркера и `hold_large_quarantine`, затем `python3 scripts/icloud_yandex_mirror.py --local-queue --min-bytes $((100*1024*1024)) --include-guaranteed --key 'K-DATA-2:…/file.iso'` (без `--key` обход всего BACKUP в CloudDocs может идти минутами).
+
 ### Рассинхрон manifest ↔ карантин (повторное копирование с SSD)
 
 **Симптом:** в логе снова `copy …/Outlook-0005.tibx` (2.7 ГБ), файл уже в `quarantine_local`, в журнале может быть даже `stage: guaranteed`; USB отваливается на этой копии → `waiting_ssd`.

@@ -22,7 +22,12 @@ from typing import Any, Callable, Iterable
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from icloud_offload_status import ThreadHints, reconcile_offload_snapshot  # noqa: E402
+from icloud_offload_status import (  # noqa: E402
+    ThreadHints,
+    overlay_live_backup_queue,
+    prefer_fresh_icloud_link,
+    reconcile_offload_snapshot,
+)
 from icloud_status_publish import get_status_publisher  # noqa: E402
 from json_utf8 import dumps as json_dumps, utf8_bytes, utf8_text  # noqa: E402
 from kingston_volumes import (  # noqa: E402
@@ -2350,11 +2355,15 @@ LOCAL_QUEUE_YANDEX_NOTE = "остаток очереди локальной па
 def build_local_queue_remainder_items(
     backup_root: Path,
     manifest: dict[str, dict[str, Any]],
+    *,
+    min_bytes: int = 0,
+    include_guaranteed: bool = False,
 ) -> list[dict[str, Any]]:
     """Material queue in BACKUP (local bytes) — candidates for Yandex anchor."""
     br = backup_root.resolve()
     items: list[dict[str, Any]] = []
     seen_keys: set[str] = set()
+    floor = max(0, int(min_bytes))
     for path in collect_material_upload_paths(br, manifest):
         ent = entry_for_backup_path(br, path, manifest)
         if ent is None:
@@ -2365,7 +2374,9 @@ def build_local_queue_remainder_items(
         row = manifest.get(key) or {}
         if not row.get("sha256"):
             continue
-        if str(row.get("stage") or "") == "guaranteed":
+        if str(row.get("stage") or "") == "guaranteed" and not include_guaranteed:
+            continue
+        if floor and ent.size < floor:
             continue
         if has_yandex_anchor(ent.volume, ent.rel, ent.size):
             continue
@@ -2385,6 +2396,60 @@ def build_local_queue_remainder_items(
     return items
 
 
+def build_local_queue_remainder_items_from_keys(
+    backup_root: Path,
+    manifest: dict[str, dict[str, Any]],
+    keys: Iterable[str],
+    *,
+    min_bytes: int = 0,
+    include_guaranteed: bool = False,
+) -> list[dict[str, Any]]:
+    """Build remainder items from volume:rel keys — no BACKUP walk."""
+    br = backup_root.resolve()
+    floor = max(0, int(min_bytes))
+    items: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for raw in keys:
+        key = str(raw or "").strip()
+        if not key or ":" not in key or key in seen:
+            continue
+        seen.add(key)
+        volume, rel = key.split(":", 1)
+        row = manifest.get(key) or {}
+        size = int(row.get("size") or 0)
+        if str(row.get("stage") or "") == "guaranteed" and not include_guaranteed:
+            continue
+        if has_yandex_anchor(volume, rel, size):
+            continue
+        hint = str(br / volume / Path(rel))
+        src = yandex_mirror_pick_source(
+            volume, rel, size, hint=hint, backup_root=br
+        )
+        if src is None:
+            continue
+        if size <= 0:
+            try:
+                size = src.stat().st_size
+            except OSError:
+                continue
+        if floor and size < floor:
+            continue
+        if not row.get("sha256"):
+            continue
+        items.append(
+            {
+                "key": key,
+                "volume": volume,
+                "rel": rel,
+                "size": size,
+                "reason": LOCAL_QUEUE_YANDEX_NOTE,
+                "where": str(src),
+                "path": str(src),
+            }
+        )
+    return items
+
+
 def run_yandex_mirror_local_queue_remainder(
     state_dir: Path | None = None,
     backup_root: Path | None = None,
@@ -2392,13 +2457,30 @@ def run_yandex_mirror_local_queue_remainder(
     dry_run: bool = False,
     stop_on_no_space: bool = True,
     dest_root: Path | None = None,
+    min_bytes: int = 0,
+    include_guaranteed: bool = False,
+    keys: Iterable[str] | None = None,
 ) -> dict[str, Any]:
     """One-shot: mirror material queue tail to Yandex; no iCloud link required."""
     sd = (state_dir or DEFAULT_STATE_DIR).resolve()
     br = (backup_root or DEFAULT_BACKUP_ROOT).resolve()
     dest = (dest_root or YANDEX_KDATA_ROOT).resolve()
     manifest = load_manifest(sd / "manifest.jsonl")
-    items = build_local_queue_remainder_items(br, manifest)
+    if keys:
+        items = build_local_queue_remainder_items_from_keys(
+            br,
+            manifest,
+            keys,
+            min_bytes=min_bytes,
+            include_guaranteed=include_guaranteed,
+        )
+    else:
+        items = build_local_queue_remainder_items(
+            br,
+            manifest,
+            min_bytes=min_bytes,
+            include_guaranteed=include_guaranteed,
+        )
     log_path = sd / YANDEX_MIRROR_MANIFEST_LOG
     copied = skipped = failed = 0
     rows: list[dict[str, Any]] = []
@@ -2426,6 +2508,23 @@ def run_yandex_mirror_local_queue_remainder(
             failed += 1
             if stop_on_no_space and str(status).startswith("no_space"):
                 break
+        if (
+            not dry_run
+            and status in ("copied", "skipped_exists")
+            and item.get("volume")
+            and item.get("rel")
+        ):
+            record_upload_failure(
+                sd,
+                FileEntry(
+                    volume=str(item.get("volume") or ""),
+                    rel=str(item.get("rel") or ""),
+                    src=Path(str(item.get("path") or item.get("where") or "/dev/null")),
+                    size=int(item.get("size") or 0),
+                ),
+                str(item.get("reason") or LOCAL_QUEUE_YANDEX_NOTE),
+                where=str(item.get("where") or ""),
+            )
     if not dry_run:
         for row in rows:
             append_manifest(log_path, row)
@@ -4377,16 +4476,12 @@ def _icloud_detail(ok: bool, text: str) -> str:
 def icloud_link_snapshot() -> dict[str, Any]:
     with _link_guard:
         state = dict(_link_state)
-    if state.get("ok") is not None:
-        return state
     path = DEFAULT_STATE_DIR / "icloud_link.json"
     try:
         loaded = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
-        return state
-    if isinstance(loaded, dict) and "ok" in loaded:
-        return loaded
-    return state
+        loaded = None
+    return prefer_fresh_icloud_link(state, loaded if isinstance(loaded, dict) else None)
 
 
 def icloud_drive_size_snapshot(root: Path | None = None) -> dict[str, int] | None:
@@ -5308,25 +5403,29 @@ class OffloadController:
             upload_rate=upload_rate,
             yandex_reserved_bytes=y_reserved,
         )
-        if not upload_st:
+        walk_files = queue_files
+        walk_bytes = 0
+        if upload_st:
+            up_prog = upload_st.get("progress") or {}
+            if up_prog.get("queue_bytes") is not None:
+                walk_bytes = int(up_prog.get("queue_bytes") or 0)
+            if up_prog.get("queue_files") is not None:
+                walk_files = int(up_prog.get("queue_files") or 0)
+        else:
             snap = icloud_link_snapshot()
-            qf = snap.get("queue_files")
-            qb = snap.get("queue_bytes")
+            qf, qb = snap.get("queue_files"), snap.get("queue_bytes")
             if isinstance(qf, int) and isinstance(qb, int):
-                fc["local_queue"] = {"files": qf, "bytes": qb}
-                bytes_total = int(progress.get("bytes_total") or 0)
-                bytes_done = int(progress.get("bytes_done") or 0)
-                if bytes_total > 0 and bytes_done >= bytes_total:
-                    rate = queue_upload_rate(qb)
-                    fc["upload"]["remain_bytes"] = qb
-                    fc["upload"]["bps"] = rate.get("bps")
-                    if qb <= 0:
-                        fc["upload"]["eta_s"] = 0.0
-                        fc["wall"]["eta_s"] = 0.0
-                    else:
-                        fc["upload"]["eta_s"] = rate.get("eta_s")
-                        fc["wall"]["eta_s"] = rate.get("eta_s")
-        return fc
+                walk_files, walk_bytes = qf, qb
+        live_rate = queue_upload_rate(walk_bytes) if walk_bytes else {}
+        rate_for_eta = dict(upload_rate)
+        if live_rate.get("bps"):
+            rate_for_eta = live_rate
+        return overlay_live_backup_queue(
+            fc,
+            queue_files=walk_files,
+            queue_bytes=walk_bytes,
+            upload_rate=rate_for_eta,
+        )
 
     def _ensure_upload_watch(self) -> None:
         if self._upload_watch and self._upload_watch.is_alive():

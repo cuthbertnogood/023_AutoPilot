@@ -113,3 +113,69 @@ def reconcile_offload_snapshot(
         out["phase_raw"] = raw_phase
         out["status_reconciled"] = True
     return out
+
+
+def prefer_fresh_icloud_link(
+    memory: dict[str, Any], loaded: dict[str, Any] | None
+) -> dict[str, Any]:
+    """File snapshot wins when this process's memory is empty or older."""
+    if not isinstance(loaded, dict) or "ok" not in loaded:
+        return memory
+    if memory.get("ok") is None:
+        return loaded
+    mem_at = str(memory.get("checked_at") or "")
+    file_at = str(loaded.get("checked_at") or "")
+    if file_at > mem_at:
+        return loaded
+    return memory
+
+
+def overlay_live_backup_queue(
+    forecast: dict[str, Any],
+    *,
+    queue_files: int,
+    queue_bytes: int,
+    upload_rate: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Walk of BACKUP is the local queue; plan remain=0 must not hide it."""
+    fc = dict(forecast)
+    files = max(0, int(queue_files or 0))
+    nbytes = max(0, int(queue_bytes or 0))
+    fc["local_queue"] = {"files": files, "bytes": nbytes}
+    up = dict(fc.get("upload") or {})
+    plan_remain = max(0, int(up.get("remain_bytes") or 0))
+    remain = max(plan_remain, nbytes)
+    up["remain_bytes"] = remain
+    rate = upload_rate if isinstance(upload_rate, dict) else {}
+    bps = rate.get("bps")
+    try:
+        bps_f = float(bps) if bps is not None else 0.0
+    except (TypeError, ValueError):
+        bps_f = 0.0
+    if bps_f > 0:
+        up["bps"] = bps_f
+    else:
+        try:
+            bps_f = float(up["bps"]) if up.get("bps") is not None else 0.0
+        except (TypeError, ValueError):
+            bps_f = 0.0
+    if remain <= 0:
+        up["eta_s"] = 0.0
+    elif bps_f > 0:
+        up["eta_s"] = round(remain / bps_f, 1)
+    else:
+        up["eta_s"] = None
+    fc["upload"] = up
+    wall = dict(fc.get("wall") or {})
+    if remain > 0:
+        eta = up.get("eta_s")
+        wall_eta = wall.get("eta_s")
+        if eta is None:
+            if wall_eta == 0.0:
+                wall["eta_s"] = None
+        elif wall_eta is None or wall_eta == 0.0 or (
+            isinstance(wall_eta, (int, float)) and eta > float(wall_eta)
+        ):
+            wall["eta_s"] = eta
+    fc["wall"] = wall
+    return fc

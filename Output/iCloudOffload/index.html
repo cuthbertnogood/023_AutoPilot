@@ -68,6 +68,8 @@
     }
     .card.is-shut .chev { transform: rotate(-45deg); margin-top: .28rem; }
     .card.is-shut > .fold-body { display: none; }
+    button.fold:hover { background: #243044; }
+    button.fold:active { background: #2d3d56; }
     button.fold:hover .chev,
     .band > summary:hover::before,
     .bm-group > details > summary:hover::before { border-color: var(--text); }
@@ -102,7 +104,7 @@
       background: linear-gradient(90deg, #0e7490, #5dade2);
     }
     .bar.yandex {
-      background: linear-gradient(90deg, #c45c10, #e67e22);
+      background: linear-gradient(90deg, #be185d, #ff4d8d);
     }
     .bar-label {
       display: flex;
@@ -130,30 +132,20 @@
     .tabs { display: flex; gap: .5rem; margin: 0 0 1rem; flex-wrap: wrap; }
     .tabs button {
       background: #243044;
-      color: var(--text);
+      color: var(--muted);
       border: 1px solid #2a3548;
-      border-radius: 8px;
-      padding: .45rem .85rem;
-      cursor: pointer;
-      font: inherit;
+      box-shadow: 0 2px 0 #121a27;
+      font-weight: 600;
+    }
+    .tabs button:hover:not(:disabled):not(.active) {
+      background: #334155;
+      color: var(--text);
     }
     .tabs button.active {
+      color: #fff;
       border-color: var(--accent);
       background: #1e3a5f;
-    }
-    .tabs { display: flex; gap: .5rem; margin: 0 0 1rem; flex-wrap: wrap; }
-    .tabs button {
-      background: #243044;
-      color: var(--text);
-      border: 1px solid #2a3548;
-      border-radius: 8px;
-      padding: .45rem .85rem;
-      cursor: pointer;
-      font: inherit;
-    }
-    .tabs button.active {
-      border-color: var(--accent);
-      background: #1e3a5f;
+      box-shadow: 0 0 0 2px var(--accent);
     }
     label.auto {
       display: flex;
@@ -170,17 +162,53 @@
     button {
       background: #2563eb;
       color: #fff;
-      border: none;
+      border: 1px solid transparent;
       border-radius: 8px;
       padding: 0.55rem 1rem;
       font-size: 0.95rem;
+      font-weight: 600;
       cursor: pointer;
       max-width: 100%;
       overflow-wrap: break-word;
+      box-shadow: 0 2px 0 #1e40af;
+      -webkit-tap-highlight-color: transparent;
+      transition: background .12s ease, box-shadow .08s ease, transform .08s ease, filter .12s ease, color .12s ease, border-color .12s ease;
     }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    button.secondary { background: #374151; }
-    button.danger { background: #b91c1c; }
+    button:hover:not(:disabled):not(.fold) {
+      background: #3b82f6;
+    }
+    button:active:not(:disabled):not(.fold),
+    button.is-busy:not(:disabled):not(.fold) {
+      transform: translateY(2px);
+      box-shadow: none;
+      filter: brightness(.82);
+    }
+    button:focus-visible {
+      outline: 2px solid #93c5fd;
+      outline-offset: 2px;
+    }
+    button:disabled {
+      background: #243044;
+      color: #6b7a90;
+      border-color: #2a3548;
+      box-shadow: none;
+      cursor: not-allowed;
+      filter: none;
+    }
+    button.secondary {
+      background: #4b5563;
+      box-shadow: 0 2px 0 #1f2937;
+    }
+    button.secondary:hover:not(:disabled) { background: #6b7280; }
+    button.danger {
+      background: #dc2626;
+      box-shadow: 0 2px 0 #7f1d1d;
+    }
+    button.danger:hover:not(:disabled) { background: #ef4444; }
+    button.danger:disabled {
+      background: #3d2320;
+      color: #8a6a6a;
+    }
     .legend { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-size: .75rem; color: var(--muted); margin: .4rem 0 .6rem; }
     .legend span { display: inline-flex; align-items: center; gap: .35rem; }
     .swatch { width: 10px; height: 10px; border-radius: 1px; display: inline-block; }
@@ -336,9 +364,9 @@
   <p id="uploadDiskWarn" class="err" hidden></p>
 
   <nav class="tabs" aria-label="Пайплайны">
-    <button type="button" id="tabBtnCopy" class="active">Копирование</button>
-    <button type="button" id="tabBtnUpload">Заливка</button>
-    <button type="button" id="tabBtnUploadFail">Не в iCloud</button>
+    <button type="button" id="tabBtnCopy" class="active" aria-pressed="true">Копирование</button>
+    <button type="button" id="tabBtnUpload" aria-pressed="false">Заливка</button>
+    <button type="button" id="tabBtnUploadFail" aria-pressed="false">Не в iCloud</button>
   </nav>
 
   <div id="tabPanelCopy" class="tab-panel">
@@ -464,6 +492,7 @@
         <div class="bar-label"><span>Яндекс (якорь)</span><span id="upBarYandexPct">—</span></div>
         <div class="bar-wrap"><div class="bar yandex" id="upBarYandex"></div></div>
         <p id="upDestPlanHint" class="sub" style="margin:.25rem 0 0;font-size:.76rem"></p>
+        <div class="row"><span>Сейчас в iCloud Drive</span><span id="upDriveLive">—</span></div>
         <div class="row"><span>Очередь локальной папки</span><span id="upQueue">—</span></div>
         <div class="row"><span>Скорость заливки</span><span id="upSpeed">—</span></div>
         <div class="row"><span>Осталось примерно</span><span id="upEta">—</span></div>
@@ -722,17 +751,38 @@
       error: ["Ошибка", "phase-error"],
     };
 
+    function liveDriveQueue(st) {
+      const ic = st.icloud || {};
+      const up = st.upload || {};
+      const pr = st.progress || {};
+      const q = (st.forecast || {}).local_queue || {};
+      const files = [up.queue_files, ic.queue_files, pr.queue_files, q.files]
+        .map(Number)
+        .find((n) => Number.isFinite(n) && n > 0) || 0;
+      const bytes = Math.max(
+        0,
+        ...[up.queue_bytes, ic.queue_bytes, pr.queue_bytes, q.bytes].map((n) => Number(n) || 0)
+      );
+      return { files, bytes };
+    }
+
     function destSplit(st) {
+      const live = liveDriveQueue(st);
       const d = st.destination;
       if (d && d.icloud && d.yandex) {
+        const planRemain = Number(d.icloud.remain_bytes) || 0;
+        const icloudRemain = Math.max(planRemain, live.bytes);
+        const icloudTarget = Number(d.icloud.target_bytes) || 0;
         return {
-          icloudTarget: Number(d.icloud.target_bytes) || 0,
-          icloudDone: Number(d.icloud.done_bytes) || 0,
-          icloudRemain: Number(d.icloud.remain_bytes) || 0,
+          icloudTarget,
+          icloudDone: Math.max(0, icloudTarget - icloudRemain),
+          icloudRemain,
           yandexTotal: Number(d.yandex.total_bytes) || 0,
           yandexAnchored: Number(d.yandex.anchored_bytes) || 0,
           yandexPending: Number(d.yandex.pending_bytes) || 0,
           plan: Number(d.plan_bytes) || (st.progress || {}).bytes_total || 0,
+          driveFiles: live.files,
+          driveBytes: live.bytes,
         };
       }
       const pr = st.progress || {};
@@ -740,9 +790,10 @@
       const up = (st.forecast || {}).upload || {};
       const target = up.target_bytes != null ? Number(up.target_bytes) : total;
       const rawRem = Number(up.remain_bytes);
-      const icloudRemain = Number.isFinite(rawRem)
-        ? Math.max(0, rawRem)
-        : (queueRemainLegacy(st) ?? 0);
+      const icloudRemain = Math.max(
+        Number.isFinite(rawRem) ? Math.max(0, rawRem) : (queueRemainLegacy(st) ?? 0),
+        live.bytes
+      );
       const icloudDone = Math.max(0, target - icloudRemain);
       return {
         icloudTarget: target,
@@ -752,6 +803,8 @@
         yandexAnchored: 0,
         yandexPending: 0,
         plan: total,
+        driveFiles: live.files,
+        driveBytes: live.bytes,
       };
     }
 
@@ -805,7 +858,11 @@
         }
       }
       if (hint) {
-        if (split.plan > 0 && split.yandexTotal > 0) {
+        if (split.driveBytes > 0) {
+          hint.textContent = "Drive ещё принимает BACKUP: "
+            + (split.driveFiles ? split.driveFiles + " файлов · " : "")
+            + fmtBytes(split.driveBytes) + " на Mac (как «Выгрузка» в Finder, не виджет macOS).";
+        } else if (split.plan > 0 && split.yandexTotal > 0) {
           hint.textContent = "По плану: " + fmtBytes(split.icloudTarget) + " → iCloud · "
             + fmtBytes(split.yandexTotal) + " → Яндекс (якорь после сбоя заливки)";
         } else if (split.plan > 0) {
@@ -1382,13 +1439,31 @@
     stopped: ["Остановлено", "phase-paused"],
   };
 
+  function driveLiveLine(st) {
+    const live = liveDriveQueue(st);
+    const bird = st.upload || {};
+    if (!live.bytes && !live.files) return "нет локальной очереди — жду dataless";
+    let line = (live.files ? live.files + " файлов · " : "выгрузка · ")
+      + fmtBytes(live.bytes) + " ещё на Mac";
+    if (bird.stalled) line += " · очередь стоит " + Math.round(bird.idle_s || 0) + " с";
+    else if (bird.busy) line += " · bird занят";
+    if (bird.bps) line += " · ~" + fmtBytes(bird.bps) + "/с";
+    return line;
+  }
+
   function renderUpload(st) {
     const phase = st.phase || "idle";
-    const [pl, pc] = uploadPhases[phase] || [phase, "phase-idle"];
+    const live = liveDriveQueue(st);
+    const driveOn = live.bytes > 0 || live.files > 0;
+    const [pl0, pc0] = uploadPhases[phase] || [phase, "phase-idle"];
+    const pl = (driveOn && (phase === "done" || phase === "idle")) ? "Заливка в iCloud Drive" : pl0;
+    const pc = (driveOn && (phase === "done" || phase === "idle")) ? "phase-active" : pc0;
     const pe = document.getElementById("upPhase");
     pe.textContent = pl;
     pe.className = "phase " + pc;
-    document.getElementById("upMessage").textContent = st.message || "";
+    document.getElementById("upMessage").textContent = driveOn
+      ? driveLiveLine(st)
+      : (st.message || "");
     document.getElementById("upNow").textContent = st.activity || "—";
     paintDestinationBars(st, {
       icloudBar: "upBar",
@@ -1398,21 +1473,29 @@
       hint: "upDestPlanHint",
     });
     const fc = (st.forecast || {}).upload || {};
+    const pr = st.progress || {};
+    const qFiles = live.files || pr.queue_files;
+    const qBytes = live.bytes || pr.queue_bytes || 0;
+    document.getElementById("upDriveLive").textContent = driveLiveLine(st);
     document.getElementById("upQueue").textContent =
-      (pr.queue_files != null ? pr.queue_files + " файлов · " : "") + fmtBytes(pr.queue_bytes || 0);
+      (qFiles ? qFiles + " файлов · " : "") + fmtBytes(qBytes);
     document.getElementById("upSpeed").textContent =
       fc.bps ? fmtBytes(fc.bps) + "/с" : (st.upload && st.upload.bps ? fmtBytes(st.upload.bps) + "/с" : "—");
     document.getElementById("upEta").textContent =
-      fc.eta_s != null && isFinite(fc.eta_s) ? fmtEta(fc.eta_s) : "—";
+      fc.eta_s != null && isFinite(fc.eta_s) ? fmtEta(fc.eta_s)
+        : (st.upload && st.upload.eta_s != null ? fmtEta(st.upload.eta_s) : (driveOn ? "жду скорость" : "—"));
     document.getElementById("upDiskFree").textContent = fmtBytes(st.disk_free_bytes);
     document.getElementById("upCurrent").textContent = tailPath(st.current_file || "", 4);
     const bird = st.upload || {};
     document.getElementById("upBird").textContent = bird.stalled
       ? "очередь стоит " + Math.round(bird.idle_s || 0) + " с"
-      : (bird.busy ? "заливка активна" : "ожидание") + (bird.bps ? ", ~" + fmtBytes(bird.bps) + "/с" : "");
+      : (bird.busy ? "заливка активна" : (driveOn ? "байты уходят в Drive" : "ожидание"))
+        + (bird.bps ? ", ~" + fmtBytes(bird.bps) + "/с" : "");
     const ic = st.icloud || {};
     document.getElementById("upIcloud").textContent =
-      ic.ok === false ? "нет связи: " + (ic.detail || "") : "связь ок, очередь BACKUP: " + fmtBytes(ic.queue_bytes || 0);
+      ic.ok === false ? "нет связи: " + (ic.detail || "")
+        : "связь ок · BACKUP на диске: " + fmtBytes(ic.local_bytes || ic.queue_bytes || 0)
+          + (ic.queue_files ? " · " + ic.queue_files + " в очереди" : "");
     document.getElementById("upLog").textContent = (st.log || []).join("\n") || "—";
     document.getElementById("btnUpPause").textContent = st.paused ? "Продолжить" : "Пауза";
     document.getElementById("btnUpStart").disabled = !!st.running && !st.paused && phase !== "done";
@@ -1437,10 +1520,21 @@
     document.getElementById("tabPanelCopy").hidden = name !== "copy";
     document.getElementById("tabPanelUpload").hidden = name !== "upload";
     document.getElementById("tabPanelUploadFail").hidden = name !== "uploadFail";
-    document.getElementById("tabBtnCopy").classList.toggle("active", name === "copy");
-    document.getElementById("tabBtnUpload").classList.toggle("active", name === "upload");
-    document.getElementById("tabBtnUploadFail").classList.toggle("active", name === "uploadFail");
+    [["tabBtnCopy", name === "copy"],
+     ["tabBtnUpload", name === "upload"],
+     ["tabBtnUploadFail", name === "uploadFail"]].forEach(([id, on]) => {
+      const el = document.getElementById(id);
+      el.classList.toggle("active", on);
+      el.setAttribute("aria-pressed", on ? "true" : "false");
+    });
   }
+
+  document.body.addEventListener("pointerdown", (ev) => {
+    const btn = ev.target.closest && ev.target.closest("button");
+    if (!btn || btn.disabled || btn.classList.contains("fold")) return;
+    btn.classList.add("is-busy");
+    window.setTimeout(() => btn.classList.remove("is-busy"), 320);
+  });
 
   document.getElementById("tabBtnCopy").onclick = () => switchTab("copy");
   document.getElementById("tabBtnUpload").onclick = () => { switchTab("upload"); refreshUpload(); refreshYandexAnchors(); };
@@ -1625,7 +1719,7 @@
       u: ["#5dade2", "в облаке, копия ещё на Mac"],
       g: ["#3dd68c", "проверено, гарантированно в iCloud"],
       x: ["#af7ac5", "в iCloud без сверки хеша"],
-      y: ["#e67e22", "облачный якорь (Яндекс)"],
+      y: ["#ff4d8d", "облачный якорь (Яндекс)"],
     };
     document.getElementById("mapLegend").innerHTML = Object.entries(ST).map(([k, v]) =>
       `<span><i class="swatch" style="background:${v[0]}"></i>${v[1]}</span>`

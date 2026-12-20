@@ -18,6 +18,7 @@ from icloud_offload_work import (  # noqa: E402
     QUARANTINE_LOCAL_DIR,
     UPLOAD_SHELF_DIR,
     append_manifest,
+    apply_yandex_ssd_credit,
     build_upload_failures_payload,
     build_destination_summary,
     build_yandex_anchors_payload,
@@ -34,6 +35,7 @@ from icloud_offload_work import (  # noqa: E402
     run_yandex_mirror_local_queue_remainder,
     skip_backup_copy_after_upload_failure,
     upload_failure_keys,
+    yandex_only_anchor_totals,
 )
 
 
@@ -338,3 +340,144 @@ def test_destination_summary_splits_icloud_and_yandex(layout):
     assert summary["icloud"]["target_bytes"] == plan - 500_000
     assert summary["icloud"]["done_bytes"] == 200_000
     assert summary["icloud"]["remain_bytes"] == summary["icloud"]["target_bytes"] - 200_000
+
+
+def test_destination_summary_drops_guaranteed_from_yandex_pending(layout):
+    state = layout["state"]
+    plan = 1_000_000
+    entry = _entry("K-DATA-2", "big.bin", 400_000)
+    record_upload_failure(state, entry, "upload timeout")
+    append_manifest(
+        state / "manifest.jsonl",
+        {
+            "key": "K-DATA-2:big.bin",
+            "volume": "K-DATA-2",
+            "rel": "big.bin",
+            "size": 400_000,
+            "sha256": "abc",
+            "stage": "guaranteed",
+        },
+    )
+    summary = build_destination_summary(
+        state_dir=state,
+        bytes_total=plan,
+        dataless_bytes=400_000,
+    )
+    assert summary["yandex"]["pending_files"] == 0
+    assert summary["yandex"]["pending_bytes"] == 0
+    assert summary["yandex"]["total_bytes"] == 0
+    assert summary["icloud"]["target_bytes"] == plan
+    assert summary["icloud"]["done_bytes"] == 400_000
+
+
+def test_yandex_only_anchor_counts_as_ssd_copy(layout):
+    state = layout["state"]
+    backup = layout["backup"]
+    yandex = layout["yandex"]
+    dest = yandex / "K-DATA-2" / "win.vdi"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(b"x" * 50)
+    record_storage_location(
+        state,
+        key="K-DATA-2:win.vdi",
+        store="yandex",
+        path=str(dest),
+        size=50,
+        note="isz=0",
+    )
+    credit = yandex_only_anchor_totals(state, backup)
+    assert credit == {"files": 1, "bytes": 50}
+    progress = apply_yandex_ssd_credit(
+        {
+            "files_done": 10,
+            "files_total": 11,
+            "bytes_done": 100,
+            "bytes_total": 150,
+        },
+        state_dir=state,
+        backup_root=backup,
+    )
+    assert progress["files_done"] == 11
+    assert progress["bytes_done"] == 150
+
+
+def test_yandex_anchor_still_in_backup_not_double_counted(layout):
+    state = layout["state"]
+    backup = layout["backup"]
+    yandex = layout["yandex"]
+    payload = b"x" * 50
+    dest = yandex / "K-DATA-2" / "both.bin"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(payload)
+    held = backup / "K-DATA-2" / "both.bin"
+    held.parent.mkdir(parents=True, exist_ok=True)
+    held.write_bytes(payload)
+    record_storage_location(
+        state,
+        key="K-DATA-2:both.bin",
+        store="yandex",
+        path=str(dest),
+        size=50,
+        note="also in BACKUP",
+    )
+    credit = yandex_only_anchor_totals(state, backup)
+    assert credit == {"files": 0, "bytes": 0}
+    progress = apply_yandex_ssd_credit(
+        {
+            "files_done": 1,
+            "files_total": 1,
+            "bytes_done": 50,
+            "bytes_total": 50,
+        },
+        state_dir=state,
+        backup_root=backup,
+    )
+    assert progress["files_done"] == 1
+    assert progress["bytes_done"] == 50
+
+
+def test_yandex_storage_counts_after_local_evict(layout):
+    state = layout["state"]
+    backup = layout["backup"]
+    yandex = layout["yandex"]
+    dest = yandex / "K-DATA-2" / "gone.vdi"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(b"x" * 50)
+    record_storage_location(
+        state,
+        key="K-DATA-2:gone.vdi",
+        store="yandex",
+        path=str(dest),
+        size=50,
+        note="evicted later",
+    )
+    dest.unlink()
+    credit = yandex_only_anchor_totals(state, backup)
+    assert credit == {"files": 1, "bytes": 50}
+
+
+def test_yandex_ssd_credit_skips_empty_plan(layout):
+    state = layout["state"]
+    backup = layout["backup"]
+    yandex = layout["yandex"]
+    dest = yandex / "K-DATA-2" / "win.vdi"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(b"x" * 50)
+    record_storage_location(
+        state,
+        key="K-DATA-2:win.vdi",
+        store="yandex",
+        path=str(dest),
+        size=50,
+        note="isz=0",
+    )
+    empty = {
+        "files_done": 0,
+        "files_total": 0,
+        "bytes_done": 0,
+        "bytes_total": 0,
+    }
+    progress = apply_yandex_ssd_credit(
+        empty, state_dir=state, backup_root=backup
+    )
+    assert progress == empty

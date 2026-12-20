@@ -597,6 +597,35 @@ def locate_dest(entry: FileEntry, backup_root: Path) -> Path:
     return dest
 
 
+def bind_present_dest(
+    volume: str,
+    rel: str,
+    size: int,
+    present: dict[str, Path],
+    backup_root: Path,
+) -> str | None:
+    """Alias present[canonical] onto dest; truncated sibling via locate_dest.
+
+    Returns the actual present key of the dest file, or None if missing.
+    """
+    disk_key = disk_rel_key(volume, rel)
+    if disk_key in present:
+        return disk_key
+    entry = FileEntry(volume=volume, rel=rel, src=Path("."), size=size)
+    located = locate_dest(entry, backup_root)
+    if not dest_matches_entry(located, entry):
+        return None
+    present[disk_key] = located
+    try:
+        rel_p = located.relative_to(backup_root)
+    except ValueError:
+        return disk_key
+    parts = rel_p.parts
+    if len(parts) < 2:
+        return disk_key
+    return f"{parts[0]}:{Path(*parts[1:]).as_posix()}"
+
+
 def quarantine_dest_for(
     entry: FileEntry, quarantine_root: Path | None = None
 ) -> Path:
@@ -2722,6 +2751,7 @@ def yandex_route_totals(state_dir: Path) -> dict[str, int]:
     pending_files = 0
     pending_bytes = 0
     fail_path = sd / UPLOAD_FAILED_LOG
+    manifest = load_manifest(sd / "manifest.jsonl")
     seen: set[str] = set()
     if fail_path.is_file():
         for line in fail_path.read_text(encoding="utf-8").splitlines():
@@ -2743,6 +2773,16 @@ def yandex_route_totals(state_dir: Path) -> dict[str, int]:
             size = int(rec.get("size") or 0)
             if has_yandex_anchor(volume, rel, size):
                 continue
+            if (
+                classify_stage(
+                    manifest.get(key),
+                    exists=False,
+                    dataless=False,
+                    partial=False,
+                )
+                == "g"
+            ):
+                continue
             pending_files += 1
             pending_bytes += size
     total_files = anchored_files + pending_files
@@ -2755,6 +2795,76 @@ def yandex_route_totals(state_dir: Path) -> dict[str, int]:
         "total_files": total_files,
         "total_bytes": total_bytes,
     }
+
+
+def backup_dest_holds(
+    backup_root: Path, volume: str, rel: str, size: int
+) -> bool:
+    """True when BACKUP still has this inventory file (material or dataless)."""
+    for package in (False, True):
+        entry = FileEntry(
+            volume=volume, rel=rel, src=Path("/dev/null"), size=size, package=package
+        )
+        dest = dest_for(entry, backup_root)
+        if dest_matches_entry(dest, entry):
+            return True
+    return False
+
+
+def yandex_only_anchor_totals(
+    state_dir: Path,
+    backup_root: Path,
+    inventory_keys: set[str] | None = None,
+) -> dict[str, int]:
+    """Live Yandex anchors that are no longer in BACKUP — still copied from SSD."""
+    files = 0
+    bytes_total = 0
+    storage = load_storage_locations(state_dir.resolve() / STORAGE_LOCATIONS_LOG)
+    seen: set[str] = set()
+    root = backup_root.resolve()
+    for key, row in storage.items():
+        if str(row.get("store")) != "yandex":
+            continue
+        volume = str(row.get("volume") or "")
+        rel = str(row.get("rel") or "")
+        if not volume or not rel or key in seen:
+            continue
+        seen.add(key)
+        if inventory_keys is not None and key not in inventory_keys:
+            continue
+        size = int(row.get("size") or 0)
+        if backup_dest_holds(root, volume, rel, size):
+            continue
+        files += 1
+        bytes_total += size
+    return {"files": files, "bytes": bytes_total}
+
+
+def apply_yandex_ssd_credit(
+    progress: dict[str, Any],
+    *,
+    state_dir: Path,
+    backup_root: Path,
+    inventory_keys: set[str] | None = None,
+) -> dict[str, Any]:
+    """Count Yandex-only anchors as SSD copy done (capped at the scan plan)."""
+    out = dict(progress)
+    files_total = int(out.get("files_total") or 0)
+    bytes_total = int(out.get("bytes_total") or 0)
+    if files_total <= 0 and bytes_total <= 0:
+        return out
+    credit = yandex_only_anchor_totals(
+        state_dir, backup_root, inventory_keys=inventory_keys
+    )
+    files_done = int(out.get("files_done") or 0) + int(credit["files"])
+    bytes_done = int(out.get("bytes_done") or 0) + int(credit["bytes"])
+    if files_total > 0:
+        files_done = min(files_done, files_total)
+    if bytes_total > 0:
+        bytes_done = min(bytes_done, bytes_total)
+    out["files_done"] = files_done
+    out["bytes_done"] = bytes_done
+    return out
 
 
 def build_destination_summary(
@@ -4608,6 +4718,8 @@ def build_forecast(
     queue_bytes = max(0, bytes_done - dataless_bytes - partial_progress)
     copy_eta = copy_rate.get("eta_s")
     upload_eta = upload_rate.get("eta_s")
+    if copy_remain <= 0:
+        copy_eta = 0.0
     if upload_remain <= 0:
         upload_eta = 0.0
     elif upload_rate.get("bps") is None:
@@ -4672,6 +4784,17 @@ def build_file_map_payload(
     storage = load_storage_locations(state_dir / STORAGE_LOCATIONS_LOG)
     aliases = load_path_aliases(state_dir / PATH_ALIASES_LOG)
     present, partials = index_backup(backup_root)
+    claimed: set[str] = set()
+    dest_alias: dict[str, str] = {}
+    for volume, rel, size in rows:
+        actual = bind_present_dest(volume, rel, size, present, backup_root)
+        if not actual:
+            continue
+        disk_key = disk_rel_key(volume, rel)
+        claimed.add(actual)
+        claimed.add(disk_key)
+        if actual != disk_key:
+            dest_alias[f"{volume}:{rel}"] = actual.split(":", 1)[1]
     current_key = ""
     current = current_file or ""
     for name, root in VOLUMES:
@@ -4691,7 +4814,7 @@ def build_file_map_payload(
         if store_path:
             block.append(store_path)
         key = f"{volume}:{rel}"
-        cloud = aliases.get(key) or inventory_cloud_relpath(rel)
+        cloud = aliases.get(key) or dest_alias.get(key) or inventory_cloud_relpath(rel)
         if cloud != rel:
             block.append(cloud)
         grouped.setdefault((volume, folder), []).append(block)
@@ -4720,7 +4843,7 @@ def build_file_map_payload(
         add(volume, rel, size, code, store_path=store_path)
 
     for disk_key, path in present.items():
-        if ":" not in disk_key:
+        if ":" not in disk_key or disk_key in claimed:
             continue
         volume, disk_rel = disk_key.split(":", 1)
         mk = manifest_for_disk(volume, disk_rel)
@@ -4906,15 +5029,30 @@ class OffloadController:
             bytes_total=bytes_total,
             dataless_bytes=dataless_for_dest,
         )
+        scan_keys = (
+            {entry.key for entry in self._scan.files} if self._scan else None
+        )
+        progress = apply_yandex_ssd_credit(
+            dict(self._progress),
+            state_dir=self.state_dir,
+            backup_root=self.backup_root,
+            inventory_keys=scan_keys,
+        )
+        rate = self._rate_view()
+        if int(progress.get("bytes_total") or 0) > 0 and int(
+            progress.get("bytes_done") or 0
+        ) >= int(progress.get("bytes_total") or 0):
+            rate = dict(rate)
+            rate["eta_s"] = 0.0
         draft = {
             "phase": self._phase,
             "message": self._message,
             "activity": self._activity,
             "paused": not self._pause.is_set(),
             "scan": scan_payload,
-            "progress": dict(self._progress),
-            "rate": self._rate_view(),
-            "forecast": self._forecast_view(),
+            "progress": progress,
+            "rate": rate,
+            "forecast": self._forecast_view(progress=progress),
             "current_file": utf8_text(self._current_file),
             "batch": dict(self._batch),
             "disk_free_bytes": disk_free_bytes(Path("/")),
@@ -5123,15 +5261,27 @@ class OffloadController:
             elapsed,
         )
 
-    def _forecast_view(self) -> dict[str, Any]:
+    def _forecast_view(
+        self, progress: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
         with self._lock:
             self._sync_dataless_rate_clock()
-            progress = dict(self._progress)
+            raw_progress = dict(self._progress)
             partial = self._partial_progress
             dataless = self._plan_dataless_bytes
             queue_files = len(self._dataless_watch)
             copy_rate = self._rate_view()
             upload_rate = self._dataless_rate_view()
+        if progress is None:
+            scan_keys = (
+                {entry.key for entry in self._scan.files} if self._scan else None
+            )
+            progress = apply_yandex_ssd_credit(
+                raw_progress,
+                state_dir=self.state_dir,
+                backup_root=self.backup_root,
+                inventory_keys=scan_keys,
+            )
         upload_st = load_status_file(self.state_dir / "upload_status.json")
         if upload_st:
             up_prog = upload_st.get("progress") or {}

@@ -4,8 +4,10 @@
 Основной путь — guaranteed в iCloud. После подтверждённого сбоя файла (при живой
 связи) — зеркало сбоев в локальную папку Яндекса ``~/Yandex.Disk.localized/BACKUP/k-data``.
 Совпадение размера там — облачный якорь: bird больше не получает этот файл, лишние
-копии с Mac (BACKUP_V2, полка, карантин) снимаются. Нет связи с iCloud — ждём, очередь
-в Яндекс пачкой не сбрасываем. Отключить зеркало: ``ICLOUD_OFFLOAD_YANDEX_MIRROR=0``.
+копии с Mac (BACKUP_V2, полка, карантин) снимаются. Бэклог зеркала: старт, после пачки
+и пока есть очередь без источника (повтор, когда байты снова на Mac). Нет связи с
+iCloud — ждём, очередь в Яндекс пачкой не сбрасываем. Отключить зеркало:
+``ICLOUD_OFFLOAD_YANDEX_MIRROR=0``.
 """
 
 from __future__ import annotations
@@ -62,6 +64,7 @@ from icloud_offload_work import (  # noqa: E402
     utc_now,
     wait_upload,
     yandex_mirror_enabled,
+    yandex_route_totals,
 )
 from icloud_upload_lifecycle import (  # noqa: E402
     read_upload_control,
@@ -72,6 +75,7 @@ from json_utf8 import dumps as json_dumps, utf8_text  # noqa: E402
 from uploader import find_conflicts, resolve_all_conflicts  # noqa: E402
 
 UPLOAD_POLL_SEC = 5.0
+YANDEX_BACKLOG_RETRY_SEC = 60.0
 CONFLICT_SCAN_INTERVAL_SEC = 300.0
 DATALESS_ACTIVE = frozenset({"waiting_upload", "evicting"})
 
@@ -100,6 +104,7 @@ class UploadWorker:
         self._cached_paths: list[Path] | None = None
         self._last_conflict_scan = 0.0
         self._last_manifest_heal_at = 0.0
+        self._last_yandex_backlog_at = 0.0
 
     def log(self, msg: str) -> None:
         line = f"{datetime_now()} {utf8_text(msg)}"
@@ -419,9 +424,17 @@ class UploadWorker:
     def _quarantine_pending(self) -> bool:
         return quarantine_has_pending(self.state_dir)
 
-    def _mirror_yandex_backlog(self) -> None:
+    def _mirror_yandex_backlog(self, *, force: bool = False) -> None:
         if not yandex_mirror_enabled():
             return
+        now = time.monotonic()
+        if (
+            not force
+            and self._last_yandex_backlog_at
+            and (now - self._last_yandex_backlog_at) < YANDEX_BACKLOG_RETRY_SEC
+        ):
+            return
+        self._last_yandex_backlog_at = now
         summary = run_yandex_mirror_for_failed_uploads(
             self.state_dir,
             self.backup_root,
@@ -434,6 +447,9 @@ class UploadWorker:
                 f"yandex backlog: copied={c} skipped={summary.get('skipped_exists')} "
                 f"failed={f}"
             )
+
+    def _yandex_pending_left(self) -> bool:
+        return int(yandex_route_totals(self.state_dir).get("pending_files") or 0) > 0
 
     def run(self) -> None:
         self.log("пайплайн заливки запущен")
@@ -457,6 +473,15 @@ class UploadWorker:
                     self.set_phase(
                         "idle",
                         "карантин: следующий крупный файл после освобождения очереди",
+                    )
+                    self.flush_status(force=True, paths=paths)
+                    time.sleep(UPLOAD_POLL_SEC)
+                    continue
+                self._mirror_yandex_backlog()
+                if self._yandex_pending_left():
+                    self.set_phase(
+                        "idle",
+                        "очередь зеркала Яндекса: жду источник",
                     )
                     self.flush_status(force=True, paths=paths)
                     time.sleep(UPLOAD_POLL_SEC)
@@ -576,6 +601,7 @@ class UploadWorker:
                     ),
                     log=self.log,
                 )
+            self._mirror_yandex_backlog()
             self.flush_status(force=True)
 
         self._current_file = ""

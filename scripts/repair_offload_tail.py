@@ -24,6 +24,7 @@ from icloud_offload_work import (  # noqa: E402
     dest_for,
     dest_matches_entry,
     dest_observation,
+    locate_dest,
     has_yandex_anchor,
     inventory_cloud_relpath,
     load_manifest,
@@ -53,13 +54,22 @@ def tail_entries(state_dir: Path) -> list[tuple[str, str, int, bool, str]]:
     for volume, rel, size, pkg in inv:
         key = f"{volume}:{rel}"
         row = manifest.get(key)
-        dest = dest_for(
-            FileEntry(volume=volume, rel=rel, src=vols[volume] / rel, size=size),
-            backup,
+        entry_probe = FileEntry(
+            volume=volume, rel=rel, src=vols[volume] / rel, size=size, package=pkg
         )
+        dest = locate_dest(entry_probe, backup)
         partial = partial_for(dest).is_file()
         ex, dl, _ = dest_observation(dest)
         code = classify_stage(row, exists=ex, dataless=dl, partial=partial)
+        if (
+            code in ("d", "x")
+            and row
+            and row.get("sha256")
+            and row.get("stage") in ("copied", "uploaded", "guaranteed")
+            and (dl or not ex)
+            and dest.parent.is_dir()
+        ):
+            continue
         loc = storage.get(key)
         if loc and str(loc.get("store")) == "yandex" and code != "g":
             continue
@@ -68,9 +78,6 @@ def tail_entries(state_dir: Path) -> list[tuple[str, str, int, bool, str]]:
         if code == "g":
             continue
         reason = ""
-        entry_probe = FileEntry(
-            volume=volume, rel=rel, src=vols[volume] / rel, size=size, package=pkg
-        )
         if skip_backup_copy_after_upload_failure(
             state_dir, entry_probe, backup, manifest
         ):
@@ -111,7 +118,8 @@ def repair_entry(
     if not package and not src.is_file():
         return "no_source"
     entry = FileEntry(volume=volume, rel=rel, src=src, size=size, package=package)
-    dest = dest_for(entry, DEFAULT_BACKUP_ROOT)
+    dest = locate_dest(entry, DEFAULT_BACKUP_ROOT)
+    canonical = dest_for(entry, DEFAULT_BACKUP_ROOT)
     cloud_rel = inventory_cloud_relpath(rel)
     if dry_run:
         return f"dry-run -> {cloud_rel}"
@@ -119,11 +127,11 @@ def repair_entry(
     remove_upload_failure_key(state_dir, volume, rel)
     manifest = load_manifest(state_dir / "manifest.jsonl")
     row = manifest.get(entry.key)
-    if dest.exists() and dest_matches_entry(dest, entry) and row and row.get("sha256"):
+    if dest_matches_entry(dest, entry) and row and row.get("sha256"):
         record_path_alias(state_dir, volume, rel, cloud_rel)
         return "already_ok"
 
-    if dest.exists() and dest_matches_entry(dest, entry) and not row:
+    if dest_matches_entry(dest, entry) and not row:
         digest = (
             sha256_tree(entry.src)
             if package
@@ -143,21 +151,22 @@ def repair_entry(
         record_path_alias(state_dir, volume, rel, cloud_rel)
         return "manifested"
 
-    if dest.exists() and not manifest.get(entry.key):
+    copy_target = canonical
+    if copy_target.exists() and not manifest.get(entry.key):
         try:
-            if dest.is_dir():
+            if copy_target.is_dir():
                 import shutil
 
-                shutil.rmtree(dest)
+                shutil.rmtree(copy_target)
             else:
-                dest.unlink(missing_ok=True)
+                copy_target.unlink(missing_ok=True)
         except OSError:
             return "bad_dest"
 
     copy_fn = copy_package_and_verify if package else copy_and_verify
     digest, _ = copy_fn(
         entry,
-        dest,
+        copy_target,
         pause_check=lambda: False,
         stop_check=lambda: False,
     )

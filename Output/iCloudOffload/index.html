@@ -1706,10 +1706,13 @@
       const counts = data.counts || {};
       const cf = (k) => (counts[k] || {}).files || 0;
       const cb = (k) => (counts[k] || {}).bytes || 0;
+      const planFiles = cf("g") + cf("y");
+      const planBytes = cb("g") + cb("y");
       document.getElementById("mapSummary").innerHTML = [
         ["Очередь", "ещё только на SSD", cf("d"), cb("d")],
-        ["Итог", "в iCloud, локальная копия снята", cf("g"), cb("g")],
-        ["Яндекс", "облачный якорь — выгрузка по скрипту готова", cf("y"), cb("y")],
+        ["План закрыт", "iCloud (g) + якорь Яндекса (y)", planFiles, planBytes],
+        ["iCloud", "локальная копия снята (g)", cf("g"), cb("g")],
+        ["Яндекс", "облачный якорь — выгрузка по скрипту готова (y)", cf("y"), cb("y")],
       ].map(([title, hint, files, bytes]) =>
         `<div class="sum"><div class="k">${title}</div><div class="v">${files}</div><div class="k">${hint}<br>${fmtBytes(bytes)}</div></div>`
       ).join("");

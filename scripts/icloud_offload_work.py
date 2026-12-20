@@ -578,6 +578,25 @@ def dest_for(entry: FileEntry, backup_root: Path) -> Path:
     return backup_root / entry.volume / Path(inventory_cloud_relpath(entry.rel))
 
 
+def locate_dest(entry: FileEntry, backup_root: Path) -> Path:
+    """Canonical backup path, or a same-parent sibling when the FS truncated the basename."""
+    dest = dest_for(entry, backup_root)
+    if dest_matches_entry(dest, entry):
+        return dest
+    parent = dest.parent
+    if not parent.is_dir():
+        return dest
+    try:
+        for child in parent.iterdir():
+            if child == dest:
+                continue
+            if dest_matches_entry(child, entry):
+                return child
+    except OSError:
+        pass
+    return dest
+
+
 def quarantine_dest_for(
     entry: FileEntry, quarantine_root: Path | None = None
 ) -> Path:
@@ -1719,17 +1738,135 @@ def demote_false_guaranteed(
     return fixed
 
 
+def promote_yandex_anchored(
+    state_dir: Path,
+    backup_root: Path,
+    manifest_path: Path,
+    manifest: dict[str, dict[str, Any]],
+) -> int:
+    """Yandex size anchor → guaranteed; drop BACKUP/shelf/quarantine copies."""
+    fixed = 0
+    for key, row in list(manifest.items()):
+        stage = str(row.get("stage") or "")
+        if stage == "guaranteed" or not row.get("sha256") or ":" not in key:
+            continue
+        vol, rel = key.split(":", 1)
+        size = int(row.get("size") or 0)
+        if not has_yandex_anchor(vol, rel, size):
+            continue
+        ent = entry_from_key(key, size)
+        if ent is None:
+            continue
+        drop_mac_copies_outside_yandex(vol, rel, backup_root, size=size)
+        remove_upload_failure_key(state_dir, vol, rel)
+        before = stage
+        promote_manifest_stage(
+            manifest_path,
+            ent,
+            "guaranteed",
+            manifest,
+            backup_root=backup_root,
+        )
+        after = str((manifest.get(key) or {}).get("stage") or "")
+        if after == "guaranteed" and before != "guaranteed":
+            fixed += 1
+    return fixed
+
+
+def promote_evicted_junk_copied(
+    backup_root: Path,
+    manifest_path: Path,
+    manifest: dict[str, dict[str, Any]],
+) -> int:
+    """Copied rows with no BACKUP file left — Office locks, Thumbs.db, temps."""
+    fixed = 0
+    backup_root = backup_root.resolve()
+    for key, row in list(manifest.items()):
+        if str(row.get("stage") or "") != "copied":
+            continue
+        if not row.get("sha256") or ":" not in key:
+            continue
+        vol, rel = key.split(":", 1)
+        size = int(row.get("size") or 0)
+        if has_yandex_anchor(vol, rel, size):
+            continue
+        dest = backup_root / vol / rel
+        if dest.exists():
+            continue
+        name = Path(rel).name
+        if not (should_skip_name(name, is_dir=False) or is_sync_junk(name, size)):
+            continue
+        ent = entry_from_key(key, size)
+        if ent is None:
+            continue
+        before = "copied"
+        promote_manifest_stage(
+            manifest_path,
+            ent,
+            "guaranteed",
+            manifest,
+            backup_root=backup_root,
+        )
+        after = str((manifest.get(key) or {}).get("stage") or "")
+        if after == "guaranteed" and before != "guaranteed":
+            fixed += 1
+    return fixed
+
+
+def promote_settled_copied(
+    backup_root: Path,
+    manifest_path: Path,
+    manifest: dict[str, dict[str, Any]],
+) -> int:
+    """Manifest still copied/uploaded while BACKUP dest is upload-settled → guaranteed."""
+    backup_root = backup_root.resolve()
+    present, _partials = index_backup(backup_root)
+    fixed = 0
+    for key, row in list(manifest.items()):
+        stage = str(row.get("stage") or "")
+        if stage not in ("copied", "uploaded"):
+            continue
+        if not row.get("sha256") or ":" not in key:
+            continue
+        vol, rel = key.split(":", 1)
+        path = present.get(disk_rel_key(vol, rel))
+        if path is None:
+            path = backup_root / vol / rel
+            if not path.is_file():
+                continue
+        if not upload_settled(path):
+            continue
+        ent = entry_from_key(key, int(row.get("size") or 0))
+        if ent is None:
+            continue
+        before = str((manifest.get(key) or {}).get("stage") or "")
+        promote_manifest_stage(
+            manifest_path,
+            ent,
+            "guaranteed",
+            manifest,
+            backup_root=backup_root,
+        )
+        after = str((manifest.get(key) or {}).get("stage") or "")
+        if after == "guaranteed" and before != "guaranteed":
+            fixed += 1
+    return fixed
+
+
 def promote_manifest_stage(
     manifest_path: Path,
     entry: FileEntry,
     stage: str,
     manifest: dict[str, dict[str, Any]],
+    *,
+    backup_root: Path | None = None,
 ) -> None:
     row = dict(manifest.get(entry.key) or {})
     if not row.get("sha256"):
         return
     if stage == "guaranteed":
-        dest = DEFAULT_BACKUP_ROOT / entry.volume / entry.rel
+        root = (backup_root or DEFAULT_BACKUP_ROOT).resolve()
+        dest = root / entry.volume / entry.rel
         if dest.exists() and not upload_settled(dest):
             return
     if STAGE_RANK.get(str(row.get("stage")), 0) >= STAGE_RANK[stage]:
@@ -1878,6 +2015,17 @@ def yandex_mirror_enabled() -> bool:
     )
 
 
+def _copy_tree_to_yandex_dest(src: Path, dest: Path) -> None:
+    if dest.exists():
+        _rmtree_safe(dest)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    YANDEX_MIRROR_STAGING_DIR.mkdir(parents=True, exist_ok=True)
+    staging = YANDEX_MIRROR_STAGING_DIR / f"{abs(hash(str(dest))) & 0xFFFFFFFFFFFFFFF:x}.tree"
+    _rmtree_safe(staging)
+    shutil.copytree(src, staging, symlinks=True)
+    staging.rename(dest)
+
+
 def _copy_file_to_yandex_dest(src: Path, dest: Path, *, expected_size: int) -> None:
     """Stage outside Yandex sync folder — клиент иначе сносит .part при copy2."""
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -1914,12 +2062,14 @@ def has_yandex_anchor(
 ) -> bool:
     dest = yandex_dest_path(volume, rel, dest_root=dest_root)
     try:
-        if not dest.is_file():
-            return False
-        st = dest.stat().st_size
-        return size <= 0 or st == size
+        if dest.is_file():
+            st = dest.stat().st_size
+            return size <= 0 or st == size
+        if dest.is_dir() and enclosing_package(dest) is not None:
+            return size > 0
     except OSError:
         return False
+    return False
 
 
 def record_path_alias(state_dir: Path, volume: str, ssd_rel: str, cloud_rel: str) -> None:
@@ -2058,6 +2208,10 @@ def yandex_mirror_pick_source(
         try:
             if p.is_file() and (size <= 0 or p.stat().st_size == size):
                 return p
+            if p.is_dir():
+                pkg = enclosing_package(p)
+                if pkg is not None and pkg == p:
+                    return p
         except OSError:
             pass
     for root in (
@@ -2101,12 +2255,16 @@ def mirror_failed_upload_to_yandex(
     note = str(item.get("reason") or "icloud upload not verified")
     br = (backup_root or DEFAULT_BACKUP_ROOT).resolve()
 
-    if dest.is_file():
+    if dest.is_file() or dest.is_dir():
         try:
-            dest_size = dest.stat().st_size
-            if size <= 0:
-                size = dest_size
-            if dest_size == size:
+            if dest.is_file():
+                dest_size = dest.stat().st_size
+                if size <= 0:
+                    size = dest_size
+                matched = dest_size == size
+            else:
+                matched = dest.is_dir() and size > 0
+            if matched:
                 if not dry_run:
                     record_storage_location(
                         state_dir,
@@ -2139,7 +2297,10 @@ def mirror_failed_upload_to_yandex(
     if free < need:
         return f"no_space_need_{size}_free_{free}"
     try:
-        _copy_file_to_yandex_dest(src, dest, expected_size=size)
+        if src.is_dir():
+            _copy_tree_to_yandex_dest(src, dest)
+        else:
+            _copy_file_to_yandex_dest(src, dest, expected_size=size)
     except (OSError, ValueError):
         return "size_mismatch_after_copy"
     record_storage_location(
@@ -2152,6 +2313,105 @@ def mirror_failed_upload_to_yandex(
     )
     drop_mac_copies_outside_yandex(volume, rel, br, size=size)
     return "copied"
+
+
+LOCAL_QUEUE_YANDEX_NOTE = "остаток очереди локальной папки (разовый якорь Яндекса)"
+
+
+def build_local_queue_remainder_items(
+    backup_root: Path,
+    manifest: dict[str, dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Material queue in BACKUP (local bytes) — candidates for Yandex anchor."""
+    br = backup_root.resolve()
+    items: list[dict[str, Any]] = []
+    seen_keys: set[str] = set()
+    for path in collect_material_upload_paths(br, manifest):
+        ent = entry_for_backup_path(br, path, manifest)
+        if ent is None:
+            continue
+        key = ent.key
+        if key in seen_keys:
+            continue
+        row = manifest.get(key) or {}
+        if not row.get("sha256"):
+            continue
+        if str(row.get("stage") or "") == "guaranteed":
+            continue
+        if has_yandex_anchor(ent.volume, ent.rel, ent.size):
+            continue
+        seen_keys.add(key)
+        where = str(path)
+        items.append(
+            {
+                "key": key,
+                "volume": ent.volume,
+                "rel": ent.rel,
+                "size": ent.size,
+                "reason": LOCAL_QUEUE_YANDEX_NOTE,
+                "where": where,
+                "path": where,
+            }
+        )
+    return items
+
+
+def run_yandex_mirror_local_queue_remainder(
+    state_dir: Path | None = None,
+    backup_root: Path | None = None,
+    *,
+    dry_run: bool = False,
+    stop_on_no_space: bool = True,
+    dest_root: Path | None = None,
+) -> dict[str, Any]:
+    """One-shot: mirror material queue tail to Yandex; no iCloud link required."""
+    sd = (state_dir or DEFAULT_STATE_DIR).resolve()
+    br = (backup_root or DEFAULT_BACKUP_ROOT).resolve()
+    dest = (dest_root or YANDEX_KDATA_ROOT).resolve()
+    manifest = load_manifest(sd / "manifest.jsonl")
+    items = build_local_queue_remainder_items(br, manifest)
+    log_path = sd / YANDEX_MIRROR_MANIFEST_LOG
+    copied = skipped = failed = 0
+    rows: list[dict[str, Any]] = []
+    planned_bytes = sum(int(i.get("size") or 0) for i in items)
+    for item in sorted(items, key=lambda r: int(r.get("size") or 0)):
+        key = str(item.get("key") or f"{item.get('volume')}:{item.get('rel')}")
+        status = mirror_failed_upload_to_yandex(
+            sd, item, dry_run=dry_run, dest_root=dest, backup_root=br
+        )
+        row = {
+            "time": utc_now(),
+            "key": key,
+            "status": status,
+            "size": item.get("size"),
+            "reason": item.get("reason"),
+            "src": item.get("path") or item.get("where"),
+            "mode": "local_queue",
+        }
+        rows.append(row)
+        if status in ("copied", "would_copy"):
+            copied += 1
+        elif status == "skipped_exists":
+            skipped += 1
+        else:
+            failed += 1
+            if stop_on_no_space and str(status).startswith("no_space"):
+                break
+    if not dry_run:
+        for row in rows:
+            append_manifest(log_path, row)
+    return {
+        "dest_root": str(dest),
+        "planned_files": len(items),
+        "planned_bytes": planned_bytes,
+        "copied": copied,
+        "skipped_exists": skipped,
+        "failed": failed,
+        "rows": rows,
+        "manifest_log": str(log_path),
+        "dry_run": dry_run,
+        "mode": "local_queue",
+    }
 
 
 def run_yandex_mirror_for_failed_uploads(
@@ -2611,7 +2871,13 @@ def dest_observation(dest: Path) -> tuple[bool, bool, bool]:
     partial = partial_for(dest)
     try:
         st = os.stat(dest)
-    except OSError:
+    except OSError as exc:
+        if getattr(exc, "errno", None) == 11:
+            try:
+                if dest.exists():
+                    return True, is_dataless(dest), partial.is_file()
+            except OSError:
+                pass
         try:
             return False, False, partial.is_file()
         except OSError:
@@ -2625,17 +2891,19 @@ def map_file_observation(
     present: dict[str, Path],
     partials: set[str],
 ) -> tuple[bool, bool, bool]:
-    """Fast map colouring: manifest stage + presence in backup index (no per-file stat)."""
+    """Manifest stage + backup index; stat dest when stage is not yet guaranteed."""
     if disk_key in partials:
         return False, False, True
-    if disk_key not in present:
+    path = present.get(disk_key)
+    if path is None:
         return False, False, False
     stage = str((row or {}).get("stage") or "")
     if stage == "guaranteed":
         return True, True, False
-    if stage == "uploaded":
-        return True, False, False
-    return True, False, False
+    exists, dataless, partial = dest_observation(path)
+    if partial:
+        return False, False, True
+    return exists, dataless, False
 
 
 def index_backup(root: Path) -> tuple[dict[str, Path], set[str]]:
@@ -4446,7 +4714,7 @@ def build_file_map_payload(
         )
         loc = storage.get(key)
         store_path = ""
-        if loc and str(loc.get("store")) == "yandex" and code != "g":
+        if loc and str(loc.get("store")) == "yandex":
             code = "y"
             store_path = str(loc.get("path") or "")
         add(volume, rel, size, code, store_path=store_path)
@@ -4481,7 +4749,7 @@ def build_file_map_payload(
         mk_key = mk or disk_key
         loc = storage.get(mk_key)
         store_path = ""
-        if loc and str(loc.get("store")) == "yandex" and code != "g":
+        if loc and str(loc.get("store")) == "yandex":
             code = "y"
             store_path = str(loc.get("path") or "")
         add(volume, display_rel, size, code, store_path=store_path)

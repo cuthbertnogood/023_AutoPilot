@@ -17,16 +17,21 @@ from icloud_offload_work import (  # noqa: E402
     FileEntry,
     QUARANTINE_LOCAL_DIR,
     UPLOAD_SHELF_DIR,
+    append_manifest,
     build_upload_failures_payload,
     build_destination_summary,
     build_yandex_anchors_payload,
+    load_manifest,
     record_storage_location,
     drop_mac_copies_outside_yandex,
     has_yandex_anchor,
     mirror_failed_upload_to_yandex,
+    promote_yandex_anchored,
     record_upload_failure,
     restore_quarantine_locals_to_backup,
+    build_local_queue_remainder_items,
     run_yandex_mirror_for_failed_uploads,
+    run_yandex_mirror_local_queue_remainder,
     skip_backup_copy_after_upload_failure,
     upload_failure_keys,
 )
@@ -69,6 +74,38 @@ def layout(monkeypatch):
 
 def _entry(vol: str, rel: str, size: int) -> FileEntry:
     return FileEntry(volume=vol, rel=rel, src=Path("/dev/null"), size=size)
+
+
+def test_promote_yandex_anchored_raises_guaranteed(layout):
+    state = layout["state"]
+    backup = layout["backup"]
+    yandex = layout["yandex"]
+    dest = yandex / "K-DATA-2" / "win.vdi"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(b"z" * 64)
+    key = "K-DATA-2:win.vdi"
+    mp = state / "manifest.jsonl"
+    append_manifest(
+        mp,
+        {
+            "key": key,
+            "volume": "K-DATA-2",
+            "rel": "win.vdi",
+            "size": 64,
+            "sha256": "abc",
+            "stage": "copied",
+        },
+    )
+    shelf = layout["shelf"]
+    shelf_file = shelf / "K-DATA-2" / "win.vdi"
+    shelf_file.parent.mkdir(parents=True, exist_ok=True)
+    shelf_file.write_bytes(b"z" * 64)
+    manifest = load_manifest(mp)
+    n = promote_yandex_anchored(state, backup, mp, manifest)
+    assert n == 1
+    manifest = load_manifest(mp)
+    assert manifest[key]["stage"] == "guaranteed"
+    assert not shelf_file.is_file()
 
 
 def test_mirror_skipped_exists_without_source(layout):
@@ -193,6 +230,84 @@ def test_run_mirror_skips_copy_when_link_down(layout, monkeypatch):
     assert summary["copied"] == 0
     assert summary["failed"] == 0
     assert summary["planned_files"] == 1
+
+
+def test_local_queue_remainder_skips_guaranteed_and_anchor(layout):
+    state = layout["state"]
+    backup = layout["backup"]
+    yandex = layout["yandex"]
+    mp = state / "manifest.jsonl"
+    gpath = backup / "K-DATA-2" / "done.bin"
+    gpath.parent.mkdir(parents=True, exist_ok=True)
+    gpath.write_bytes(b"g")
+    append_manifest(
+        mp,
+        {
+            "key": "K-DATA-2:done.bin",
+            "volume": "K-DATA-2",
+            "rel": "done.bin",
+            "size": 1,
+            "sha256": "a" * 64,
+            "stage": "guaranteed",
+        },
+    )
+    ydest = yandex / "K-DATA-2" / "anchored.bin"
+    ydest.parent.mkdir(parents=True, exist_ok=True)
+    ydest.write_bytes(b"z")
+    append_manifest(
+        mp,
+        {
+            "key": "K-DATA-2:anchored.bin",
+            "volume": "K-DATA-2",
+            "rel": "anchored.bin",
+            "size": 1,
+            "sha256": "b" * 64,
+            "stage": "copied",
+        },
+    )
+    record_storage_location(
+        state,
+        key="K-DATA-2:anchored.bin",
+        store="yandex",
+        path=str(ydest),
+        size=1,
+        note="test",
+    )
+    manifest = load_manifest(mp)
+    items = build_local_queue_remainder_items(backup, manifest)
+    keys = {i["key"] for i in items}
+    assert "K-DATA-2:done.bin" not in keys
+    assert "K-DATA-2:anchored.bin" not in keys
+
+
+def test_run_local_queue_remainder_mirrors_and_drops_backup(layout):
+    state = layout["state"]
+    backup = layout["backup"]
+    yandex = layout["yandex"]
+    mp = state / "manifest.jsonl"
+    bpath = backup / "K-DATA-2" / "tail.bin"
+    bpath.parent.mkdir(parents=True, exist_ok=True)
+    bpath.write_bytes(b"01234567")
+    append_manifest(
+        mp,
+        {
+            "key": "K-DATA-2:tail.bin",
+            "volume": "K-DATA-2",
+            "rel": "tail.bin",
+            "size": 8,
+            "sha256": "c" * 64,
+            "stage": "copied",
+        },
+    )
+    summary = run_yandex_mirror_local_queue_remainder(
+        state, backup, dest_root=yandex
+    )
+    assert summary["copied"] == 1
+    assert summary["failed"] == 0
+    assert has_yandex_anchor("K-DATA-2", "tail.bin", 8, dest_root=yandex)
+    assert not bpath.exists()
+    ypath = yandex / "K-DATA-2" / "tail.bin"
+    assert ypath.read_bytes() == b"01234567"
 
 
 def test_destination_summary_splits_icloud_and_yandex(layout):

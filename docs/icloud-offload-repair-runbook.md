@@ -87,6 +87,7 @@ python3 scripts/icloud_offload_repair_audit.py
 
 При старте `icloud_upload_worker.py` → `_initial_reclaim`:
 
+- `demote_false_guaranteed` / `promote_settled_copied` — журнал: снять `guaranteed`, если снова есть локальные байты; поднять `copied`/`uploaded` → `guaranteed`, если dest уже upload-settled (dataless). То же раз в ~45 с в цикле воркера. Карта на дашборде для неконечных стадий смотрит `dataless` на dest, не только `stage` в manifest.
 - `drop_sync_junk` — мусор из BACKUP;
 - `dirty_stale_packages` — «подтолкнул пакеты iCloud»;
 - `drop_large_backup_when_quarantined` — убрать дубликаты ≥100 МБ из BACKUP в `~/Library/Caches/023_AutoPilot/icloud/upload_shelf/` (или удалить только если полка уже держит тот же файл), если копия в `quarantine_local`;
@@ -108,6 +109,7 @@ python3 scripts/icloud_offload_repair_audit.py
 | `upload.stalled`, sockets=0, VPN `utun*` | bird без TCP (часто VPN) | `python3 scripts/icloud_offload_observe_snapshot.py` |
 | Очередь ГБ при малом `queue_files` | несколько огромных локалей | `/api/upload/failures` |
 | `copy` крупного файла после карантина | repull risk | `python3 scripts/icloud_offload_repair_audit.py` |
+| Оранжевые квадраты крупных файлов, в iCloud уже давно | manifest `copied`, dest dataless | дождаться воркера или `promote_settled_copied` (см. авто-починку) |
 | `отложен, мало места` в логе | < свободно − 15 ГБ | `disk_free_bytes` в API |
 | 11 items в failures, quarantine | ожидаемо для ≥100 МБ | `upload_failed.jsonl` |
 

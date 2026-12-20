@@ -32,6 +32,9 @@ from icloud_offload_work import (  # noqa: E402
     collect_material_upload_paths,
     copy_job_active,
     demote_false_guaranteed,
+    promote_evicted_junk_copied,
+    promote_settled_copied,
+    promote_yandex_anchored,
     dirty_stale_packages,
     disk_free_bytes,
     drop_sync_junk,
@@ -96,6 +99,7 @@ class UploadWorker:
         self._bytes_total = 0
         self._cached_paths: list[Path] | None = None
         self._last_conflict_scan = 0.0
+        self._last_manifest_heal_at = 0.0
 
     def log(self, msg: str) -> None:
         line = f"{datetime_now()} {utf8_text(msg)}"
@@ -276,7 +280,12 @@ class UploadWorker:
             return None
         key = f"{rel.parts[0]}:{Path(*rel.parts[1:]).as_posix()}"
         row = manifest.get(key) or {}
-        size = int(row.get("size") or path.stat().st_size)
+        try:
+            size = int(row.get("size") or path.stat().st_size)
+        except OSError:
+            size = int(row.get("size") or 0)
+        if size <= 0:
+            return None
         return entry_from_key(key, size)
 
     def _initial_reclaim(self) -> None:
@@ -292,6 +301,21 @@ class UploadWorker:
         )
         if demoted:
             self.log(f"manifest: снял ложный guaranteed (ещё локально): {demoted}")
+        yandex_up = promote_yandex_anchored(
+            self.state_dir, self.backup_root, self.manifest_path, manifest
+        )
+        if yandex_up:
+            self.log(f"manifest: якорь Яндекса → guaranteed: {yandex_up}")
+        junk_up = promote_evicted_junk_copied(
+            self.backup_root, self.manifest_path, manifest
+        )
+        if junk_up:
+            self.log(f"manifest: evicted junk → guaranteed: {junk_up}")
+        promoted = promote_settled_copied(
+            self.backup_root, self.manifest_path, manifest
+        )
+        if promoted:
+            self.log(f"manifest: поднял settled → guaranteed: {promoted}")
         dropped = drop_sync_junk(self.backup_root)
         if dropped:
             self.log(f"служебные файлы убрал из очереди iCloud: {dropped}")
@@ -339,6 +363,33 @@ class UploadWorker:
         resolve_all_conflicts(
             self.backup_root, strategy="newest", dry_run=not apply
         )
+
+    def _maybe_heal_manifest(self) -> None:
+        now = time.monotonic()
+        if now - self._last_manifest_heal_at < 45.0:
+            return
+        self._last_manifest_heal_at = now
+        manifest = load_manifest(self.manifest_path)
+        demoted = demote_false_guaranteed(
+            self.backup_root, self.manifest_path, manifest
+        )
+        if demoted:
+            self.log(f"manifest: снял ложный guaranteed (ещё локально): {demoted}")
+        yandex_up = promote_yandex_anchored(
+            self.state_dir, self.backup_root, self.manifest_path, manifest
+        )
+        if yandex_up:
+            self.log(f"manifest: якорь Яндекса → guaranteed: {yandex_up}")
+        junk_up = promote_evicted_junk_copied(
+            self.backup_root, self.manifest_path, manifest
+        )
+        if junk_up:
+            self.log(f"manifest: evicted junk → guaranteed: {junk_up}")
+        promoted = promote_settled_copied(
+            self.backup_root, self.manifest_path, manifest
+        )
+        if promoted:
+            self.log(f"manifest: поднял settled → guaranteed: {promoted}")
 
     def _maybe_batch_heal(self) -> None:
         view = bird_upload_view(probe_busy=True)
@@ -392,6 +443,7 @@ class UploadWorker:
         self._mirror_yandex_backlog()
 
         while not self._stop_check():
+            self._maybe_heal_manifest()
             manifest = load_manifest(self.manifest_path)
             paths = collect_material_upload_paths(self.backup_root, manifest)
             self._refresh_plan_meters(manifest, paths)
@@ -445,7 +497,11 @@ class UploadWorker:
                 ent = by_dest.get(path)
                 if ent:
                     promote_manifest_stage(
-                        self.manifest_path, ent, stage, manifest
+                        self.manifest_path,
+                        ent,
+                        stage,
+                        manifest,
+                        backup_root=self.backup_root,
                     )
                     if stage == "guaranteed":
                         with self._lock:

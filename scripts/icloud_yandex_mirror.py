@@ -19,6 +19,7 @@ from icloud_offload_work import (  # noqa: E402
     DEFAULT_STATE_DIR,
     YANDEX_KDATA_ROOT,
     run_yandex_mirror_for_failed_uploads,
+    run_yandex_mirror_local_queue_remainder,
 )
 
 
@@ -57,9 +58,19 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="не останавливаться на первом нехватке места на диске Mac",
     )
+    p.add_argument(
+        "--local-queue",
+        action="store_true",
+        help="разово: остаток очереди BACKUP (copied/uploaded с локальными байтами) → якорь Яндекса",
+    )
     args = p.parse_args(argv)
 
-    summary = run_yandex_mirror_for_failed_uploads(
+    run_fn = (
+        run_yandex_mirror_local_queue_remainder
+        if args.local_queue
+        else run_yandex_mirror_for_failed_uploads
+    )
+    summary = run_fn(
         args.state_dir,
         args.backup_root,
         dry_run=args.dry_run,

@@ -1,33 +1,33 @@
 {
-  "phase": "idle",
-  "message": "жду новые файлы от копирования",
-  "activity": "смотрю, что уже в iCloud",
+  "phase": "done",
+  "message": "очередь локальной папки пуста, копирование не идёт",
+  "activity": "",
   "paused": false,
   "copy_job_active": true,
   "progress": {
-    "queue_files": 9,
-    "queue_bytes": 15987963,
+    "queue_files": 0,
+    "queue_bytes": 0,
     "bytes_total": 229667642593,
     "dataless_bytes": 274176207157
   },
   "forecast": {
     "ssd": {
-      "remain_bytes": 46347034,
-      "bps": 215324.4,
-      "eta_s": 132904.9
+      "remain_bytes": 30359071,
+      "bps": 250156.5,
+      "eta_s": 121.4
     },
     "local_queue": {
-      "files": 9,
-      "bytes": 15987963
+      "files": 0,
+      "bytes": 0
     },
     "upload": {
-      "remain_bytes": 15987963,
+      "remain_bytes": 0,
       "target_bytes": 201040951861,
       "bps": null,
-      "eta_s": null
+      "eta_s": 0.0
     },
     "wall": {
-      "eta_s": 132904.9
+      "eta_s": 121.4
     }
   },
   "destination": {
@@ -49,75 +49,28 @@
   "upload": {
     "busy": false,
     "stalled": false,
-    "idle_s": 516.2,
-    "queue_files": 9,
-    "queue_bytes": 15987963,
+    "idle_s": 286.4,
+    "queue_files": 0,
+    "queue_bytes": 0,
     "bps": null,
     "eta_s": null,
-    "checked_at": "2026-12-21T18:50:49.875766+00:00"
+    "checked_at": "2026-12-21T19:32:48.741216+00:00"
   },
   "icloud": {
     "ok": true,
     "detail": "свободно 1.55 TB",
-    "checked_at": "2026-12-21T18:50:49.875766+00:00",
-    "queue_files": 9,
-    "queue_bytes": 15987963,
-    "logical_bytes": 253461299934,
-    "local_bytes": 22872064
+    "checked_at": "2026-12-21T19:32:48.741216+00:00",
+    "queue_files": 0,
+    "queue_bytes": 0,
+    "logical_bytes": 253416091435,
+    "local_bytes": 9662464
   },
-  "disk_free_bytes": 73397415936,
+  "disk_free_bytes": 73634480128,
   "current_file": "",
   "backup_root": "/Users/cuthbert/Library/Mobile Documents/com~apple~CloudDocs/BACKUP_V2",
-  "pid": 80449,
+  "pid": 63039,
   "log": [
-    "05:28:35 пайплайн заливки запущен",
-    "05:35:14 manifest: поднял settled → guaranteed: 15",
-    "06:45:31 batch: таймаут staging, возвращаю K-DATA/GDrive_cuthbert/Disk LIEBERT/images/katalog/Kontrol/273188_Add_MicrofacePHM_Powerface_Rus.pdf",
-    "07:01:40 batch: таймаут staging, возвращаю K-DATA/GDrive_cuthbert/Disk LIEBERT/images/katalog/Kontrol/271589_Matrix_Superchiller2000MicrofaceE_HiromaticGE_eng.pdf",
-    "07:17:54 batch: таймаут staging, возвращаю K-DATA/GDrive_cuthbert/WORK/Disk LIEBERT/images/katalog/Kontrol/271589_Matrix_Superchiller2000MicrofaceE_HiromaticGE_eng.pdf",
-    "07:34:08 batch: таймаут staging, возвращаю K-DATA/GDrive_cuthbert/Disk LIEBERT/images/katalog/HIMOD/272767_Himod S_M - C_SMeng.pdf",
-    "07:50:22 batch: таймаут staging, возвращаю K-DATA/GDrive_cuthbert/WORK/Disk LIEBERT/images/katalog/HIMOD/272767_Himod S_M - C_SMeng.pdf",
-    "08:06:32 batch: таймаут staging, возвращаю K-DATA/GDrive_cuthbert/Disk LIEBERT/images/katalog/Kontrol/273702_iCom_Hw_Networking_SM_Rus.pdf",
-    "08:22:45 batch: таймаут staging, возвращаю K-DATA/GDrive_cuthbert/Disk LIEBERT/images/katalog/Kontrol/272985_Powerface_HiromaticE_eng.pdf",
-    "08:35:08 batch: таймаут staging, возвращаю K-DATA/GDrive_cuthbert/Disk LIEBERT/images/katalog/Kontrol/272189_MicrofaceE_HiromaticGE_HPAC_eng.pdf",
-    "08:51:01 batch: таймаут staging, возвращаю K-DATA/GDrive_cuthbert/Disk LIEBERT/images/katalog/HIMOD/272938_Himod S_M_PMeng.pdf",
-    "09:07:44 batch: таймаут staging, возвращаю K-DATA/GDrive_cuthbert/WORK/Disk LIEBERT/images/katalog/HIMOD/272938_Himod S_M_PMeng.pdf",
-    "09:23:54 batch: таймаут staging, возвращаю K-DATA/GDrive_cuthbert/Disk LIEBERT/images/katalog/HIMOD/272762_Himod S_M - AWFDH_SMeng.pdf",
-    "09:36:08 batch: таймаут staging, возвращаю K-DATA/GDrive_cuthbert/WORK/Disk LIEBERT/images/katalog/HIMOD/272762_Himod S_M - AWFDH_SMeng.pdf",
-    "09:52:22 batch: таймаут staging, возвращаю K-DATA/GDrive_cuthbert/Disk LIEBERT/Knurr/01_998_334_0_ EN_DE.pdf",
-    "09:57:28 batch: таймаут staging, возвращаю K-DATA/GDrive_cuthbert/WORK/Disk LIEBERT/Knurr/01_998_334_0_ EN_DE.pdf",
-    "10:13:38 batch: таймаут staging, возвращаю K-DATA/GDrive_cuthbert/Disk LIEBERT/images/katalog/Kontrol/271589_Microface_Hiromatic4Matrix_Rus.pdf",
-    "10:13:40 на Mac ещё 15 файлов из пачки",
-    "10:13:40 yandex: skipped_exists K-DATA/GDrive_cuthbert/Disk LIEBERT/images/katalog/Kontrol/271589_Microface_Hiromatic4Matrix_Rus.pdf",
-    "10:13:40 полка: K-DATA/GDrive_cuthbert/Disk LIEBERT/images/katalog/Kontrol/271589_Microface_Hiromatic4Matrix_Rus.pdf → вне iCloud",
-    "10:13:40 yandex: skipped_exists K-DATA/GDrive_cuthbert/Disk LIEBERT/Knurr/01_998_334_0_ EN_DE.pdf",
-    "10:13:40 полка: K-DATA/GDrive_cuthbert/Disk LIEBERT/Knurr/01_998_334_0_ EN_DE.pdf → вне iCloud",
-    "10:13:40 yandex: skipped_exists K-DATA/GDrive_cuthbert/WORK/Disk LIEBERT/Knurr/01_998_334_0_ EN_DE.pdf",
-    "10:13:40 полка: K-DATA/GDrive_cuthbert/WORK/Disk LIEBERT/Knurr/01_998_334_0_ EN_DE.pdf → вне iCloud",
-    "10:13:40 yandex: skipped_exists K-DATA/GDrive_cuthbert/WORK/Disk LIEBERT/images/katalog/HIMOD/272762_Himod S_M - AWFDH_SMeng.pdf",
-    "10:13:40 полка: K-DATA/GDrive_cuthbert/WORK/Disk LIEBERT/images/katalog/HIMOD/272762_Himod S_M - AWFDH_SMeng.pdf → вне iCloud",
-    "10:13:40 yandex: skipped_exists K-DATA/GDrive_cuthbert/Disk LIEBERT/images/katalog/HIMOD/272762_Himod S_M - AWFDH_SMeng.pdf",
-    "10:13:40 полка: K-DATA/GDrive_cuthbert/Disk LIEBERT/images/katalog/HIMOD/272762_Himod S_M - AWFDH_SMeng.pdf → вне iCloud",
-    "10:13:40 yandex: skipped_exists K-DATA/GDrive_cuthbert/Disk LIEBERT/images/katalog/HIMOD/272938_Himod S_M_PMeng.pdf",
-    "10:13:40 полка: K-DATA/GDrive_cuthbert/Disk LIEBERT/images/katalog/HIMOD/272938_Himod S_M_PMeng.pdf → вне iCloud",
-    "10:13:40 yandex: skipped_exists K-DATA/GDrive_cuthbert/WORK/Disk LIEBERT/images/katalog/HIMOD/272938_Himod S_M_PMeng.pdf",
-    "10:13:40 полка: K-DATA/GDrive_cuthbert/WORK/Disk LIEBERT/images/katalog/HIMOD/272938_Himod S_M_PMeng.pdf → вне iCloud",
-    "10:13:40 yandex: skipped_exists K-DATA/GDrive_cuthbert/Disk LIEBERT/images/katalog/Kontrol/272189_MicrofaceE_HiromaticGE_HPAC_eng.pdf",
-    "10:13:40 полка: K-DATA/GDrive_cuthbert/Disk LIEBERT/images/katalog/Kontrol/272189_MicrofaceE_HiromaticGE_HPAC_eng.pdf → вне iCloud",
-    "10:13:40 yandex: skipped_exists K-DATA/GDrive_cuthbert/Disk LIEBERT/images/katalog/Kontrol/272985_Powerface_HiromaticE_eng.pdf",
-    "10:13:40 полка: K-DATA/GDrive_cuthbert/Disk LIEBERT/images/katalog/Kontrol/272985_Powerface_HiromaticE_eng.pdf → вне iCloud",
-    "10:13:40 yandex: skipped_exists K-DATA/GDrive_cuthbert/Disk LIEBERT/images/katalog/Kontrol/273702_iCom_Hw_Networking_SM_Rus.pdf",
-    "10:13:40 полка: K-DATA/GDrive_cuthbert/Disk LIEBERT/images/katalog/Kontrol/273702_iCom_Hw_Networking_SM_Rus.pdf → вне iCloud",
-    "10:13:40 yandex: skipped_exists K-DATA/GDrive_cuthbert/Disk LIEBERT/images/katalog/HIMOD/272767_Himod S_M - C_SMeng.pdf",
-    "10:13:40 полка: K-DATA/GDrive_cuthbert/Disk LIEBERT/images/katalog/HIMOD/272767_Himod S_M - C_SMeng.pdf → вне iCloud",
-    "10:13:40 yandex: skipped_exists K-DATA/GDrive_cuthbert/WORK/Disk LIEBERT/images/katalog/HIMOD/272767_Himod S_M - C_SMeng.pdf",
-    "10:13:40 полка: K-DATA/GDrive_cuthbert/WORK/Disk LIEBERT/images/katalog/HIMOD/272767_Himod S_M - C_SMeng.pdf → вне iCloud",
-    "10:13:40 yandex: skipped_exists K-DATA/GDrive_cuthbert/WORK/Disk LIEBERT/images/katalog/Kontrol/271589_Matrix_Superchiller2000MicrofaceE_HiromaticGE_eng.pdf",
-    "10:13:40 полка: K-DATA/GDrive_cuthbert/WORK/Disk LIEBERT/images/katalog/Kontrol/271589_Matrix_Superchiller2000MicrofaceE_HiromaticGE_eng.pdf → вне iCloud",
-    "10:13:40 yandex: skipped_exists K-DATA/GDrive_cuthbert/Disk LIEBERT/images/katalog/Kontrol/271589_Matrix_Superchiller2000MicrofaceE_HiromaticGE_eng.pdf",
-    "10:13:40 полка: K-DATA/GDrive_cuthbert/Disk LIEBERT/images/katalog/Kontrol/271589_Matrix_Superchiller2000MicrofaceE_HiromaticGE_eng.pdf → вне iCloud",
-    "10:13:40 yandex: skipped_exists K-DATA/GDrive_cuthbert/Disk LIEBERT/images/katalog/Kontrol/273188_Add_MicrofacePHM_Powerface_Rus.pdf",
-    "10:13:40 полка: K-DATA/GDrive_cuthbert/Disk LIEBERT/images/katalog/Kontrol/273188_Add_MicrofacePHM_Powerface_Rus.pdf → вне iCloud"
+    "22:29:01 пайплайн заливки запущен"
   ],
-  "updated_at": "2026-12-21T18:51:02.637515+00:00"
+  "updated_at": "2026-12-21T19:33:51.124285+00:00"
 }

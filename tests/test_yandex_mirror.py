@@ -24,10 +24,13 @@ from icloud_offload_work import (  # noqa: E402
     build_upload_failures_payload,
     build_destination_summary,
     build_yandex_anchors_payload,
+    collect_material_upload_paths,
+    demote_false_guaranteed,
     load_manifest,
     record_storage_location,
     drop_mac_copies_outside_yandex,
     has_yandex_anchor,
+    heal_locals_via_offload_batch,
     mirror_failed_upload_to_yandex,
     promote_yandex_anchored,
     record_upload_failure,
@@ -161,6 +164,121 @@ def test_skip_backup_after_upload_failure_record(layout):
     assert skip_backup_copy_after_upload_failure(
         state, entry, layout["backup"], {}
     )
+
+
+def test_promote_yandex_drops_local_when_already_guaranteed(layout):
+    state = layout["state"]
+    backup = layout["backup"]
+    yandex = layout["yandex"]
+    rel_ssd = (
+        "GDrive_cuthbert/WORK/Disk LIEBERT/images/katalog/Kontrol/"
+        "273188_Add_MicrofacePHM&Powerface_Rus.pdf"
+    )
+    rel_cloud = rel_ssd.replace("PHM&Powerface", "PHM_Powerface")
+    ypath = yandex / "K-DATA" / rel_cloud
+    ypath.parent.mkdir(parents=True, exist_ok=True)
+    ypath.write_bytes(b"x" * 100)
+    bpath = backup / "K-DATA" / rel_cloud
+    bpath.parent.mkdir(parents=True, exist_ok=True)
+    bpath.write_bytes(b"x" * 100)
+    key = f"K-DATA:{rel_ssd}"
+    mp = state / "manifest.jsonl"
+    append_manifest(
+        mp,
+        {
+            "key": key,
+            "volume": "K-DATA",
+            "rel": rel_ssd,
+            "size": 100,
+            "sha256": "abc",
+            "stage": "guaranteed",
+        },
+    )
+    manifest = load_manifest(mp)
+    n = promote_yandex_anchored(state, backup, mp, manifest)
+    assert n == 0
+    assert not bpath.is_file()
+
+
+def test_demote_false_guaranteed_skips_yandex_anchor(layout):
+    backup = layout["backup"]
+    yandex = layout["yandex"]
+    rel_ssd = "docs/report&A.pdf"
+    rel_cloud = "docs/report_A.pdf"
+    ypath = yandex / "K-DATA" / rel_cloud
+    ypath.parent.mkdir(parents=True, exist_ok=True)
+    ypath.write_bytes(b"z" * 10)
+    bpath = backup / "K-DATA" / rel_cloud
+    bpath.parent.mkdir(parents=True, exist_ok=True)
+    bpath.write_bytes(b"z" * 10)
+    key = f"K-DATA:{rel_ssd}"
+    mp = layout["state"] / "manifest.jsonl"
+    append_manifest(
+        mp,
+        {
+            "key": key,
+            "volume": "K-DATA",
+            "rel": rel_ssd,
+            "size": 10,
+            "sha256": "abc",
+            "stage": "guaranteed",
+        },
+    )
+    manifest = load_manifest(mp)
+    demoted = demote_false_guaranteed(backup, mp, manifest)
+    assert demoted == 0
+    assert manifest[key]["stage"] == "guaranteed"
+
+
+def test_collect_material_skips_yandex_only_local(layout):
+    backup = layout["backup"]
+    yandex = layout["yandex"]
+    rel_ssd = "pack/file&1.bin"
+    rel_cloud = "pack/file_1.bin"
+    ypath = yandex / "K-DATA" / rel_cloud
+    ypath.parent.mkdir(parents=True, exist_ok=True)
+    ypath.write_bytes(b"0123456789")
+    bpath = backup / "K-DATA" / rel_cloud
+    bpath.parent.mkdir(parents=True, exist_ok=True)
+    bpath.write_bytes(b"0123456789")
+    key = f"K-DATA:{rel_ssd}"
+    mp = layout["state"] / "manifest.jsonl"
+    append_manifest(
+        mp,
+        {
+            "key": key,
+            "volume": "K-DATA",
+            "rel": rel_ssd,
+            "size": 10,
+            "sha256": "abc",
+            "stage": "guaranteed",
+        },
+    )
+    manifest = load_manifest(mp)
+    paths = collect_material_upload_paths(backup, manifest)
+    assert bpath not in paths
+
+
+def test_heal_locals_skips_yandex_anchor(layout, monkeypatch):
+    backup = layout["backup"]
+    yandex = layout["yandex"]
+    rel_cloud = "GDrive_cuthbert/Disk LIEBERT/k.pdf"
+    ypath = yandex / "K-DATA" / rel_cloud
+    ypath.parent.mkdir(parents=True, exist_ok=True)
+    ypath.write_bytes(b"x" * 50)
+    bpath = backup / "K-DATA" / rel_cloud
+    bpath.parent.mkdir(parents=True, exist_ok=True)
+    bpath.write_bytes(b"x" * 50)
+    monkeypatch.setattr(
+        "icloud_offload_work.OFFLOAD_BATCH_DIR",
+        layout["state"] / "batch",
+        raising=False,
+    )
+    healed = heal_locals_via_offload_batch(
+        backup, state_dir=layout["state"], max_bytes=1_000_000
+    )
+    assert healed == 0
+    assert bpath.is_file()
 
 
 def test_has_yandex_anchor_matches_cloud_sanitized_name(layout):

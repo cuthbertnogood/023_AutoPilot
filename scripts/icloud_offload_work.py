@@ -1162,6 +1162,16 @@ def heal_locals_via_offload_batch(
                 size = int(st.st_size)
             if size >= max_bytes:
                 continue
+            try:
+                rel = target.relative_to(base)
+            except ValueError:
+                continue
+            parts = rel.parts
+            if len(parts) >= 2:
+                vol = parts[0]
+                disk_rel = Path(*parts[1:]).as_posix()
+                if has_yandex_anchor(vol, disk_rel, size):
+                    continue
             sized.append((size, target))
     sized.sort(key=lambda item: item[0])
     promoted = 0
@@ -1761,7 +1771,13 @@ def demote_false_guaranteed(
         if ":" not in key:
             continue
         vol, rel = key.split(":", 1)
-        path = backup_root / vol / rel
+        size = int(row.get("size") or 0)
+        if has_yandex_anchor(vol, rel, size):
+            continue
+        ent = entry_from_key(key, size)
+        if ent is None:
+            continue
+        path = locate_dest(ent, backup_root)
         if not path.is_file() or not has_local_bytes(path):
             continue
         nr = dict(row)
@@ -1783,7 +1799,7 @@ def promote_yandex_anchored(
     fixed = 0
     for key, row in list(manifest.items()):
         stage = str(row.get("stage") or "")
-        if stage == "guaranteed" or not row.get("sha256") or ":" not in key:
+        if not row.get("sha256") or ":" not in key:
             continue
         vol, rel = key.split(":", 1)
         size = int(row.get("size") or 0)
@@ -1794,6 +1810,8 @@ def promote_yandex_anchored(
             continue
         drop_mac_copies_outside_yandex(vol, rel, backup_root, size=size)
         remove_upload_failure_key(state_dir, vol, rel)
+        if stage == "guaranteed":
+            continue
         before = stage
         promote_manifest_stage(
             manifest_path,
@@ -1955,6 +1973,12 @@ def collect_material_upload_paths(
         if row is None:
             continue
         if is_sync_junk(path.name):
+            continue
+        try:
+            size = int(row.get("size") or path.stat().st_size)
+        except OSError:
+            continue
+        if has_yandex_anchor(volume, src_rel, size):
             continue
         try:
             exists, dataless, _partial = dest_observation(path)
@@ -2222,11 +2246,12 @@ def drop_mac_copies_outside_yandex(
     size: int = 0,
 ) -> None:
     """Remove BACKUP / shelf / quarantine copies after a Yandex anchor (Kingston untouched)."""
-    safe = sanitize_backup_relpath(rel)
-    backup_path = backup_root / volume / Path(safe)
+    cloud_rel = inventory_cloud_relpath(rel)
     for path in (
-        backup_path,
+        backup_root / volume / Path(cloud_rel),
+        UPLOAD_SHELF_DIR / volume / Path(cloud_rel),
         UPLOAD_SHELF_DIR / volume / rel,
+        QUARANTINE_LOCAL_DIR / volume / Path(cloud_rel),
         QUARANTINE_LOCAL_DIR / volume / rel,
     ):
         try:
@@ -4903,6 +4928,16 @@ def wall_forecast_eta(
     return max(candidates) if candidates else None
 
 
+def copy_eta_seconds(copy_remain: int, copy_rate: dict[str, Any]) -> float | None:
+    """SSD-stage ETA from credited remain_bytes and measured bps (not raw meter eta)."""
+    if copy_remain <= 0:
+        return 0.0
+    bps = copy_rate.get("bps")
+    if bps is not None and float(bps) > 0:
+        return round(copy_remain / float(bps), 1)
+    return copy_rate.get("eta_s")
+
+
 def build_forecast(
     *,
     bytes_total: int,
@@ -4918,10 +4953,8 @@ def build_forecast(
     icloud_plan = max(0, bytes_total - max(0, yandex_reserved_bytes))
     upload_remain = max(0, icloud_plan - dataless_bytes)
     queue_bytes = max(0, bytes_done - dataless_bytes - partial_progress)
-    copy_eta = copy_rate.get("eta_s")
+    copy_eta = copy_eta_seconds(copy_remain, copy_rate)
     upload_eta = upload_rate.get("eta_s")
-    if copy_remain <= 0:
-        copy_eta = 0.0
     if upload_remain <= 0:
         upload_eta = 0.0
     elif upload_rate.get("bps") is None:
@@ -5244,11 +5277,15 @@ class OffloadController:
         progress["queue_files"] = int(walk_q.get("files") or 0)
         progress["queue_bytes"] = int(walk_q.get("bytes") or 0)
         rate = self._rate_view()
-        if int(progress.get("bytes_total") or 0) > 0 and int(
-            progress.get("bytes_done") or 0
-        ) >= int(progress.get("bytes_total") or 0):
+        copy_remain = max(
+            0,
+            int(progress.get("bytes_total") or 0)
+            - int(progress.get("bytes_done") or 0),
+        )
+        fixed_eta = copy_eta_seconds(copy_remain, rate)
+        if fixed_eta is not None:
             rate = dict(rate)
-            rate["eta_s"] = 0.0
+            rate["eta_s"] = fixed_eta
         draft = {
             "phase": self._phase,
             "message": self._message,

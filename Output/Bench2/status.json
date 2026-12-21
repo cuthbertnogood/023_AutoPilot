@@ -33,13 +33,13 @@
     ]
   },
   "batch": {
-    "index": 5,
+    "index": 7,
     "total": 21,
     "clips_in_batch": 5,
-    "chunk_name": "bench2_run1_104_chunk05of21.mp4"
+    "chunk_name": "bench2_run1_104_chunk07of21.mp4"
   },
-  "activity": "mini-merge 5/21",
-  "updated_at": "20261221T233810Z",
-  "updated_at_unix": 1797896290.2510562,
+  "activity": "mini-merge 7/21",
+  "updated_at": "20261221T233930Z",
+  "updated_at_unix": 1797896370.457723,
   "runner_pid": 5327
 }

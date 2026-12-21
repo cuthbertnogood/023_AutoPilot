@@ -2088,6 +2088,36 @@ def yandex_dest_path(
     return root / volume / rel
 
 
+def _yandex_dest_path_candidates(
+    volume: str,
+    rel: str,
+    *,
+    dest_root: Path | None = None,
+) -> list[Path]:
+    """SSD rel may contain &/+; Yandex and iCloud use inventory_cloud_relpath."""
+    root = (dest_root or YANDEX_KDATA_ROOT).resolve()
+    out: list[Path] = []
+    seen: set[str] = set()
+    for r in (rel, inventory_cloud_relpath(rel)):
+        if r in seen:
+            continue
+        seen.add(r)
+        out.append(root / volume / r)
+    return out
+
+
+def _yandex_path_is_anchor(path: Path, size: int) -> bool:
+    try:
+        if path.is_file():
+            st = path.stat().st_size
+            return size <= 0 or st == size
+        if path.is_dir() and enclosing_package(path) is not None:
+            return size > 0
+    except OSError:
+        return False
+    return False
+
+
 def has_yandex_anchor(
     volume: str,
     rel: str,
@@ -2095,15 +2125,9 @@ def has_yandex_anchor(
     *,
     dest_root: Path | None = None,
 ) -> bool:
-    dest = yandex_dest_path(volume, rel, dest_root=dest_root)
-    try:
-        if dest.is_file():
-            st = dest.stat().st_size
-            return size <= 0 or st == size
-        if dest.is_dir() and enclosing_package(dest) is not None:
-            return size > 0
-    except OSError:
-        return False
+    for dest in _yandex_dest_path_candidates(volume, rel, dest_root=dest_root):
+        if _yandex_path_is_anchor(dest, size):
+            return True
     return False
 
 
@@ -2285,36 +2309,30 @@ def mirror_failed_upload_to_yandex(
     size = int(item.get("size") or 0)
     hint = str(item.get("where") or item.get("path") or "") or None
     dest_root = (dest_root or YANDEX_KDATA_ROOT).resolve()
-    dest = yandex_dest_path(volume, rel, dest_root=dest_root)
+    dest_candidates = _yandex_dest_path_candidates(volume, rel, dest_root=dest_root)
     key = f"{volume}:{rel}"
     note = str(item.get("reason") or "icloud upload not verified")
     br = (backup_root or DEFAULT_BACKUP_ROOT).resolve()
 
-    if dest.is_file() or dest.is_dir():
+    for dest in dest_candidates:
+        if not _yandex_path_is_anchor(dest, size):
+            continue
         try:
-            if dest.is_file():
-                dest_size = dest.stat().st_size
-                if size <= 0:
-                    size = dest_size
-                matched = dest_size == size
-            else:
-                matched = dest.is_dir() and size > 0
-            if matched:
-                if not dry_run:
-                    record_storage_location(
-                        state_dir,
-                        key=key,
-                        store="yandex",
-                        path=str(dest),
-                        size=size,
-                        note=note,
-                    )
-                    drop_mac_copies_outside_yandex(
-                        volume, rel, br, size=size
-                    )
-                return "skipped_exists"
+            if dest.is_file() and size <= 0:
+                size = dest.stat().st_size
         except OSError:
-            pass
+            continue
+        if not dry_run:
+            record_storage_location(
+                state_dir,
+                key=key,
+                store="yandex",
+                path=str(dest),
+                size=size,
+                note=note,
+            )
+            drop_mac_copies_outside_yandex(volume, rel, br, size=size)
+        return "skipped_exists"
     src = yandex_mirror_pick_source(
         volume, rel, size, hint=hint, backup_root=backup_root
     )
@@ -2331,6 +2349,7 @@ def mirror_failed_upload_to_yandex(
     need = size + YANDEX_MIRROR_HEADROOM_BYTES
     if free < need:
         return f"no_space_need_{size}_free_{free}"
+    dest = dest_candidates[-1]
     try:
         if src.is_dir():
             _copy_tree_to_yandex_dest(src, dest)

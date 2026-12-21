@@ -163,6 +163,24 @@ def test_skip_backup_after_upload_failure_record(layout):
     )
 
 
+def test_has_yandex_anchor_matches_cloud_sanitized_name(layout):
+    yandex = layout["yandex"]
+    rel_cloud = (
+        "GDrive_cuthbert/Disk LIEBERT/images/katalog/Kontrol/"
+        "273188_Add_MicrofacePHM_Powerface_Rus.pdf"
+    )
+    rel_ssd = rel_cloud.replace("PHM_Powerface", "PHM&Powerface")
+    dest = yandex / "K-DATA" / rel_cloud
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(b"x" * 524954)
+    assert not (yandex / "K-DATA" / rel_ssd).exists()
+    assert has_yandex_anchor("K-DATA", rel_ssd, 524954, dest_root=yandex)
+    entry = _entry("K-DATA", rel_ssd, 524954)
+    assert skip_backup_copy_after_upload_failure(
+        layout["state"], entry, layout["backup"], {}
+    )
+
+
 def test_restore_quarantine_skips_failed_keys(layout):
     backup = layout["backup"]
     state = layout["state"]

@@ -501,6 +501,32 @@ class ScanSummary:
     skipped_other: int = 0
 
 
+def scan_plan_totals(files: Iterable[FileEntry]) -> tuple[int, int]:
+    """Unique plan keys — scan rows may repeat the same volume:rel."""
+    by_key: dict[str, int] = {}
+    for entry in files:
+        key = entry.key
+        size = int(entry.size)
+        prev = by_key.get(key)
+        if prev is None or size > prev:
+            by_key[key] = size
+    return len(by_key), sum(by_key.values())
+
+
+def apply_scan_plan_totals_to_progress(
+    progress: dict[str, Any], files: Iterable[FileEntry]
+) -> dict[str, Any]:
+    plan_files, plan_bytes = scan_plan_totals(files)
+    if plan_files <= 0:
+        return progress
+    out = dict(progress)
+    out["files_total"] = plan_files
+    out["bytes_total"] = plan_bytes
+    out["files_done"] = min(int(out.get("files_done") or 0), plan_files)
+    out["bytes_done"] = min(int(out.get("bytes_done") or 0), plan_bytes)
+    return out
+
+
 def sanitize_backup_relpath(rel: str) -> str:
     if not rel:
         return rel
@@ -1882,15 +1908,17 @@ def promote_settled_copied(
         if not row.get("sha256") or ":" not in key:
             continue
         vol, rel = key.split(":", 1)
-        path = present.get(disk_rel_key(vol, rel))
-        if path is None:
-            path = backup_root / vol / rel
-            if not path.is_file():
-                continue
-        if not upload_settled(path):
-            continue
         ent = entry_from_key(key, int(row.get("size") or 0))
         if ent is None:
+            continue
+        path = present.get(disk_rel_key(vol, rel))
+        if path is None:
+            path = locate_dest(ent, backup_root)
+        if not path.exists():
+            path = backup_root / vol / rel
+        if not path.exists():
+            continue
+        if not upload_settled(path):
             continue
         before = str((manifest.get(key) or {}).get("stage") or "")
         promote_manifest_stage(
@@ -5252,7 +5280,10 @@ class OffloadController:
             }
         elif self._scan_live:
             scan_payload = {"live": dict(self._scan_live)}
-        bytes_total = int(self._progress.get("bytes_total") or 0)
+        if self._scan and self._scan.files:
+            _plan_files, bytes_total = scan_plan_totals(self._scan.files)
+        else:
+            bytes_total = int(self._progress.get("bytes_total") or 0)
         dataless_for_dest = int(self._plan_dataless_bytes)
         upload_st = load_status_file(self.state_dir / "upload_status.json")
         if upload_st:
@@ -5274,6 +5305,8 @@ class OffloadController:
             backup_root=self.backup_root,
             inventory_keys=scan_keys,
         )
+        if self._scan and self._scan.files:
+            progress = apply_scan_plan_totals_to_progress(progress, self._scan.files)
         progress["queue_files"] = int(walk_q.get("files") or 0)
         progress["queue_bytes"] = int(walk_q.get("bytes") or 0)
         rate = self._rate_view()
@@ -5946,11 +5979,13 @@ class OffloadController:
         with self._lock:
             self._scan = scan
             self._scan_live = None
-            self._progress["files_total"] = len(scan.files)
-            self._progress["bytes_total"] = sum(e.size for e in scan.files)
+            plan_files, plan_bytes = scan_plan_totals(scan.files)
+            self._progress["files_total"] = plan_files
+            self._progress["bytes_total"] = plan_bytes
         self.log(
-            f"сканирование готово: {len(scan.files)} файлов, "
-            f"{self._progress['bytes_total'] / 1e9:.2f} GB"
+            f"сканирование готово: {plan_files} файлов "
+            f"({len(scan.files)} строк inventory), "
+            f"{plan_bytes / 1e9:.2f} GB"
         )
         try:
             write_inventory(self.inventory_path, scan.files)
@@ -6119,8 +6154,9 @@ class OffloadController:
         with self._lock:
             self._scan = scan
             self._scan_live = None
-            self._progress["files_total"] = len(scan.files)
-            self._progress["bytes_total"] = sum(e.size for e in scan.files)
+            plan_files, plan_bytes = scan_plan_totals(scan.files)
+            self._progress["files_total"] = plan_files
+            self._progress["bytes_total"] = plan_bytes
             self._ready_for_copy = True
         try:
             write_inventory(self.inventory_path, scan.files)
@@ -6128,8 +6164,9 @@ class OffloadController:
         except (OSError, UnicodeEncodeError) as exc:
             self.log(f"inventory: {exc}")
         self.log(
-            f"сканирование после очистки: {len(scan.files)} файлов, "
-            f"{self._progress['bytes_total'] / 1e9:.2f} GB"
+            f"сканирование после очистки: {plan_files} файлов "
+            f"({len(scan.files)} строк inventory), "
+            f"{plan_bytes / 1e9:.2f} GB"
         )
 
     def _rollback_cleanup_rw(self, mounted: list[Path]) -> None:

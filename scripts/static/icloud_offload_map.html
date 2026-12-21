@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Карта выгрузки K-DATA → iCloud</title>
+  <style>
+    :root { --bg: #0f1419; --card: #1a2332; --text: #e7ecf3; --muted: #8b9cb3; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text);
+      margin: 0; padding: 1.5rem; line-height: 1.45;
+    }
+    h1 { font-size: 1.35rem; margin: 0 0 .25rem; }
+    .sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 1rem; }
+    .card { background: var(--card); border-radius: 10px; padding: 1rem; border: 1px solid #2a3548; max-width: 120rem; }
+    .phase { font-size: .95rem; margin: 0 0 .75rem; padding: .55rem .7rem; background: #121a27; border-radius: 8px; }
+    .phase .k { color: var(--muted); font-size: .72rem; }
+    .legend { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-size: .75rem; color: var(--muted); margin: .4rem 0 .6rem; }
+    .legend span { display: inline-flex; align-items: center; gap: .35rem; }
+    .swatch { width: 10px; height: 10px; border-radius: 1px; display: inline-block; }
+    .bm-group { margin: .35rem 0 .7rem; }
+    .bm-grid { display: flex; flex-wrap: wrap; gap: 1px; }
+    .bm-grid i {
+      display: block; width: 8px; height: 8px; background: #4a5768; border-radius: 1px;
+    }
+    .bm-grid i:hover, .bm-grid i.now { outline: 1px solid #fff; z-index: 1; position: relative; }
+    .bm-band { margin: 0 0 .55rem; }
+    .bm-sub { font-size: .72rem; color: var(--muted); margin: .2rem 0 .15rem; }
+    .bm-group > details > summary { display: block; cursor: pointer; list-style: none; font-size: .78rem; color: var(--muted); }
+    .bm-group > details > summary::-webkit-details-marker { display: none; }
+    .counts { display: flex; flex-wrap: wrap; gap: .5rem; margin: .4rem 0 .2rem; }
+    .counts div {
+      background: #121a27; border-radius: 8px; padding: .4rem .6rem;
+      min-width: min(7rem, 100%); flex: 1 1 7rem;
+    }
+    .counts .k { color: var(--muted); font-size: .72rem; }
+    .counts .v { font-size: .95rem; font-weight: 650; }
+    .counts .sum { min-width: min(11rem, 100%); }
+    .path { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: .65rem 0 .35rem; font-size: .78rem; }
+    .path .step { background: #121a27; border-radius: 8px; padding: .45rem .6rem; flex: 1 1 16rem; max-width: min(22rem, 100%); }
+    .path .step b { display: block; font-size: .82rem; }
+    .path .step .hint { display: block; color: var(--muted); margin-top: .28rem; line-height: 1.35; overflow-wrap: anywhere; }
+    .path .arrow { color: var(--muted); }
+    #tip {
+      position: fixed; pointer-events: none; z-index: 50; display: none;
+      background: #111827; border: 1px solid #334155; color: #e7ecf3;
+      font-size: .75rem; padding: .35rem .5rem; border-radius: 6px;
+      max-width: min(32rem, calc(100vw - 16px)); overflow-wrap: break-word; white-space: pre-wrap;
+    }
+    .err { color: #f56565; font-size: .85rem; }
+    a { color: #3d8bfd; }
+    code { font-size: .85em; }
+  </style>
+</head>
+<body>
+  <h1>Карта файлов — диски и iCloud</h1>
+  <p class="sub">Квадрат = один файл на Kingston. Данные из <code>map.json</code> в этом репозитории; сводка без путей — <a href="status.json">status.json</a>. Очередь уменьшается, план закрыт (зелёный + розовый) растёт.</p>
+  <div id="phaseBanner" class="phase" hidden><div class="k">Снимок выгрузки</div><div id="phaseText">—</div></div>
+  <div class="card">
+    <div class="counts" id="mapSummary"></div>
+    <div class="path" id="mapPath"></div>
+    <p class="sub" id="mapExtra" style="margin:.15rem 0 .45rem">Фиолетовый «в iCloud без сверки хеша»: файл в папке iCloud, хеш с Kingston не сверялся.</p>
+    <div class="counts" id="mapCounts"></div>
+    <div class="legend" id="mapLegend"></div>
+    <div id="mapNote" class="sub"></div>
+    <div id="map"></div>
+    <p id="loadErr" class="err"></p>
+  </div>
+  <script>
+    const ST = {
+      d: ["#4a5768", "на диске"],
+      p: ["#3d8bfd", "копируется"],
+      c: ["#f5a524", "скопировано"],
+      u: ["#5dade2", "в облаке, копия ещё на Mac"],
+      g: ["#3dd68c", "проверено, гарантированно в iCloud"],
+      x: ["#af7ac5", "в iCloud без сверки хеша"],
+      y: ["#ff4d8d", "облачный якорь (Яндекс)"],
+    };
+    const fmtBytes = (n) => {
+      if (n == null || isNaN(n)) return "—";
+      const u = ["B", "KB", "MB", "GB", "TB"];
+      let i = 0, v = n;
+      while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+      return v.toFixed(i > 1 ? 2 : 0) + " " + u[i];
+    };
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" })[c]);
+    const escBreak = (s) => esc(s).replaceAll("/", "/\u200b");
+    const softBreak = (s) => String(s ?? "").replaceAll("/", "/\u200b");
+    const SIZE_EDGES = [
+      [10 * 1024 ** 3, "10 ГБ и больше"],
+      [1024 ** 3, "1–10 ГБ"],
+      [100 * 1024 ** 2, "100 МБ – 1 ГБ"],
+      [10 * 1024 ** 2, "10–100 МБ"],
+      [1024 ** 2, "1–10 МБ"],
+      [0, "до 1 МБ"],
+    ];
+    document.getElementById("mapLegend").innerHTML = Object.entries(ST).map(([k, v]) =>
+      `<span><i class="swatch" style="background:${v[0]}"></i>${v[1]}</span>`
+    ).join("");
+    const tip = document.createElement("div");
+    tip.id = "tip";
+    document.body.appendChild(tip);
+
+    function sizeBands(blocks) {
+      const buckets = SIZE_EDGES.map(([min, label]) => ({ min, label, blocks: [] }));
+      for (const b of blocks) {
+        const size = Number(b[1]) || 0;
+        for (const bucket of buckets) {
+          if (size >= bucket.min) { bucket.blocks.push(b); break; }
+        }
+      }
+      for (const bucket of buckets) {
+        bucket.blocks.sort((a, c) => (Number(c[1]) || 0) - (Number(a[1]) || 0) || String(a[0]).localeCompare(String(c[0]), "ru"));
+      }
+      return buckets.filter(bucket => bucket.blocks.length);
+    }
+    function tallyBits(blocks) {
+      const tally = {};
+      for (const b of blocks) tally[b[2]] = (tally[b[2]] || 0) + 1;
+      return ["d", "p", "c", "u", "g", "x", "y"].filter(k => tally[k]).map(k => `${ST[k][1]} ${tally[k]}`).join(" · ");
+    }
+    function groupTitle(g) {
+      return `${g.volume} / ${g.folder} — ${g.files} · ${fmtBytes(g.bytes)} · ${tallyBits(g.blocks || [])}`;
+    }
+    function bandTitle(band) {
+      const bytes = band.blocks.reduce((s, b) => s + (Number(b[1]) || 0), 0);
+      return `${band.label} — ${band.blocks.length} · ${fmtBytes(bytes)} · ${tallyBits(band.blocks)}`;
+    }
+    function layoutGroups(groups) {
+      return (groups || []).map(g => ({ g, bands: sizeBands(g.blocks || []) }));
+    }
+    function paintMap(data) {
+      const note = document.getElementById("mapNote");
+      const root = document.getElementById("map");
+      if (!data || !data.ready) {
+        note.textContent = data && data.scanning ? "Идёт сканирование — карта появится по окончании." : "Нет списка файлов.";
+        root.innerHTML = "";
+        document.getElementById("mapSummary").innerHTML = "";
+        document.getElementById("mapPath").innerHTML = "";
+        return;
+      }
+      note.textContent = data.scanning ? "Идёт новое сканирование, показан прошлый список." : "";
+      const counts = data.counts || {};
+      const cf = (k) => (counts[k] || {}).files || 0;
+      const cb = (k) => (counts[k] || {}).bytes || 0;
+      const planFiles = cf("g") + cf("y");
+      const planBytes = cb("g") + cb("y");
+      document.getElementById("mapSummary").innerHTML = [
+        ["Очередь", "ещё только на SSD", cf("d"), cb("d")],
+        ["План закрыт", "iCloud (g) + якорь Яндекса (y)", planFiles, planBytes],
+        ["iCloud", "локальная копия снята (g)", cf("g"), cb("g")],
+        ["Яндекс", "облачный якорь (y)", cf("y"), cb("y")],
+      ].map(([title, hint, files, bytes]) =>
+        `<div class="sum"><div class="k">${title}</div><div class="v">${files}</div><div class="k">${hint}<br>${fmtBytes(bytes)}</div></div>`
+      ).join("");
+      const steps = [
+        ["d", "1. На диске", "/Volumes/K-DATA/… · /Volumes/K-DATA-2/…"],
+        ["p", "2. Копируется", "кэш partial на Mac"],
+        ["c", "3. На Mac", "BACKUP в локальной папке iCloud"],
+        ["u", "4. В облаке", "BACKUP — копия ещё на Mac"],
+        ["g", "5. В iCloud", "dataless, байты на Mac сняты"],
+        ["y", "Якорь", "Yandex.Disk.localized/BACKUP/k-data/…"],
+      ];
+      document.getElementById("mapPath").innerHTML = steps.map((s, i) => {
+        const box = `<div class="step" style="border-top:3px solid ${ST[s[0]][0]}"><b>${s[1]}</b>${cf(s[0])} · ${fmtBytes(cb(s[0]))}<span class="hint">${s[2]}</span></div>`;
+        return i ? `<span class="arrow">→</span>${box}` : box;
+      }).join("");
+      document.getElementById("mapCounts").innerHTML = ["d", "c", "u", "g", "y", "x"].map(k => {
+        const c = counts[k] || {};
+        return `<div><div class="k">${ST[k][1]}</div><div class="v">${c.files || 0}</div><div class="k">${fmtBytes(c.bytes || 0)}</div></div>`;
+      }).join("");
+      const layout = layoutGroups(data.groups);
+      root.innerHTML = layout.map(item => {
+        const bands = item.bands.map(band => {
+          const cells = band.blocks.map(b => {
+            const key = item.g.volume + ":" + b[0];
+            const cur = data.current && key === data.current ? " now" : "";
+            const isY = b[2] === "y";
+            const loc = isY && b[3] ? ` data-loc="${esc(b[3])}"` : "";
+            const cloudIdx = isY ? 4 : 3;
+            const cloud = b[cloudIdx] && b[cloudIdx] !== b[0] ? String(b[cloudIdx]) : "";
+            const cloudAttr = cloud ? ` data-cloud="${esc(cloud)}"` : "";
+            return `<i class="${cur.trim()}" style="background:${(ST[b[2]] || ST.d)[0]}" data-st="${b[2]}" data-n="${esc(b[0])}" data-s="${b[1]}" data-k="${esc(key)}"${loc}${cloudAttr}></i>`;
+          }).join("");
+          return `<div class="bm-band"><div class="bm-sub">${escBreak(bandTitle(band))}</div><div class="bm-grid">${cells}</div></div>`;
+        }).join("");
+        const gkey = item.g.volume + "/" + item.g.folder;
+        return `<div class="bm-group"><details open data-gkey="${esc(gkey)}"><summary class="bm-head">${escBreak(groupTitle(item.g))}</summary>${bands}</details></div>`;
+      }).join("");
+      root.querySelectorAll(".bm-grid i").forEach(el => {
+        el.addEventListener("mouseenter", () => {
+          tip.style.display = "block";
+          let t = `SSD: ${el.dataset.n} · ${fmtBytes(Number(el.dataset.s))} · ${ST[el.dataset.st][1]}`;
+          if (el.dataset.cloud) t += `\nоблако: ${el.dataset.cloud}`;
+          if (el.dataset.loc) t += `\nяндекс: ${el.dataset.loc}`;
+          tip.textContent = softBreak(t);
+        });
+        el.addEventListener("mousemove", ev => {
+          const pad = 8, w = tip.offsetWidth || 0, h = tip.offsetHeight || 0;
+          tip.style.left = Math.max(pad, Math.min(ev.clientX + 14, window.innerWidth - w - pad)) + "px";
+          tip.style.top = Math.max(pad, Math.min(ev.clientY + 14, window.innerHeight - h - pad)) + "px";
+        });
+        el.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+      });
+    }
+
+    fetch("status.json").then(r => r.ok ? r.json() : null).then(s => {
+      if (!s) return;
+      const phase = (s.copy && s.copy.phase) || s.phase || "";
+      const msg = (s.copy && s.copy.message) || s.message || "";
+      const at = s.updated_at ? ` · ${s.updated_at}` : "";
+      document.getElementById("phaseText").textContent = `${phase}: ${msg}${at}`;
+      document.getElementById("phaseBanner").hidden = false;
+    }).catch(() => {});
+
+    fetch("map.json").then(r => {
+      if (!r.ok) throw new Error(r.statusText);
+      return r.json();
+    }).then(paintMap).catch(e => {
+      document.getElementById("loadErr").textContent =
+        "Не удалось загрузить map.json: " + e + ". Откройте страницу через HTTP (см. README): двойной клик по файлу блокирует fetch.";
+    });
+  </script>
+</body>
+</html>

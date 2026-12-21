@@ -11,8 +11,10 @@ from icloud_offload_work import (  # noqa: E402
     ScanSummary,
     _scan_files_on_volume,
     _scan_packages_on_volume,
+    apply_scan_plan_totals_to_progress,
     copy_package_and_verify,
     dest_matches_entry,
+    scan_plan_totals,
     sha256_tree,
 )
 
@@ -84,3 +86,22 @@ def test_copy_package_roundtrip(tmp_path: Path) -> None:
     assert dest.is_dir()
     assert dest_matches_entry(dest, entry)
     assert sha256_tree(dest) == digest
+
+
+def test_scan_plan_totals_dedupes_inventory_keys() -> None:
+    rows = [
+        FileEntry("K", "a.bin", Path("/x"), 100),
+        FileEntry("K", "a.bin", Path("/x"), 100),
+        FileEntry("K", "b.bin", Path("/x"), 5),
+    ]
+    files, bytes_total = scan_plan_totals(rows)
+    assert files == 2
+    assert bytes_total == 105
+    progress = apply_scan_plan_totals_to_progress(
+        {"files_done": 99, "bytes_done": 999, "files_total": 3, "bytes_total": 205},
+        rows,
+    )
+    assert progress["files_total"] == 2
+    assert progress["files_done"] == 2
+    assert progress["bytes_total"] == 105
+    assert progress["bytes_done"] == 105

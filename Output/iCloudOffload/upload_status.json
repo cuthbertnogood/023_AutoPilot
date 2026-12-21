@@ -3,18 +3,18 @@
   "message": "очередь локальной папки пуста, копирование не идёт",
   "activity": "",
   "paused": false,
-  "copy_job_active": true,
+  "copy_job_active": false,
   "progress": {
     "queue_files": 0,
     "queue_bytes": 0,
     "bytes_total": 229667642593,
-    "dataless_bytes": 274176207157
+    "dataless_bytes": 274205225169
   },
   "forecast": {
     "ssd": {
-      "remain_bytes": 30359071,
-      "bps": 250156.5,
-      "eta_s": 121.4
+      "remain_bytes": 1341059,
+      "bps": 283633.1,
+      "eta_s": 4.7
     },
     "local_queue": {
       "files": 0,
@@ -27,7 +27,7 @@
       "eta_s": 0.0
     },
     "wall": {
-      "eta_s": 121.4
+      "eta_s": 4.7
     }
   },
   "destination": {
@@ -49,28 +49,29 @@
   "upload": {
     "busy": false,
     "stalled": false,
-    "idle_s": 286.4,
+    "idle_s": 125.7,
     "queue_files": 0,
     "queue_bytes": 0,
     "bps": null,
     "eta_s": null,
-    "checked_at": "2026-12-21T19:32:48.741216+00:00"
+    "checked_at": "2026-12-21T20:03:01.847449+00:00"
   },
   "icloud": {
     "ok": true,
     "detail": "свободно 1.55 TB",
-    "checked_at": "2026-12-21T19:32:48.741216+00:00",
+    "checked_at": "2026-12-21T20:03:01.847449+00:00",
     "queue_files": 0,
     "queue_bytes": 0,
     "logical_bytes": 253416091435,
     "local_bytes": 9662464
   },
-  "disk_free_bytes": 73634480128,
+  "disk_free_bytes": 73203937280,
   "current_file": "",
   "backup_root": "/Users/cuthbert/Library/Mobile Documents/com~apple~CloudDocs/BACKUP_V2",
-  "pid": 63039,
+  "pid": 73406,
   "log": [
-    "22:29:01 пайплайн заливки запущен"
+    "22:57:09 пайплайн заливки запущен",
+    "23:01:16 manifest: поднял settled → guaranteed: 13"
   ],
-  "updated_at": "2026-12-21T19:33:51.124285+00:00"
+  "updated_at": "2026-12-21T20:03:02.771324+00:00"
 }

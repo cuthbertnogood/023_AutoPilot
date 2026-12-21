@@ -16,6 +16,8 @@ from json_utf8 import dumps as json_dumps
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_STATE_DIR = ROOT / "Output" / "iCloudOffload"
+MAP_VIEWER_SRC = ROOT / "scripts" / "static" / "icloud_offload_map.html"
+MAP_INDEX_SRC = ROOT / "scripts" / "static" / "icloud_offload_status_index.html"
 DEFAULT_REPO = Path(
     os.environ.get(
         "ICLOUD_STATUS_REPO",
@@ -204,6 +206,20 @@ def _commit_message(snapshot: dict[str, Any]) -> str:
     return phase
 
 
+def _sync_map_viewer_files(repo_root: Path) -> list[str]:
+    """Copy standalone map UI into status repo (same look as offload dashboard)."""
+    synced: list[str] = []
+    for src, name in ((MAP_VIEWER_SRC, "map.html"), (MAP_INDEX_SRC, "index.html")):
+        if not src.is_file():
+            continue
+        dest = repo_root / name
+        text = src.read_text(encoding="utf-8")
+        if not dest.is_file() or dest.read_text(encoding="utf-8") != text:
+            dest.write_text(text, encoding="utf-8")
+        synced.append(name)
+    return synced
+
+
 def publish_snapshot(
     snapshot: dict[str, Any],
     *,
@@ -240,6 +256,9 @@ def publish_snapshot(
         )
         map_tmp.replace(map_path)
         paths.append("map.json")
+        paths.extend(_sync_map_viewer_files(root))
+    else:
+        paths.extend(_sync_map_viewer_files(root))
 
     env = os.environ.copy()
     msg = _commit_message(snapshot)

@@ -52,6 +52,7 @@
   .step-name.staging { color: var(--warn); }
   .step-name.ffmpeg { color: var(--ffmpeg); }
   .step-name.mp4_merge { color: var(--merge); }
+  .step-name.publish { color: var(--ok); }
   .step-meta { color: var(--muted); font-variant-numeric: tabular-nums; }
   .bar {
     height: 10px; background: var(--line); border-radius: 5px; overflow: hidden;
@@ -63,6 +64,7 @@
   .bar.staging > i { background: var(--warn); }
   .bar.ffmpeg > i { background: var(--ffmpeg); }
   .bar.mp4_merge > i { background: var(--merge); }
+  .bar.publish > i { background: var(--ok); }
   .compare {
     display: grid; grid-template-columns: 1fr 1fr; gap: .75rem;
   }
@@ -139,6 +141,32 @@
   .host-chart canvas.live-spark {
     display: block; width: 100%; height: 140px; border-radius: 4px; background: #0f1419;
   }
+  .run-timeline {
+    display: flex; flex-wrap: wrap; gap: .35rem .5rem; margin-bottom: .65rem;
+    font-size: .72rem; color: var(--muted);
+  }
+  .run-timeline .chip {
+    padding: .2rem .45rem; border-radius: 6px; border: 1px solid var(--line);
+    background: #15202b;
+  }
+  .run-timeline .chip.active { border-color: var(--accent); color: var(--text); }
+  .run-timeline .chip.done { border-color: #27ae60; color: #7dcea0; }
+  .run-timeline .arrow { opacity: .45; user-select: none; }
+  table.clips { width: 100%; border-collapse: collapse; font-size: .72rem; margin-top: .45rem; }
+  table.clips th, table.clips td {
+    text-align: left; padding: .22rem .4rem; border-bottom: 1px solid var(--line);
+    font-variant-numeric: tabular-nums;
+  }
+  table.clips th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--panel); }
+  table.clips td.num { text-align: right; white-space: nowrap; }
+  table.clips td.name { max-width: 11rem; overflow: hidden; text-overflow: ellipsis; }
+  table.clips tr.cur td { background: #243044; }
+  table.clips tr.copied td.name { color: #b8e6c8; }
+  table.clips td.clip-ok { color: var(--ok); text-align: center; width: 1.6rem; font-weight: 700; }
+  #panel-clips { width: 50%; max-width: 50%; min-width: min(100%, 20rem); }
+  @media (max-width: 800px) { #panel-clips { width: 100%; max-width: 100%; } }
+  .clips-wrap { max-height: 16rem; overflow: auto; border: 1px solid var(--line); border-radius: 6px; }
+  .clips-summary { font-size: .78rem; color: var(--muted); margin-bottom: .35rem; }
 </style>
 </head>
 <body>
@@ -172,14 +200,20 @@
     <div class="live-warn" id="live-warn" hidden></div>
   </div>
   <div class="cards" id="cards"></div>
+  <div class="panel" id="panel-clips">
+    <h2>Входные клипы</h2>
+    <div class="clips-summary" id="clips-summary">—</div>
+    <div class="clips-wrap" id="clips-table-wrap"></div>
+  </div>
   <div class="panel">
     <div class="step-head" style="margin-bottom:.5rem">
       <h2 style="margin:0">Прогресс</h2>
       <span class="step-meta" id="total-elapsed">суммарно: —</span>
     </div>
+    <div class="run-timeline" id="run-timeline" hidden></div>
     <div class="step" id="step-stage">
       <div class="step-head">
-        <span class="step-name staging">Stage SD → SSD</span>
+        <span class="step-name staging">Stage SD → кэш</span>
         <span class="step-meta" id="meta-stage">—</span>
       </div>
       <div class="bar staging"><i id="bar-stage"></i></div>
@@ -201,6 +235,14 @@
         <div class="bar mp4_merge"><i id="bar-merge"></i></div>
       </div>
     </div>
+    <div class="step" id="step-publish">
+      <div class="step-head">
+        <span class="step-name publish">Публикация на SSD</span>
+        <span class="step-meta" id="meta-publish">—</span>
+      </div>
+      <div class="bar publish"><i id="bar-publish"></i></div>
+      <div class="detail" id="detail-publish"></div>
+    </div>
   </div>
   <div class="panel">
     <h2>Нагрузка хоста (CPU · RAM · диск)</h2>
@@ -217,6 +259,12 @@
   </div>
   <div class="panel">
     <h2>Сравнение merge</h2>
+    <table class="host" id="merge-sizes">
+      <thead><tr>
+        <th></th><th class="num">Размер файла</th><th class="num">Δ к входу</th><th class="num">Время</th><th class="num">Скорость</th>
+      </tr></thead>
+      <tbody id="merge-sizes-rows"></tbody>
+    </table>
     <div class="compare" id="compare"></div>
   </div>
   <div class="note" id="note"></div>
@@ -228,6 +276,7 @@ const PHASE_RU = {
   staging: "копирование с SD",
   ffmpeg: "ffmpeg concat",
   mp4_merge: "mp4_merge",
+  publish: "публикация на SSD",
   done: "готово",
   error: "ошибка",
 };
@@ -239,8 +288,110 @@ const PHASE_CHART_ID = {
   mp4_merge: "mp4_merge",
 };
 
-const liveHostSeries = { stage: [], ffmpeg: [], mp4_merge: [] };
+const liveHostSeries = { stage: [], ffmpeg: [], mp4_merge: [], stage_ffmpeg: [], stage_mp4_merge: [] };
 let liveHostSession = null;
+
+function mergeOrder(st) {
+  const first = st?.first === "mp4_merge" ? "mp4_merge" : "ffmpeg";
+  return first === "ffmpeg" ? ["ffmpeg", "mp4_merge"] : ["mp4_merge", "ffmpeg"];
+}
+
+function stageLiveKey(st) {
+  if (st?.restage_each && st.phase === "staging") {
+    const t = st.restage_for || st.stage?.for_tool;
+    if (t === "ffmpeg" || t === "mp4_merge") return "stage_" + t;
+  }
+  return "stage";
+}
+
+function activeChartId(st) {
+  if (!st?.phase) return null;
+  if (st.phase === "staging") return stageLiveKey(st);
+  return PHASE_CHART_ID[st.phase] || null;
+}
+
+function hostPhaseRows(st) {
+  if (st?.restage_each) {
+    const [a, b] = mergeOrder(st);
+    return [
+      ["stage_" + a, "Stage SD → кэш (" + a + ")"],
+      [a, a === "ffmpeg" ? "ffmpeg · -c copy" : "mp4_merge"],
+      ["stage_" + b, "Stage SD → кэш (" + b + ")"],
+      [b, b === "ffmpeg" ? "ffmpeg · -c copy" : "mp4_merge"],
+    ];
+  }
+  return [
+    ["stage", "Stage SD → кэш"],
+    ["ffmpeg", "ffmpeg · -c copy"],
+    ["mp4_merge", "mp4_merge"],
+  ];
+}
+
+function toolProgressPct(tool, bytesTotal) {
+  if (!tool) return 0;
+  const state = tool.state || "pending";
+  if (state === "done") return 100;
+  if (state === "pending") return 0;
+  if (state === "running") {
+    if (tool.pct != null) return Math.min(99, Number(tool.pct));
+    if (bytesTotal && tool.out_bytes != null) {
+      return Math.min(99, (Number(tool.out_bytes) / bytesTotal) * 100);
+    }
+    return 0;
+  }
+  return 0;
+}
+
+function stageProgressPct(st) {
+  const phase = st?.phase || "idle";
+  const stage = st?.stage || {};
+  if (phase === "staging") {
+    return stage.n ? (stage.i / stage.n) * 100 : 0;
+  }
+  if (st?.stage_skipped) return 0;
+  if (!st?.restage_each) {
+    return phase !== "idle" && phase !== "restarting" ? 100 : 0;
+  }
+  const [first, second] = mergeOrder(st);
+  const t1 = st[first]?.state;
+  const t2 = st[second]?.state;
+  if (t1 === "done" && t2 === "done") return 100;
+  if (t1 === "done" && (phase === second || t2 === "running" || t2 === "done")) return 100;
+  if (t1 === "running" || t1 === "done") return 100;
+  return 0;
+}
+
+function renderRunTimeline(st) {
+  const el = document.getElementById("run-timeline");
+  if (!el) return;
+  if (!st?.restage_each) {
+    el.hidden = true;
+    return;
+  }
+  el.hidden = false;
+  const [a, b] = mergeOrder(st);
+  const sa = st[a]?.state || "pending";
+  const sb = st[b]?.state || "pending";
+  const chips = [
+    {
+      label: "SD перед " + a,
+      active: st.phase === "staging" && (st.restage_for === a || st.stage?.for_tool === a),
+      done: sa !== "pending",
+    },
+    { label: a, active: st.phase === a, done: sa === "done" },
+    {
+      label: "SD перед " + b,
+      active: st.phase === "staging" && (st.restage_for === b || st.stage?.for_tool === b),
+      done: sb !== "pending",
+    },
+    { label: b, active: st.phase === b, done: sb === "done" },
+  ];
+  el.innerHTML = chips.map((c, i) => {
+    const cls = "chip" + (c.active ? " active" : "") + (c.done ? " done" : "");
+    const arrow = i < chips.length - 1 ? '<span class="arrow">→</span>' : "";
+    return `<span class="${cls}">${esc(c.label)}</span>${arrow}`;
+  }).join("");
+}
 
 function mapHostSeriesRow(p) {
   return {
@@ -256,13 +407,16 @@ function recordLiveHost(st) {
   if (st?.paused) return;
   if (st.bench_session && st.bench_session !== liveHostSession) {
     liveHostSession = st.bench_session;
-    liveHostSeries.stage = [];
-    liveHostSeries.ffmpeg = [];
-    liveHostSeries.mp4_merge = [];
+    Object.keys(liveHostSeries).forEach(k => { liveHostSeries[k] = []; });
   }
   const hl = st?.host_live;
   if (hl?.phase && Array.isArray(hl.series) && hl.series.length) {
-    liveHostSeries[hl.phase] = hl.series.map(mapHostSeriesRow);
+    const mapped = hl.series.map(mapHostSeriesRow);
+    liveHostSeries[hl.phase] = mapped;
+    if (hl.phase === "stage" && st?.restage_each) {
+      const sk = stageLiveKey(st);
+      if (sk !== "stage") liveHostSeries[sk] = mapped;
+    }
     return;
   }
   if (!st?.host || !st?.phase) return;
@@ -347,6 +501,29 @@ function fmtGb(b) {
   return (b / 1e9).toFixed(2) + " GB";
 }
 
+function fmtBytes(b) {
+  if (b == null || Number.isNaN(b)) return "—";
+  const n = Number(b);
+  if (!n) return "0 B";
+  if (n >= 1e9) return (n / 1e9).toFixed(2) + " GB";
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + " MB";
+  if (n >= 1e3) return (n / 1e3).toFixed(0) + " KB";
+  return n + " B";
+}
+
+function fmtBytesDelta(delta, base) {
+  if (delta == null || Number.isNaN(delta) || !base) return "—";
+  const sign = delta >= 0 ? "+" : "";
+  const pct = (delta / base) * 100;
+  return `${sign}${fmtBytes(delta)} (${sign}${pct.toFixed(2)}%)`;
+}
+
+function inputPayload(st, res) {
+  const live = st?.input;
+  if (live?.clip_files?.length || live?.bytes) return live;
+  return res?.input || live || {};
+}
+
 function fmtMbS(v) {
   if (v == null) return "—";
   return Number(v).toFixed(1) + " MB/s";
@@ -374,7 +551,11 @@ function fallbackActivity(st) {
   const ph = st.phase;
   if (ph === "staging" && st.stage) {
     const s = st.stage;
-    return `Копирование с SD: ${s.i || 0}/${s.n || "?"}${s.current_name ? " · " + s.current_name : ""}`;
+    const prefix = st.restage_for
+      ? `SD перед ${st.restage_for}: `
+      : (st.restage_each ? "SD (restage): " : "");
+    return prefix + `копирование ${s.i || 0}/${s.n || "?"}` +
+      (s.current_name ? " · " + s.current_name : "");
   }
   if (ph === "ffmpeg" && st.ffmpeg?.state === "running") {
     const f = st.ffmpeg;
@@ -385,6 +566,15 @@ function fallbackActivity(st) {
     const m = st.mp4_merge;
     return ["mp4_merge", m.pct != null ? m.pct.toFixed(0) + "%" : null, m.elapsed_s != null ? Math.round(m.elapsed_s) + " с" : null]
       .filter(Boolean).join(" · ");
+  }
+  if (ph === "publish" && st.publish?.state === "running") {
+    const p = st.publish;
+    return [
+      `SSD (${p.tool || "merge"})`,
+      p.pct != null ? p.pct.toFixed(0) + "%" : null,
+      p.elapsed_s != null ? Math.round(p.elapsed_s) + " с" : null,
+      p.MB_s != null ? fmtMbS(p.MB_s) : null,
+    ].filter(Boolean).join(" · ");
   }
   return PHASE_RU[ph] || ph || "—";
 }
@@ -467,9 +657,64 @@ function renderLiveNow(st, live) {
   }
 }
 
+function clipStageStatus(st, idx, total) {
+  const ph = st?.phase;
+  const stage = st?.stage || {};
+  const doneBlk = st?.stage_done || {};
+  const si = Number(stage.i ?? doneBlk.i ?? 0);
+  const n = Number(stage.n ?? doneBlk.n ?? total) || total;
+  if (ph === "staging") {
+    if (idx < si) return "done";
+    if (idx === si) return "current";
+    return "pending";
+  }
+  if (ph === "restarting" || ph === "idle") return "pending";
+  if (["ffmpeg", "mp4_merge", "publish", "done"].includes(ph)) {
+    return idx < n ? "done" : "pending";
+  }
+  return idx < si ? "done" : "pending";
+}
+
+function renderClipSizes(st, res) {
+  const inp = inputPayload(st, res);
+  const files = inp.clip_files;
+  const clipsN = inp.clips ?? st?.clips_total ?? files?.length ?? "—";
+  const bytes = st?.bytes_total ?? inp.bytes ?? 0;
+  const sumEl = document.getElementById("clips-summary");
+  const wrap = document.getElementById("clips-table-wrap");
+  if (!sumEl || !wrap) return;
+
+  const range = inp.first && inp.last && inp.first !== inp.last
+    ? ` · ${inp.first} … ${inp.last}`
+    : (inp.first ? ` · ${inp.first}` : "");
+  sumEl.textContent = `${clipsN} клипов · сумма ${fmtGb(bytes)}${range}`;
+
+  if (!files?.length) {
+    wrap.innerHTML = `<div class="detail" style="padding:.5rem">Нет списка по файлам — перезапустите бенч (данные пишутся в status/results).</div>`;
+    return;
+  }
+
+  const rows = files.map((c, i) => {
+    const stFlag = clipStageStatus(st, i, files.length);
+    const cls = [stFlag === "current" ? "cur" : "", stFlag === "done" ? "copied" : ""]
+      .filter(Boolean).join(" ");
+    const mark = stFlag === "done" ? "✓" : "";
+    return `<tr${cls ? ` class="${cls}"` : ""}>` +
+      `<td class="clip-ok" title="${stFlag === "done" ? "скопирован" : ""}">${mark}</td>` +
+      `<td class="num">${i + 1}</td>` +
+      `<td class="name" title="${esc(c.name)}">${esc(c.name)}</td>` +
+      `<td class="num">${fmtBytes(c.bytes)}</td>` +
+      `</tr>`;
+  }).join("");
+  wrap.innerHTML =
+    `<table class="clips"><thead><tr>` +
+    `<th class="clip-ok"></th><th class="num">#</th><th>Файл</th><th class="num">Размер</th>` +
+    `</tr></thead><tbody>${rows}</tbody></table>`;
+}
+
 function renderCards(st, res) {
   const sum = st?.result_summary;
-  const inp = st?.input || res?.input || {};
+  const inp = inputPayload(st, res);
   const clips = inp.clips ?? st?.clips_total ?? res?.input?.clips ?? "—";
   const bytes = st?.bytes_total ?? inp.bytes ?? res?.input?.bytes ?? 0;
   const phase = st?.phase ?? "idle";
@@ -485,7 +730,7 @@ function renderCards(st, res) {
     ["Клипов", clips],
     ["Объём", fmtGb(bytes)],
     ["Суммарно", fmtDuration(totalS)],
-    ["SD → SSD", sdCopy != null ? fmtMbS(sdCopy) : (st?.stage_skipped ? "reuse" : "—")],
+    ["SD → кэш", sdCopy != null ? fmtMbS(sdCopy) : (st?.stage_skipped ? "reuse" : "—")],
     ["Фаза", PHASE_RU[phase] || phase],
     ["Победитель", phase === "done" ? winner : "—"],
     ["Ускорение", speedup != null && phase === "done" ? speedup + "×" : "—"],
@@ -495,11 +740,12 @@ function renderCards(st, res) {
     `<div class="k">${esc(k)}</div><div class="v${k === "Фаза" ? " phase " + esc(phase) : ""}">${esc(v)}</div></div>`
   ).join("");
 
+  const pathHint = benchPathHint(st);
   const sub = st?.updated_at
-    ? `run ${inp.run ?? "?"} · ${inp.camera ?? "Front"} · обновлено ${st.updated_at}`
+    ? `run ${inp.run ?? "?"} · ${inp.camera ?? "Front"} · обновлено ${st.updated_at}${pathHint}`
     : res?.collected_at
-      ? `последний замер ${res.collected_at} (idle)`
-      : "нет данных — запустите бенч с --open";
+      ? `последний замер ${res.collected_at} (idle)${pathHint}`
+      : "нет данных — запустите бенч с --open · пути: paths.json";
   document.getElementById("subtitle").textContent = sub;
   const te = document.getElementById("total-elapsed");
   if (te) {
@@ -517,9 +763,20 @@ function renderProgress(st) {
   const stage = st.stage || {};
   const ff = st.ffmpeg || {};
   const mg = st.mp4_merge || {};
+  const pub = st.publish || {};
   const total = st.bytes_total || 1;
 
-  const stagePct = stage.n ? (stage.i / stage.n) * 100 : (phase === "staging" ? 0 : phase !== "idle" ? 100 : 0);
+  const stageNameEl = document.querySelector("#step-stage .step-name");
+  if (stageNameEl) {
+    let lbl = "Stage SD → кэш";
+    if (st.restage_each) {
+      const t = st.restage_for || stage.for_tool;
+      lbl = t ? `Stage SD → кэш (перед ${t})` : "Stage SD → кэш (SD перед каждым merge)";
+    }
+    stageNameEl.textContent = lbl;
+  }
+
+  const stagePct = stageProgressPct(st);
   document.getElementById("bar-stage").style.width = pct(stagePct) + "%";
   const stageAvg = stage.copy_mb_s_avg ?? stage.MB_s;
   const stageClip = stage.copy_mb_s_clip;
@@ -534,20 +791,59 @@ function renderProgress(st) {
       (stage.ssd_iostat && stage.ssd_iostat !== stage.ssd_disk ? " (SSD≈disk0)" : "") +
       " · "
     : "";
-  document.getElementById("detail-stage").textContent =
-    disks + (stage.current_name || "");
+  const clipFiles = inputPayload(st, null)?.clip_files;
+  let curLine = stage.current_name || "";
+  if (stage.current_name && clipFiles?.length) {
+    const hit = clipFiles.find(c => c.name === stage.current_name);
+    if (hit?.bytes) curLine += ` · ${fmtBytes(hit.bytes)}`;
+  }
+  document.getElementById("detail-stage").textContent = disks + curLine;
 
-  const ffPct = ff.pct != null ? ff.pct : (phase === "ffmpeg" ? (ff.out_bytes / total) * 100 : (phase === "done" || phase === "mp4_merge" ? 100 : 0));
+  const ffPct = toolProgressPct(ff, total);
   document.getElementById("bar-ffmpeg").style.width = pct(ffPct) + "%";
   document.getElementById("meta-ffmpeg").textContent = ff.state === "running"
     ? `${fmtSec(ff.elapsed_s)} · ${fmtMbS(ff.MB_s)} · ${ffPct.toFixed(0)}%`
-    : (ff.seconds != null ? fmtSec(ff.seconds) + " · " + fmtMbS(ff.MB_s) : "—");
+    : (ff.seconds != null ? fmtSec(ff.seconds) + " · " + fmtMbS(ff.MB_s) : (ff.state || "—"));
 
-  const mgPct = mg.pct != null ? mg.pct : (phase === "mp4_merge" ? (mg.out_bytes / total) * 100 : (phase === "done" ? 100 : 0));
+  const mgPct = toolProgressPct(mg, total);
   document.getElementById("bar-merge").style.width = pct(mgPct) + "%";
   document.getElementById("meta-merge").textContent = mg.state === "running"
     ? `${fmtSec(mg.elapsed_s)} · ${fmtMbS(mg.MB_s)} · ${mgPct.toFixed(0)}%`
     : (mg.seconds != null ? fmtSec(mg.seconds) + " · " + fmtMbS(mg.MB_s) : "—");
+
+  const pubTotal = pub.bytes_total || 0;
+  let pubPct = 0;
+  if (pub.state === "done") pubPct = 100;
+  else if (pub.state === "running") {
+    pubPct = pub.pct != null
+      ? Number(pub.pct)
+      : (pubTotal && pub.bytes_done != null
+        ? Math.min(99, (Number(pub.bytes_done) / pubTotal) * 100)
+        : 0);
+  }
+  const pubStep = document.getElementById("step-publish");
+  if (pubStep) {
+  pubStep.style.display = (pub.state && pub.state !== "pending") || phase === "publish"
+    ? ""
+    : "none";
+  }
+  document.getElementById("bar-publish").style.width = pct(pubPct) + "%";
+  const pubMeta = document.getElementById("meta-publish");
+  if (pubMeta) {
+    pubMeta.textContent = pub.state === "running"
+      ? `${pub.tool || "merge"} · ${fmtSec(pub.elapsed_s)} · ${fmtMbS(pub.MB_s)} · ${pubPct.toFixed(0)}%`
+      : (pub.state === "done"
+        ? `${pub.tool || "—"} · готово · ${fmtMbS(pub.MB_s)}`
+        : (phase === "publish" ? "—" : "ожидание"));
+  }
+  const pubDetail = document.getElementById("detail-publish");
+  if (pubDetail) {
+    const done = pub.bytes_done != null ? fmtBytes(pub.bytes_done) : "—";
+    const tot = pubTotal ? fmtBytes(pubTotal) : "—";
+    pubDetail.textContent = pub.file_name
+      ? `${pub.file_name} · ${done} / ${tot}`
+      : "";
+  }
 }
 
 function statTriple(obj, key, suffix) {
@@ -565,11 +861,7 @@ function hostMetricLine(row, key, label, suffix) {
 
 function renderHostCharts(st, hostSeries, res) {
   const el = document.getElementById("host-charts");
-  const phases = [
-    ["stage", "Stage SD → SSD"],
-    ["ffmpeg", "ffmpeg"],
-    ["mp4_merge", "mp4_merge"],
-  ];
+  const phases = hostPhaseRows(st);
   // While a run is active, never mix in previous results_latest host_load
   // (that caused "--skip-stage" + old ffmpeg numbers during a fresh copy).
   const runActive = !!(st?.phase && !["done", "error", "idle"].includes(st.phase));
@@ -577,13 +869,14 @@ function renderHostCharts(st, hostSeries, res) {
     ? (st?.host_stats || {})
     : (st?.host_stats || res?.host_load || {});
   const bundle = hostSeries?.phases || {};
-  const activeId = PHASE_CHART_ID[st?.phase] || null;
+  const activeId = activeChartId(st);
   const stageSkipped = !!(st?.stage_skipped || hs.stage?.skipped);
 
+  const phaseOrder = phases.map(p => p[0]);
   el.innerHTML = phases.map(([id, title]) => {
     const row = hs[id] || (!runActive && bundle[id]?.stats) || {};
     const pts = (!runActive && (bundle[id]?.series?.length ?? 0)) || row.series_points || 0;
-    if (id === "stage" && stageSkipped) {
+    if ((id === "stage" || id.startsWith("stage_")) && stageSkipped && !st?.restage_each) {
       return `<div class="host-chart"><h3>${esc(title)}</h3><div class="detail">stage пропущен (--skip-stage) — графика нет</div></div>`;
     }
     const livePts = liveHostSeries[id] || [];
@@ -597,8 +890,9 @@ function renderHostCharts(st, hostSeries, res) {
     } else if (activeId === id) {
       body = "<div class=\"detail\">идёт замер… ждём точки для live-графика</div>";
     } else if (activeId) {
-      const order = ["stage", "ffmpeg", "mp4_merge"];
-      body = order.indexOf(id) > order.indexOf(activeId)
+      const ai = phaseOrder.indexOf(activeId);
+      const ii = phaseOrder.indexOf(id);
+      body = ai >= 0 && ii > ai
         ? "<div class=\"detail\">ещё не дошли до этой фазы</div>"
         : (row.cpu_busy_pct ? "" : "<div class=\"detail\">фаза не была или без замера</div>");
     } else {
@@ -606,9 +900,9 @@ function renderHostCharts(st, hostSeries, res) {
         ? ""
         : "<div class=\"detail\">нет данных — нужен прогон с этой фазой</div>";
     }
-    // Only show CPU/RAM/Disk numbers for this run's completed phases (or finished run).
-    const showStats = !!(row && row.cpu_busy_pct && (!runActive || activeId == null ||
-      ["stage", "ffmpeg", "mp4_merge"].indexOf(id) <= ["stage", "ffmpeg", "mp4_merge"].indexOf(activeId)));
+    const ai = activeId != null ? phaseOrder.indexOf(activeId) : -1;
+    const ii = phaseOrder.indexOf(id);
+    const showStats = !!(row && row.cpu_busy_pct && (!runActive || ai < 0 || (ii >= 0 && ii <= ai)));
     const stats = showStats ? [
       hostMetricLine(row, "cpu_busy_pct", "CPU", "%"),
       hostMetricLine(row, "mem_used_gb", "RAM", " GB"),
@@ -636,7 +930,7 @@ function renderHost(st, res) {
   const hs = runActive
     ? (st?.host_stats || {})
     : (st?.host_stats || res?.host_load || st?.result_summary?.host_load || {});
-  const activeId = PHASE_CHART_ID[st?.phase];
+  const activeId = activeChartId(st);
   const el = document.getElementById("host-live");
   if (live) {
     const cpuCls = live.cpu_busy_pct >= 70 ? " warn-cpu" : "";
@@ -659,15 +953,14 @@ function renderHost(st, res) {
   } else {
     el.textContent = "снимки появятся во время stage / ffmpeg / mp4_merge";
   }
-  const phases = ["stage", "ffmpeg", "mp4_merge"];
-  const labels = { stage: "Stage", ffmpeg: "ffmpeg", mp4_merge: "mp4_merge" };
-  document.getElementById("host-rows").innerHTML = phases.map(ph => {
+  const phases = hostPhaseRows(st);
+  document.getElementById("host-rows").innerHTML = phases.map(([ph, label]) => {
     const row = hs[ph];
     if (!row && ph === activeId && live) {
       const freeLive = live.volume_free_gb != null
         ? `${Number(live.volume_free_gb).toFixed(1)} GB`
         : "—";
-      return `<tr><td>${labels[ph]} · live</td>` +
+      return `<tr><td>${esc(label)} · live</td>` +
         `<td class="num">${Number(live.cpu_busy_pct).toFixed(1)}%</td>` +
         `<td class="num">${Number(live.mem_used_gb).toFixed(1)}</td>` +
         `<td class="num">${Number(live.mem_used_pct).toFixed(0)}%</td>` +
@@ -677,12 +970,12 @@ function renderHost(st, res) {
         `<td class="num">${freeLive}</td>` +
         `<td>${esc(live.disk || "")}${live.disk_secondary ? " · " + esc(live.disk_secondary) : ""}</td></tr>`;
     }
-    if (!row) return `<tr><td>${labels[ph]}</td><td colspan="8" class="detail">—</td></tr>`;
-    if (row.skipped) return `<tr><td>${labels[ph]}</td><td colspan="8">reuse (без замера)</td></tr>`;
-    const copyNote = ph === "stage" && row.copy_mb_s_avg != null
+    if (!row) return `<tr><td>${esc(label)}</td><td colspan="8" class="detail">—</td></tr>`;
+    if (row.skipped) return `<tr><td>${esc(label)}</td><td colspan="8">reuse (без замера)</td></tr>`;
+    const copyNote = (ph === "stage" || ph.startsWith("stage_")) && row.copy_mb_s_avg != null
       ? ` · copy ${row.copy_mb_s_avg} MB/s`
       : "";
-    return `<tr><td>${labels[ph]}${copyNote}</td>` +
+    return `<tr><td>${esc(label)}${copyNote}</td>` +
       `<td class="num">${statTriple(row, "cpu_busy_pct", "%")}</td>` +
       `<td class="num">${statTriple(row, "mem_used_gb", "")}</td>` +
       `<td class="num">${statTriple(row, "mem_used_pct", "%")}</td>` +
@@ -692,6 +985,31 @@ function renderHost(st, res) {
       `<td class="num">${statTriple(row, "volume_free_gb", " GB")}</td>` +
       `<td>${esc(row.disk || "")}${row.disk_secondary ? " · " + esc(row.disk_secondary) : ""}</td></tr>`;
   }).join("");
+}
+
+function renderMergeSizes(st, res) {
+  const inp = inputPayload(st, res);
+  const inBytes = st?.bytes_total ?? inp.bytes ?? 0;
+  const ff = res?.ffmpeg || st?.ffmpeg || {};
+  const mg = res?.mp4_merge || st?.mp4_merge || {};
+
+  const row = (label, outB, sec, mb, opts = {}) => {
+    const delta = outB != null && inBytes && !opts.skipDelta ? outB - inBytes : null;
+    return `<tr><td>${esc(label)}</td>` +
+      `<td class="num">${outB != null ? fmtBytes(outB) : "—"}</td>` +
+      `<td class="num">${opts.skipDelta ? "—" : fmtBytesDelta(delta, inBytes)}</td>` +
+      `<td class="num">${sec != null ? fmtSec(sec) : "—"}</td>` +
+      `<td class="num">${mb != null ? fmtMbS(mb) : "—"}</td></tr>`;
+  };
+
+  const body = document.getElementById("merge-sizes-rows");
+  if (!body) return;
+  const ffLive = st?.ffmpeg?.out_bytes;
+  const mgLive = st?.mp4_merge?.out_bytes;
+  body.innerHTML =
+    row("Вход (клипы)", inBytes || null, null, null, { skipDelta: true }) +
+    row("ffmpeg", ff.out_bytes ?? ffLive ?? null, ff.seconds, ff.MB_s) +
+    row("mp4_merge", mg.out_bytes ?? mgLive ?? null, mg.seconds, mg.MB_s);
 }
 
 function renderCompare(st, res) {
@@ -704,14 +1022,20 @@ function renderCompare(st, res) {
   const mgMb = sum?.mp4_merge_MB_s ?? mg.MB_s;
   const ffDur = ff.duration_sec;
   const mgDur = mg.duration_sec;
+  const inp = inputPayload(st, res);
+  const inBytes = st?.bytes_total ?? inp.bytes ?? 0;
+  const ffSize = ff.out_bytes != null ? ` · ${fmtBytes(ff.out_bytes)}` : "";
+  const mgSize = mg.out_bytes != null ? ` · ${fmtBytes(mg.out_bytes)}` : "";
+
+  renderMergeSizes(st, res);
 
   document.getElementById("compare").innerHTML =
     `<div class="tool"><h3>ffmpeg</h3>` +
     `<div class="big">${esc(fmtSec(ffSec))}</div>` +
-    `<div class="detail">${esc(fmtMbS(ffMb))} · dur ${ffDur ?? "—"}</div></div>` +
+    `<div class="detail">${esc(fmtMbS(ffMb))}${esc(ffSize)} · dur ${ffDur ?? "—"} · вход ${fmtGb(inBytes)}</div></div>` +
     `<div class="tool"><h3>mp4_merge</h3>` +
     `<div class="big">${esc(fmtSec(mgSec))}</div>` +
-    `<div class="detail">${esc(fmtMbS(mgMb))} · dur ${mgDur ?? "—"}</div></div>`;
+    `<div class="detail">${esc(fmtMbS(mgMb))}${esc(mgSize)} · dur ${mgDur ?? "—"} · вход ${fmtGb(inBytes)}</div></div>`;
 
   const err = st?.error;
   const ph = st?.phase;
@@ -721,8 +1045,12 @@ function renderCompare(st, res) {
       ? `Готово. Победитель: ${sum.winner}. mp4_merge/ffmpeg = ${sum.speedup}×. MP4: Output/Bench/work/out/ · JSON: results_latest.json`
       : (ph && ph !== "idle" && st?.activity
         ? st.activity
-        : "Stage не входит в A/B — скорость SD. Merge — после копирования на SSD."));
-  document.getElementById("note").textContent = note;
+        : "Stage не входит в A/B — скорость SD. Merge — после stage на кэше."));
+  const mode = st
+    ? ` first=${st.first || "ffmpeg"}, restage_each=${!!st.restage_each}` +
+      (st.restage_for ? `, restage_for=${st.restage_for}` : "")
+    : "";
+  document.getElementById("note").textContent = note + mode;
 }
 
 let pollTimer = null;
@@ -761,6 +1089,7 @@ async function loadLaunchSettings() {
     const r = await fetch("/api/bench/launch?" + Date.now());
     if (r.ok) {
       const launch = await r.json();
+      launchPaths = launch;
       applyFirstUI(launch.first || "ffmpeg");
       applyRestageUI(!!launch.restage_each);
       return;
@@ -846,6 +1175,19 @@ document.getElementById("btn-restage-each").addEventListener("click", toggleRest
 loadLaunchSettings();
 
 let hostSeriesCache = null;
+/** Resolved paths from bench_launch.json (enriched on server). */
+let launchPaths = null;
+
+function benchPathHint(st) {
+  const stage = st?.stage_dir || launchPaths?.stage_dir;
+  const merge = st?.merge_dir || launchPaths?.merge_dir;
+  const pub = st?.publish_dir || launchPaths?.publish_dir || st?.out_dir || launchPaths?.out_dir;
+  if (stage && merge && pub) {
+    return ` · stage ${stage} · merge ${merge} · archive ${pub}`;
+  }
+  const work = st?.work_dir || launchPaths?.work_dir;
+  return work ? ` · work ${work}` : "";
+}
 
 async function tick() {
   let st = null, res = null, live = null, hostSeries = hostSeriesCache;
@@ -874,6 +1216,8 @@ async function tick() {
   updatePauseButton(st, live);
   renderLiveNow(st, live);
   renderCards(st, res);
+  renderClipSizes(st, res);
+  renderRunTimeline(st);
   renderProgress(st);
   renderHost(st, res);
   renderHostCharts(st, hostSeries, res);

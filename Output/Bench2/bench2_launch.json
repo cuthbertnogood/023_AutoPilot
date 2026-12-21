@@ -1,0 +1,27 @@
+{
+  "mount": "/Volumes/NO NAME",
+  "camera": "Front",
+  "run": 1,
+  "limit": 0,
+  "strategy": "matrix",
+  "batch_size": 10,
+  "final_read": "external",
+  "write_out": "internal",
+  "skip_stage": true,
+  "share_stage_with_bench1": false,
+  "delete_staged_batches": false,
+  "bench_dir": "/Users/cuthbert/work/cursor/023_AutoPilot/Output/Bench2",
+  "stage_dir": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work/staged",
+  "merge_dir": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out",
+  "chunks_dir": "/Volumes/kingston-cuthbert/AutoPilot/bench2/work/chunks",
+  "publish_dir": "/Volumes/kingston-cuthbert/AutoPilot/bench2/work/out",
+  "out_dir": "/Volumes/kingston-cuthbert/AutoPilot/bench2/work/out",
+  "work_dir": "/Volumes/kingston-cuthbert/AutoPilot/bench2/work",
+  "batch_sizes": [
+    5,
+    10,
+    20,
+    50
+  ],
+  "keep_outputs": true
+}

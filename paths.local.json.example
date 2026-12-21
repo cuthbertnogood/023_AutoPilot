@@ -1,0 +1,15 @@
+{
+  "_comment": "Скопируйте в paths.local.json (в .gitignore) для настроек только на этом Mac.",
+  "sd_card_mount": "/Volumes/NO NAME",
+  "media": {
+    "volume_mount": "/Volumes/kingston-cuthbert",
+    "root_subdir": "AutoPilot",
+    "bench_work_subdir": "bench/work"
+  },
+  "bench": {
+    "split_stage_out": true,
+    "cache_root": "~/Library/Caches/023_AutoPilot",
+    "stage_subdir": "bench/work/staged",
+    "merge_out_subdir": "bench/work/out"
+  }
+}

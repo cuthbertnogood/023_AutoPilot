@@ -117,6 +117,7 @@ flowchart LR
 - **Normal, шаг 1:** `python3 scripts/concat_normal_run.py` → по умолчанию `trips/normal_<front|back>_run<N>.mp4` (N — индекс run, 0-based).
 - **Карта SD:** `python3 scripts/sd_card_map.py` → `Input/Info/sd_map.html`.
 - **Bench склейки (не дуо):** `scripts/bench_mp4_merge_vs_ffmpeg.py` — ffmpeg concat vs mp4-merge на run Front.
+- **Bench2 (исследование tiered):** `scripts/bench2_tiered_merge.py` + дашборд `Output/Bench2/bench2.html` (:8792) — one-shot vs батчи; см. [`Input/Bench2/README.md`](Input/Bench2/README.md).
 
 **Планируемые имена** (писателей ещё нет):
 

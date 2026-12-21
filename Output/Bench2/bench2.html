@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Bench2 — tiered merge</title>
+<style>
+  :root { --bg:#0f1419; --panel:#1a2332; --muted:#8b9bb4; --text:#e7ecf3; --line:#243044; --accent:#5dade2; --ok:#58d68d; --warn:#f5b041; }
+  body { margin:0; padding:1.2rem 1.4rem 2.5rem; font-family:system-ui,sans-serif; background:var(--bg); color:var(--text); }
+  h1 { margin:0; font-size:1.4rem; }
+  .sub { color:var(--muted); font-size:.85rem; margin:.35rem 0 1rem; }
+  .head-row { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; justify-content:space-between; }
+  .panel { background:var(--panel); border-radius:10px; padding:.85rem 1rem; margin-bottom:1rem; }
+  .panel h2 { margin:0 0 .6rem; font-size:1rem; }
+  .btn { font:inherit; font-size:.82rem; font-weight:600; padding:.4rem .75rem; border-radius:8px; border:1px solid #3d5a80; background:#243044; color:var(--text); cursor:pointer; }
+  .btn:hover:not(:disabled) { border-color:var(--accent); }
+  .btn:disabled { opacity:.5; cursor:wait; }
+  .seg { font:inherit; font-size:.78rem; padding:.25rem .5rem; border-radius:6px; border:1px solid #3d5a80; background:#243044; color:var(--muted); cursor:pointer; margin:.15rem; }
+  .seg.active { background:#1a3348; border-color:var(--accent); color:var(--accent); }
+  .bar { height:10px; background:var(--line); border-radius:5px; overflow:hidden; margin:.35rem 0; }
+  .bar>i { display:block; height:100%; width:0%; background:var(--accent); transition:width .2s; }
+  .step-meta { color:var(--muted); font-size:.8rem; font-variant-numeric:tabular-nums; }
+  table { width:100%; border-collapse:collapse; font-size:.78rem; }
+  th,td { padding:.3rem .4rem; border-bottom:1px solid var(--line); text-align:left; }
+  th { color:var(--muted); }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .live { border:1px solid var(--line); border-radius:8px; padding:.6rem .8rem; margin-bottom:1rem; font-size:.88rem; }
+  .live.stale { border-color:#c0392b; background:#2a1a1a; }
+  .live.warn { border-color:#e67e22; }
+  .err-box { background:#2a1515; border:1px solid #c0392b; color:#f5b7b1; padding:.55rem .75rem; border-radius:8px; margin-bottom:1rem; font-size:.85rem; white-space:pre-wrap; }
+  .note { font-size:.8rem; color:var(--muted); word-break:break-all; }
+</style>
+</head>
+<body>
+<div class="head-row">
+  <h1>Bench2: one-shot vs tiered merge</h1>
+  <div>
+    <button type="button" class="btn" id="btn-pause">Пауза</button>
+    <button type="button" class="btn" id="btn-restart">Перезапуск</button>
+  </div>
+</div>
+<p class="sub" id="subtitle">poll status.json · <a href="../Bench/bench.html" style="color:var(--accent)">Bench1</a></p>
+<div class="err-box" id="err-box" hidden></div>
+<div class="live" id="live-box"><strong id="live-phase">—</strong> <span id="live-act"></span>
+  <div class="step-meta" id="live-runner"></div></div>
+
+<div class="panel">
+  <h2>Настройки (следующий перезапуск)</h2>
+  <div>
+    <span class="step-meta">Стратегия:</span>
+    <button class="seg" data-strategy="one-shot">one-shot</button>
+    <button class="seg" data-strategy="tiered">tiered</button>
+    <button class="seg" data-strategy="matrix">matrix</button>
+  </div>
+  <div style="margin-top:.5rem">
+    <span class="step-meta">batch_size:</span>
+    <button class="seg" data-batch="5">5</button>
+    <button class="seg" data-batch="10">10</button>
+    <button class="seg" data-batch="20">20</button>
+    <button class="seg" data-batch="50">50</button>
+  </div>
+  <div style="margin-top:.5rem">
+    <span class="step-meta">final_read:</span>
+    <button class="seg" data-final="external">external</button>
+    <button class="seg" data-final="internal">internal</button>
+  </div>
+  <div style="margin-top:.5rem">
+    <span class="step-meta">write_out (one-shot):</span>
+    <button class="seg" data-write="internal">internal</button>
+    <button class="seg" data-write="external">external</button>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Прогресс</h2>
+  <div class="step-meta" id="meta-phase">фаза: —</div>
+  <div class="bar"><i id="bar-main"></i></div>
+  <div class="step-meta" id="meta-batch"></div>
+  <div class="step-meta" id="meta-final"></div>
+</div>
+
+<div class="panel">
+  <h2>Результат</h2>
+  <pre id="results" style="font-size:.75rem; overflow:auto; max-height:14rem; margin:0">—</pre>
+</div>
+
+<div class="panel note" id="paths">—</div>
+
+<script>
+const PHASE_RU = {
+  idle:"ожидание", staging:"stage SD", mini_merge:"mini-merge", chunk_publish:"чанк → SSD",
+  final_merge:"финальный concat", publish:"публикация", matrix:"матрица batch", done:"готово",
+  restarting:"перезапуск", error:"ошибка"
+};
+let launch = {};
+
+function pctFromState(block, bytesTotal) {
+  if (!block) return 0;
+  const s = block.state || "pending";
+  if (s === "done") return 100;
+  if (s === "pending") return 0;
+  if (block.pct != null) return Math.min(99, Number(block.pct));
+  if (bytesTotal && block.out_bytes != null) return Math.min(99, block.out_bytes/bytesTotal*100);
+  return 5;
+}
+
+function phasePct(st) {
+  const ph = st.phase || "idle";
+  if (ph === "staging" && st.stage) return st.stage.n ? st.stage.i/st.stage.n*100 : 0;
+  if (ph === "mini_merge" && st.batch) return st.batch.total ? st.batch.index/st.batch.total*100 : 0;
+  if (ph === "matrix" && st.matrix) return st.matrix.total ? st.matrix.index/st.matrix.total*100 : 0;
+  if (ph === "final_merge") return pctFromState(st.final, st.bytes_total);
+  if (ph === "publish") return pctFromState(st.publish, st.bytes_total);
+  if (ph === "done") return 100;
+  return 0;
+}
+
+function renderLaunch() {
+  document.querySelectorAll("[data-strategy]").forEach(b => {
+    b.classList.toggle("active", b.dataset.strategy === (launch.strategy || "one-shot"));
+  });
+  document.querySelectorAll("[data-batch]").forEach(b => {
+    b.classList.toggle("active", Number(b.dataset.batch) === Number(launch.batch_size || 10));
+  });
+  document.querySelectorAll("[data-final]").forEach(b => {
+    b.classList.toggle("active", b.dataset.final === (launch.final_read || "external"));
+  });
+  document.querySelectorAll("[data-write]").forEach(b => {
+    b.classList.toggle("active", b.dataset.write === (launch.write_out || "internal"));
+  });
+}
+
+async function post(path, body) {
+  const r = await fetch(path, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body||{}) });
+  return r.json();
+}
+
+async function refreshLaunch() {
+  try {
+    const r = await fetch("/api/bench2/launch");
+    if (r.ok) { launch = await r.json(); renderLaunch(); }
+  } catch (_) {}
+}
+
+function bindSettings() {
+  document.querySelectorAll("[data-strategy]").forEach(btn => {
+    btn.onclick = async () => {
+      launch = (await post("/api/bench2/settings", { strategy: btn.dataset.strategy })).launch;
+      renderLaunch();
+    };
+  });
+  document.querySelectorAll("[data-batch]").forEach(btn => {
+    btn.onclick = async () => {
+      launch = (await post("/api/bench2/settings", { batch_size: Number(btn.dataset.batch) })).launch;
+      renderLaunch();
+    };
+  });
+  document.querySelectorAll("[data-final]").forEach(btn => {
+    btn.onclick = async () => {
+      launch = (await post("/api/bench2/settings", { final_read: btn.dataset.final })).launch;
+      renderLaunch();
+    };
+  });
+  document.querySelectorAll("[data-write]").forEach(btn => {
+    btn.onclick = async () => {
+      launch = (await post("/api/bench2/settings", { write_out: btn.dataset.write })).launch;
+      renderLaunch();
+    };
+  });
+}
+
+document.getElementById("btn-restart").onclick = async () => {
+  const btn = document.getElementById("btn-restart");
+  btn.disabled = true;
+  try {
+    await post("/api/bench2/restart", {
+      strategy: launch.strategy,
+      batch_size: launch.batch_size,
+      final_read: launch.final_read,
+      write_out: launch.write_out,
+    });
+  } finally { btn.disabled = false; }
+};
+
+document.getElementById("btn-pause").onclick = async () => {
+  const live = await fetch("/api/bench2/live").then(r=>r.json());
+  await post("/api/bench2/pause", { paused: !live.paused });
+};
+
+async function tick() {
+  let live = {};
+  try { live = await fetch("/api/bench2/live?" + Date.now()).then(r => r.ok ? r.json() : {}); } catch (_) {}
+  const st = await fetch("status.json?" + Date.now()).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  const errEl = document.getElementById("err-box");
+  const errText = st.error || live.error || "";
+  if (errText) {
+    errEl.hidden = false;
+    errEl.textContent = "Ошибка: " + errText + (live.log_tail ? "\nЛог: " + live.log_tail : "");
+  } else if (live.stale && live.is_active) {
+    errEl.hidden = false;
+    errEl.textContent = "Прогон завис или оборван: runner "
+      + (live.runner_alive ? "жив" : "не отвечает")
+      + (live.status_age_s != null ? " · status " + live.status_age_s + " с назад" : "")
+      + (live.log_tail ? "\nЛог: " + live.log_tail : "");
+  } else {
+    errEl.hidden = true;
+  }
+  const box = document.getElementById("live-box");
+  box.classList.toggle("stale", !!live.stale);
+  box.classList.toggle("warn", !live.runner_alive && !!live.is_active);
+  document.getElementById("live-phase").textContent = PHASE_RU[st.phase] || st.phase || "—";
+  document.getElementById("live-act").textContent = st.activity || live.activity || "";
+  document.getElementById("live-runner").textContent =
+    "runner PID " + (live.runner_pid ?? "—") + " · "
+    + (live.runner_alive ? "работает" : "нет") + " · status "
+    + (live.status_age_s ?? "—") + " с";
+  document.getElementById("meta-phase").textContent =
+    `фаза: ${st.phase || "—"} · strategy ${st.strategy || launch.strategy || "—"}`;
+  document.getElementById("bar-main").style.width = phasePct(st).toFixed(1) + "%";
+  const b = st.batch;
+  document.getElementById("meta-batch").textContent = b
+    ? `batch ${b.index||0}/${b.total||0} · ${b.chunk_name||""}` : "";
+  const f = st.final;
+  const bt = st.bytes_total || 0;
+  let finLine = "";
+  if (f) {
+    if (f.seconds) finLine = `final: ${f.seconds}s · ${Number(f.MB_s||0).toFixed(1)} MB/s`;
+    else if (f.out_bytes && bt) finLine = `merge: ${(f.out_bytes/1e9).toFixed(2)} / ${(bt/1e9).toFixed(2)} GB · ${Number(f.pct||0).toFixed(0)}%`;
+  }
+  document.getElementById("meta-final").textContent = finLine;
+  document.getElementById("paths").textContent = [
+    st.stage_dir && "stage: " + st.stage_dir,
+    st.merge_dir && "merge: " + st.merge_dir,
+    st.chunks_dir && "chunks: " + st.chunks_dir,
+    st.publish_dir && "publish: " + st.publish_dir,
+  ].filter(Boolean).join(" · ") || "—";
+  try {
+    const res = await fetch("results_latest.json?" + Date.now());
+    if (res.ok) {
+      const j = await res.json();
+      document.getElementById("results").textContent = JSON.stringify(j.runs || j, null, 2);
+    }
+  } catch (_) {}
+}
+
+bindSettings();
+refreshLaunch();
+setInterval(tick, 1000);
+tick();
+</script>
+</body>
+</html>

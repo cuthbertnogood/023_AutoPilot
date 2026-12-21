@@ -1,0 +1,22 @@
+{
+  "sd_card_mount": "/Volumes/NO NAME",
+  "media": {
+    "volume_mount": "/Volumes/kingston-cuthbert",
+    "root_subdir": "AutoPilot",
+    "bench_work_subdir": "bench/work"
+  },
+  "bench": {
+    "split_stage_out": true,
+    "cache_root": "~/Library/Caches/023_AutoPilot",
+    "stage_subdir": "bench/work/staged",
+    "merge_out_subdir": "bench/work/out"
+  },
+  "bench2": {
+    "share_stage_with_bench1": true,
+    "cache_root": "~/Library/Caches/023_AutoPilot",
+    "stage_subdir": "bench/work/staged",
+    "merge_out_subdir": "bench2/work/out",
+    "chunks_subdir": "bench2/work/chunks",
+    "bench_work_subdir": "bench2/work"
+  }
+}

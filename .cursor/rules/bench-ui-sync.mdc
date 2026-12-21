@@ -1,0 +1,26 @@
+---
+description: Bench dashboard must match bench_mp4_merge status fields and launch flags
+globs: scripts/bench_*.py, Output/Bench/bench.html, paths.json
+alwaysApply: false
+---
+
+# Bench UI sync
+
+Runner: [`scripts/bench_mp4_merge_vs_ffmpeg.py`](scripts/bench_mp4_merge_vs_ffmpeg.py) → `status.json`, `bench_launch.json`.
+
+Dashboard: [`Output/Bench/bench.html`](Output/Bench/bench.html) polls `status.json`; settings via `/api/bench/launch`.
+
+## Contract (keep in sync)
+
+| Source | Fields the UI relies on |
+|--------|-------------------------|
+| `status.json` | `phase` (incl. `publish`), `publish` (`tool`, `state`, `bytes_done`, `bytes_total`, `pct`, `MB_s`, `file_name`), `stage`, `ffmpeg`, `mp4_merge`, paths, `stage_skipped` |
+| `results_latest.json` | `merge_dir`, `publish_dir`, `ffmpeg` / `mp4_merge` `path` (archive), `merge_path` (internal scratch) |
+| `bench_launch.json` | `first`, `restage_each`, `mount`, `stage_dir`, `merge_dir`, `publish_dir`, `out_dir`, … → CLI on restart |
+
+## Rules
+
+- New status field, phase, or launch flag in `scripts/bench_*.py` → update `bench.html` in the **same** change (progress, host table/charts, timeline, note).
+- Tool progress **only** from `state`: `pending` 0%, `done` 100%, `running` → `pct` or `out_bytes/bytes_total` (cap 99%). Do **not** infer 100% from a sibling `phase`.
+- `restage_each`: show timeline `SD→first → tool → SD→second → tool`; host rows/charts use `stage_<tool>`; live staging charts map `host_live.phase===stage` to `stage_<restage_for>`.
+- Media paths: [`paths.json`](paths.json) + `autopilot_paths.py`; show `work_dir` when present.

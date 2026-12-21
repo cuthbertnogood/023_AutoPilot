@@ -29,27 +29,27 @@ sources:
       measured_read: ~120 MB/s
       host: MacBook Air M3 Thunderbolt/USB4 40Gb/s port
 
-  - id: ext_ssd_xs2000
-    name: Kingston XS2000 external SSD (media root)
+  - id: ext_ssd_bench_media
+    name: External SSD (bench media root)
     type: file
-    path: "/Volumes/K-DATA-2/AutoPilot"
+    path: "/Volumes/kingston-cuthbert/AutoPilot"
     auth: none
     enabled: true
     notes: >
-      Heavy media only (staged clips, bench out, trips, dual). Metrics/UI stay in repo Output/Bench/.
-      Fail if K-DATA-2 not mounted — no fallback to internal SSD or ~/Library/Caches.
-      Override for tests: AUTOPILOT_MEDIA_ROOT (must already exist).
-      Layout and disk facts: Input/Ext SSD/README.md.
+      Bench merge out, trips, dual — на томе; stage SD→кэш во внутреннем ~/Library/Caches (paths.json bench.*).
+      Metrics/UI stay in repo Output/Bench/. Canonical paths: paths.json. Fail if volume not mounted for merge out.
+      Legacy offload volumes K-DATA / K-DATA-2 — отдельно, см. icloud-offload docs.
+      Layout and XS2000 facts: Input/Ext SSD/README.md.
     physical:
       brand: Kingston
       model: XS2000
       capacity: 512GB
       photo: "Input/Ext SSD/IMG_3204.heic"
     volume:
-      label: K-DATA-2
+      label: kingston-cuthbert
       filesystem: ExFAT
-      partition_size: ~256GB
-      mount: "/Volumes/K-DATA-2"
+      partition_size: ~512GB
+      mount: "/Volumes/kingston-cuthbert"
       negotiated_link: 10 Gb/s USB SuperSpeed+
       driver: none (macOS built-in)
 

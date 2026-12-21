@@ -43,8 +43,14 @@ def under_kingston_data(path: Path) -> bool:
     return False
 
 
+def kingston_writes_allowed() -> bool:
+    if WRITES_ALLOWED:
+        return True
+    return os.environ.get("AUTOPILOT_KINGSTON_RW", "").strip() == "1"
+
+
 def guard_no_kingston_write(path: Path, *, what: str = "write") -> None:
-    if WRITES_ALLOWED or not under_kingston_data(path):
+    if kingston_writes_allowed() or not under_kingston_data(path):
         return
     print(
         f"Отказ: {what} на {path} — тома Kingston в режиме только чтение. "

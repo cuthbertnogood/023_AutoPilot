@@ -1,0 +1,163 @@
+{
+  "collected_at": "20261221T230444Z",
+  "bench": "bench2",
+  "strategy": "one-shot",
+  "input": {
+    "clips": 104,
+    "bytes": 26493391024
+  },
+  "stage": {
+    "skipped": true,
+    "reused": 104
+  },
+  "runs": [
+    {
+      "strategy": "one-shot",
+      "write_out": "internal",
+      "merge": {
+        "seconds": 138.099,
+        "MB_s": 171.76,
+        "out_bytes": 23720135135,
+        "cmd": [
+          "ffmpeg",
+          "-hide_banner",
+          "-loglevel",
+          "error",
+          "-y",
+          "-f",
+          "concat",
+          "-safe",
+          "0",
+          "-i",
+          "/var/folders/s1/zm4yglx54vj7310ysjqjm7zw0000gn/T/tmpkr11stmg.ffconcat",
+          "-c",
+          "copy",
+          "-movflags",
+          "+faststart",
+          "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out/bench2_run1_104.mp4"
+        ],
+        "path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out/bench2_run1_104.mp4",
+        "duration_sec": 6120.063874,
+        "archive_path": "/Volumes/kingston-cuthbert/AutoPilot/bench2/work/out/bench2_run1_104.mp4"
+      },
+      "publish": {
+        "state": "done",
+        "seconds": 477.24,
+        "path": "/Volumes/kingston-cuthbert/AutoPilot/bench2/work/out/bench2_run1_104.mp4"
+      },
+      "wall_s": 616.006,
+      "final_merge_s": 138.099
+    }
+  ],
+  "host_load": {
+    "final_merge": {
+      "samples": 102,
+      "cpu_busy_pct": {
+        "avg": 30.75,
+        "max": 57.67,
+        "min": 21.56
+      },
+      "mem_used_gb": {
+        "avg": 6.21,
+        "max": 6.48,
+        "min": 5.8
+      },
+      "mem_used_pct": {
+        "avg": 72.3,
+        "max": 75.39,
+        "min": 67.53
+      },
+      "mem_compressed_gb": {
+        "avg": 2.39,
+        "max": 2.89,
+        "min": 1.96
+      },
+      "disk_mb_s": {
+        "avg": 683.93,
+        "max": 1831.72,
+        "min": 0.0
+      },
+      "sd_mb_s": {},
+      "ssd_mb_s": {},
+      "volume_used_pct": {
+        "avg": 88.92,
+        "max": 90.3,
+        "min": 80.61
+      },
+      "volume_free_gb": {
+        "avg": 25.3,
+        "max": 44.27,
+        "min": 22.14
+      },
+      "volume_total_gb": {
+        "avg": 228.27,
+        "max": 228.27,
+        "min": 228.27
+      },
+      "disk": "disk0",
+      "disk_iostat": "disk0",
+      "watch_path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out",
+      "duration_s": 138.38
+    },
+    "publish": {
+      "samples": 354,
+      "cpu_busy_pct": {
+        "avg": 27.82,
+        "max": 90.76,
+        "min": 13.86
+      },
+      "mem_used_gb": {
+        "avg": 6.27,
+        "max": 6.68,
+        "min": 5.77
+      },
+      "mem_used_pct": {
+        "avg": 73.02,
+        "max": 77.83,
+        "min": 67.16
+      },
+      "mem_compressed_gb": {
+        "avg": 2.31,
+        "max": 2.54,
+        "min": 2.07
+      },
+      "disk_mb_s": {
+        "avg": 35.38,
+        "max": 128.4,
+        "min": 0.0
+      },
+      "sd_mb_s": {},
+      "ssd_mb_s": {},
+      "volume_used_pct": {
+        "avg": 19.64,
+        "max": 19.65,
+        "min": 15.53
+      },
+      "volume_free_gb": {
+        "avg": 383.11,
+        "max": 402.71,
+        "min": 383.05
+      },
+      "volume_total_gb": {
+        "avg": 476.74,
+        "max": 476.74,
+        "min": 476.74
+      },
+      "disk": "disk0",
+      "disk_iostat": "disk0",
+      "watch_path": "/Volumes/kingston-cuthbert/AutoPilot/bench2/work/out",
+      "duration_s": 1417.2
+    },
+    "_meta": {
+      "series_bundle": "host_series/results_20261221T230444Z.json",
+      "series_latest": "host_series/series_latest.json",
+      "web_series": "host/series_latest.json"
+    }
+  },
+  "dirs": {
+    "stage_dir": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work/staged",
+    "merge_dir": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out",
+    "chunks_dir": "/Volumes/kingston-cuthbert/AutoPilot/bench2/work/chunks",
+    "publish_dir": "/Volumes/kingston-cuthbert/AutoPilot/bench2/work/out"
+  }
+}

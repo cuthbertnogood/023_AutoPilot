@@ -1,8 +1,16 @@
 {
-  "phase": "staging",
-  "bench_session": "20261209T004611Z",
+  "phase": "done",
+  "bench_session": "20261221T220942Z",
   "run": 1,
   "camera": "Front",
+  "media_root": "/Volumes/kingston-cuthbert/AutoPilot",
+  "media_root_configured": "/Volumes/kingston-cuthbert/AutoPilot",
+  "work_dir": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work",
+  "stage_dir": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work/staged",
+  "merge_dir": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work/out",
+  "publish_dir": "/Volumes/kingston-cuthbert/AutoPilot/bench/work/out",
+  "out_dir": "/Volumes/kingston-cuthbert/AutoPilot/bench/work/out",
+  "sd_mount": "/Volumes/NO NAME",
   "first": "mp4_merge",
   "restage_each": true,
   "merge_order": [
@@ -12,45 +20,1165 @@
   "clips_total": 104,
   "bytes_total": 26493391024,
   "stage_skipped": false,
-  "stage": {
-    "elapsed_s": 8.198
-  },
+  "stage": {},
   "ffmpeg": {
-    "state": "pending",
-    "out_bytes": 0
+    "state": "done",
+    "out_bytes": 0,
+    "seconds": 168.784,
+    "MB_s": 156.97,
+    "pct": 100.0
   },
   "mp4_merge": {
-    "state": "pending",
-    "out_bytes": 0
+    "state": "done",
+    "out_bytes": 0,
+    "seconds": 106.831,
+    "MB_s": 247.99,
+    "pct": 100.0
   },
-  "host_stats": {},
+  "host_stats": {
+    "stage": {
+      "samples": 159,
+      "cpu_busy_pct": {
+        "avg": 37.69,
+        "max": 66.45,
+        "min": 26.48
+      },
+      "mem_used_gb": {
+        "avg": 6.24,
+        "max": 6.46,
+        "min": 6.09
+      },
+      "mem_used_pct": {
+        "avg": 72.63,
+        "max": 75.25,
+        "min": 70.89
+      },
+      "mem_compressed_gb": {
+        "avg": 2.62,
+        "max": 2.86,
+        "min": 2.45
+      },
+      "disk_mb_s": {
+        "avg": 117.59,
+        "max": 122.93,
+        "min": 0.0
+      },
+      "sd_mb_s": {
+        "avg": 117.59,
+        "max": 122.93,
+        "min": 0.0
+      },
+      "ssd_mb_s": {
+        "avg": 135.27,
+        "max": 243.32,
+        "min": 0.0
+      },
+      "volume_used_pct": {
+        "avg": 75.29,
+        "max": 80.6,
+        "min": 69.87
+      },
+      "volume_free_gb": {
+        "avg": 56.41,
+        "max": 68.77,
+        "min": 44.29
+      },
+      "volume_total_gb": {
+        "avg": 228.27,
+        "max": 228.27,
+        "min": 228.27
+      },
+      "disk": "disk6",
+      "disk_iostat": "disk6",
+      "disk_secondary": "disk3",
+      "disk_secondary_iostat": "disk0",
+      "watch_path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work/staged",
+      "duration_s": 211.7,
+      "copy_mb_s_avg": 124.93,
+      "copy_mb_s_max": 127.6,
+      "copy_mb_s_min": 116.27,
+      "clips_copied": 104,
+      "clips_reused": 0
+    },
+    "stage_mp4_merge": {
+      "samples": 154,
+      "cpu_busy_pct": {
+        "avg": 33.31,
+        "max": 69.95,
+        "min": 19.28
+      },
+      "mem_used_gb": {
+        "avg": 6.22,
+        "max": 6.49,
+        "min": 6.03
+      },
+      "mem_used_pct": {
+        "avg": 72.36,
+        "max": 75.58,
+        "min": 70.25
+      },
+      "mem_compressed_gb": {
+        "avg": 2.41,
+        "max": 2.68,
+        "min": 2.1
+      },
+      "disk_mb_s": {
+        "avg": 119.49,
+        "max": 123.42,
+        "min": 0.0
+      },
+      "sd_mb_s": {
+        "avg": 119.49,
+        "max": 123.42,
+        "min": 0.0
+      },
+      "ssd_mb_s": {
+        "avg": 139.62,
+        "max": 224.06,
+        "min": 0.0
+      },
+      "volume_used_pct": {
+        "avg": 75.25,
+        "max": 80.56,
+        "min": 69.93
+      },
+      "volume_free_gb": {
+        "avg": 56.5,
+        "max": 68.65,
+        "min": 44.38
+      },
+      "volume_total_gb": {
+        "avg": 228.27,
+        "max": 228.27,
+        "min": 228.27
+      },
+      "disk": "disk6",
+      "disk_iostat": "disk6",
+      "disk_secondary": "disk3",
+      "disk_secondary_iostat": "disk0",
+      "watch_path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work/staged",
+      "duration_s": 209.06,
+      "copy_mb_s_avg": 125.93,
+      "copy_mb_s_max": 128.22,
+      "copy_mb_s_min": 121.36,
+      "clips_copied": 104,
+      "clips_reused": 0
+    },
+    "mp4_merge": {
+      "samples": 76,
+      "cpu_busy_pct": {
+        "avg": 27.57,
+        "max": 53.03,
+        "min": 15.61
+      },
+      "mem_used_gb": {
+        "avg": 6.23,
+        "max": 6.39,
+        "min": 6.06
+      },
+      "mem_used_pct": {
+        "avg": 72.58,
+        "max": 74.45,
+        "min": 70.57
+      },
+      "mem_compressed_gb": {
+        "avg": 2.52,
+        "max": 2.71,
+        "min": 2.25
+      },
+      "disk_mb_s": {
+        "avg": 556.46,
+        "max": 1360.48,
+        "min": 0.0
+      },
+      "sd_mb_s": {},
+      "ssd_mb_s": {},
+      "volume_used_pct": {
+        "avg": 87.38,
+        "max": 91.33,
+        "min": 80.59
+      },
+      "volume_free_gb": {
+        "avg": 28.8,
+        "max": 44.31,
+        "min": 19.79
+      },
+      "volume_total_gb": {
+        "avg": 228.27,
+        "max": 228.27,
+        "min": 228.27
+      },
+      "disk": "disk3",
+      "disk_iostat": "disk0",
+      "watch_path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work/out",
+      "duration_s": 106.07
+    },
+    "stage_ffmpeg": {
+      "samples": 159,
+      "cpu_busy_pct": {
+        "avg": 37.69,
+        "max": 66.45,
+        "min": 26.48
+      },
+      "mem_used_gb": {
+        "avg": 6.24,
+        "max": 6.46,
+        "min": 6.09
+      },
+      "mem_used_pct": {
+        "avg": 72.63,
+        "max": 75.25,
+        "min": 70.89
+      },
+      "mem_compressed_gb": {
+        "avg": 2.62,
+        "max": 2.86,
+        "min": 2.45
+      },
+      "disk_mb_s": {
+        "avg": 117.59,
+        "max": 122.93,
+        "min": 0.0
+      },
+      "sd_mb_s": {
+        "avg": 117.59,
+        "max": 122.93,
+        "min": 0.0
+      },
+      "ssd_mb_s": {
+        "avg": 135.27,
+        "max": 243.32,
+        "min": 0.0
+      },
+      "volume_used_pct": {
+        "avg": 75.29,
+        "max": 80.6,
+        "min": 69.87
+      },
+      "volume_free_gb": {
+        "avg": 56.41,
+        "max": 68.77,
+        "min": 44.29
+      },
+      "volume_total_gb": {
+        "avg": 228.27,
+        "max": 228.27,
+        "min": 228.27
+      },
+      "disk": "disk6",
+      "disk_iostat": "disk6",
+      "disk_secondary": "disk3",
+      "disk_secondary_iostat": "disk0",
+      "watch_path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work/staged",
+      "duration_s": 211.7,
+      "copy_mb_s_avg": 124.93,
+      "copy_mb_s_max": 127.6,
+      "copy_mb_s_min": 116.27,
+      "clips_copied": 104,
+      "clips_reused": 0
+    },
+    "ffmpeg": {
+      "samples": 123,
+      "cpu_busy_pct": {
+        "avg": 36.5,
+        "max": 69.94,
+        "min": 22.02
+      },
+      "mem_used_gb": {
+        "avg": 6.19,
+        "max": 6.48,
+        "min": 5.62
+      },
+      "mem_used_pct": {
+        "avg": 72.06,
+        "max": 75.41,
+        "min": 65.38
+      },
+      "mem_compressed_gb": {
+        "avg": 2.54,
+        "max": 3.0,
+        "min": 2.15
+      },
+      "disk_mb_s": {
+        "avg": 623.68,
+        "max": 1382.43,
+        "min": 0.0
+      },
+      "sd_mb_s": {},
+      "ssd_mb_s": {},
+      "volume_used_pct": {
+        "avg": 88.5,
+        "max": 90.27,
+        "min": 80.6
+      },
+      "volume_free_gb": {
+        "avg": 26.26,
+        "max": 44.29,
+        "min": 22.22
+      },
+      "volume_total_gb": {
+        "avg": 228.27,
+        "max": 228.27,
+        "min": 228.27
+      },
+      "disk": "disk3",
+      "disk_iostat": "disk0",
+      "watch_path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work/out",
+      "duration_s": 168.9
+    }
+  },
   "input": {
     "run": 1,
     "camera": "Front",
     "clips": 104,
+    "bytes": 26493391024,
     "first": "NO20261205-162952-085296F.MP4",
-    "last": "NO20261206-075525-085399F.MP4"
+    "last": "NO20261206-075525-085399F.MP4",
+    "clip_files": [
+      {
+        "name": "NO20261205-162952-085296F.MP4",
+        "bytes": 259690494,
+        "seq": 85296
+      },
+      {
+        "name": "NO20261205-163052-085297F.MP4",
+        "bytes": 259691098,
+        "seq": 85297
+      },
+      {
+        "name": "NO20261205-163152-085298F.MP4",
+        "bytes": 259698802,
+        "seq": 85298
+      },
+      {
+        "name": "NO20261205-163252-085299F.MP4",
+        "bytes": 259682590,
+        "seq": 85299
+      },
+      {
+        "name": "NO20261205-163352-085300F.MP4",
+        "bytes": 259709182,
+        "seq": 85300
+      },
+      {
+        "name": "NO20261205-163452-085301F.MP4",
+        "bytes": 259681614,
+        "seq": 85301
+      },
+      {
+        "name": "NO20261205-163552-085302F.MP4",
+        "bytes": 259698398,
+        "seq": 85302
+      },
+      {
+        "name": "NO20261205-163652-085303F.MP4",
+        "bytes": 259686010,
+        "seq": 85303
+      },
+      {
+        "name": "NO20261205-163752-085304F.MP4",
+        "bytes": 259696898,
+        "seq": 85304
+      },
+      {
+        "name": "NO20261205-163852-085305F.MP4",
+        "bytes": 259696742,
+        "seq": 85305
+      },
+      {
+        "name": "NO20261205-163952-085306F.MP4",
+        "bytes": 259693574,
+        "seq": 85306
+      },
+      {
+        "name": "NO20261205-164052-085307F.MP4",
+        "bytes": 259703090,
+        "seq": 85307
+      },
+      {
+        "name": "NO20261205-164152-085308F.MP4",
+        "bytes": 22658854,
+        "seq": 85308
+      },
+      {
+        "name": "NO20261205-171106-085309F.MP4",
+        "bytes": 259681166,
+        "seq": 85309
+      },
+      {
+        "name": "NO20261205-171206-085310F.MP4",
+        "bytes": 259696582,
+        "seq": 85310
+      },
+      {
+        "name": "NO20261205-171306-085311F.MP4",
+        "bytes": 259702302,
+        "seq": 85311
+      },
+      {
+        "name": "NO20261205-171406-085312F.MP4",
+        "bytes": 259684758,
+        "seq": 85312
+      },
+      {
+        "name": "NO20261205-171506-085313F.MP4",
+        "bytes": 259698018,
+        "seq": 85313
+      },
+      {
+        "name": "NO20261205-171606-085314F.MP4",
+        "bytes": 259713478,
+        "seq": 85314
+      },
+      {
+        "name": "NO20261205-171706-085315F.MP4",
+        "bytes": 259663934,
+        "seq": 85315
+      },
+      {
+        "name": "NO20261205-171806-085316F.MP4",
+        "bytes": 259700886,
+        "seq": 85316
+      },
+      {
+        "name": "NO20261205-171906-085317F.MP4",
+        "bytes": 259700674,
+        "seq": 85317
+      },
+      {
+        "name": "NO20261205-172006-085318F.MP4",
+        "bytes": 259685210,
+        "seq": 85318
+      },
+      {
+        "name": "NO20261205-172106-085319F.MP4",
+        "bytes": 259697414,
+        "seq": 85319
+      },
+      {
+        "name": "NO20261205-172206-085320F.MP4",
+        "bytes": 259687934,
+        "seq": 85320
+      },
+      {
+        "name": "NO20261205-172306-085321F.MP4",
+        "bytes": 259704074,
+        "seq": 85321
+      },
+      {
+        "name": "NO20261205-172406-085322F.MP4",
+        "bytes": 259701014,
+        "seq": 85322
+      },
+      {
+        "name": "NO20261205-172506-085323F.MP4",
+        "bytes": 259683886,
+        "seq": 85323
+      },
+      {
+        "name": "NO20261205-172606-085324F.MP4",
+        "bytes": 259707770,
+        "seq": 85324
+      },
+      {
+        "name": "NO20261205-172706-085325F.MP4",
+        "bytes": 259684670,
+        "seq": 85325
+      },
+      {
+        "name": "NO20261205-172806-085326F.MP4",
+        "bytes": 259677934,
+        "seq": 85326
+      },
+      {
+        "name": "NO20261205-172906-085327F.MP4",
+        "bytes": 259715702,
+        "seq": 85327
+      },
+      {
+        "name": "NO20261205-173006-085328F.MP4",
+        "bytes": 259684042,
+        "seq": 85328
+      },
+      {
+        "name": "NO20261205-173106-085329F.MP4",
+        "bytes": 259692526,
+        "seq": 85329
+      },
+      {
+        "name": "NO20261205-173206-085330F.MP4",
+        "bytes": 259713462,
+        "seq": 85330
+      },
+      {
+        "name": "NO20261205-173306-085331F.MP4",
+        "bytes": 259677578,
+        "seq": 85331
+      },
+      {
+        "name": "NO20261205-173406-085332F.MP4",
+        "bytes": 259702074,
+        "seq": 85332
+      },
+      {
+        "name": "NO20261205-173506-085333F.MP4",
+        "bytes": 259683866,
+        "seq": 85333
+      },
+      {
+        "name": "NO20261205-173606-085334F.MP4",
+        "bytes": 259721462,
+        "seq": 85334
+      },
+      {
+        "name": "NO20261205-173706-085335F.MP4",
+        "bytes": 259656426,
+        "seq": 85335
+      },
+      {
+        "name": "NO20261205-173806-085336F.MP4",
+        "bytes": 259699966,
+        "seq": 85336
+      },
+      {
+        "name": "NO20261205-173906-085337F.MP4",
+        "bytes": 259692014,
+        "seq": 85337
+      },
+      {
+        "name": "NO20261205-174006-085338F.MP4",
+        "bytes": 259708878,
+        "seq": 85338
+      },
+      {
+        "name": "NO20261205-174106-085339F.MP4",
+        "bytes": 259686166,
+        "seq": 85339
+      },
+      {
+        "name": "NO20261205-174206-085340F.MP4",
+        "bytes": 259691314,
+        "seq": 85340
+      },
+      {
+        "name": "NO20261205-174306-085341F.MP4",
+        "bytes": 259700090,
+        "seq": 85341
+      },
+      {
+        "name": "NO20261205-174406-085342F.MP4",
+        "bytes": 259689990,
+        "seq": 85342
+      },
+      {
+        "name": "NO20261205-174506-085343F.MP4",
+        "bytes": 259686422,
+        "seq": 85343
+      },
+      {
+        "name": "NO20261205-174606-085344F.MP4",
+        "bytes": 259699238,
+        "seq": 85344
+      },
+      {
+        "name": "NO20261205-174706-085345F.MP4",
+        "bytes": 259699762,
+        "seq": 85345
+      },
+      {
+        "name": "NO20261205-174806-085346F.MP4",
+        "bytes": 259696782,
+        "seq": 85346
+      },
+      {
+        "name": "NO20261205-174906-085347F.MP4",
+        "bytes": 259687066,
+        "seq": 85347
+      },
+      {
+        "name": "NO20261205-175006-085348F.MP4",
+        "bytes": 259698702,
+        "seq": 85348
+      },
+      {
+        "name": "NO20261205-175106-085349F.MP4",
+        "bytes": 259687942,
+        "seq": 85349
+      },
+      {
+        "name": "NO20261205-175206-085350F.MP4",
+        "bytes": 259694898,
+        "seq": 85350
+      },
+      {
+        "name": "NO20261205-175306-085351F.MP4",
+        "bytes": 259691078,
+        "seq": 85351
+      },
+      {
+        "name": "NO20261205-175406-085352F.MP4",
+        "bytes": 259693542,
+        "seq": 85352
+      },
+      {
+        "name": "NO20261205-175506-085353F.MP4",
+        "bytes": 259695978,
+        "seq": 85353
+      },
+      {
+        "name": "NO20261205-175606-085354F.MP4",
+        "bytes": 259693878,
+        "seq": 85354
+      },
+      {
+        "name": "NO20261205-175706-085355F.MP4",
+        "bytes": 259697702,
+        "seq": 85355
+      },
+      {
+        "name": "NO20261205-175806-085356F.MP4",
+        "bytes": 259692478,
+        "seq": 85356
+      },
+      {
+        "name": "NO20261205-175906-085357F.MP4",
+        "bytes": 259689302,
+        "seq": 85357
+      },
+      {
+        "name": "NO20261205-180006-085358F.MP4",
+        "bytes": 259680466,
+        "seq": 85358
+      },
+      {
+        "name": "NO20261205-180106-085359F.MP4",
+        "bytes": 166612518,
+        "seq": 85359
+      },
+      {
+        "name": "NO20261206-071625-085360F.MP4",
+        "bytes": 259687482,
+        "seq": 85360
+      },
+      {
+        "name": "NO20261206-071725-085361F.MP4",
+        "bytes": 259697778,
+        "seq": 85361
+      },
+      {
+        "name": "NO20261206-071825-085362F.MP4",
+        "bytes": 259680354,
+        "seq": 85362
+      },
+      {
+        "name": "NO20261206-071925-085363F.MP4",
+        "bytes": 259709426,
+        "seq": 85363
+      },
+      {
+        "name": "NO20261206-072025-085364F.MP4",
+        "bytes": 259682758,
+        "seq": 85364
+      },
+      {
+        "name": "NO20261206-072125-085365F.MP4",
+        "bytes": 259705290,
+        "seq": 85365
+      },
+      {
+        "name": "NO20261206-072225-085366F.MP4",
+        "bytes": 259692102,
+        "seq": 85366
+      },
+      {
+        "name": "NO20261206-072325-085367F.MP4",
+        "bytes": 259706066,
+        "seq": 85367
+      },
+      {
+        "name": "NO20261206-072425-085368F.MP4",
+        "bytes": 259677802,
+        "seq": 85368
+      },
+      {
+        "name": "NO20261206-072525-085369F.MP4",
+        "bytes": 259698706,
+        "seq": 85369
+      },
+      {
+        "name": "NO20261206-072625-085370F.MP4",
+        "bytes": 259683750,
+        "seq": 85370
+      },
+      {
+        "name": "NO20261206-072725-085371F.MP4",
+        "bytes": 259700922,
+        "seq": 85371
+      },
+      {
+        "name": "NO20261206-072825-085372F.MP4",
+        "bytes": 259696258,
+        "seq": 85372
+      },
+      {
+        "name": "NO20261206-072925-085373F.MP4",
+        "bytes": 259691598,
+        "seq": 85373
+      },
+      {
+        "name": "NO20261206-073025-085374F.MP4",
+        "bytes": 259694302,
+        "seq": 85374
+      },
+      {
+        "name": "NO20261206-073125-085375F.MP4",
+        "bytes": 259688114,
+        "seq": 85375
+      },
+      {
+        "name": "NO20261206-073225-085376F.MP4",
+        "bytes": 259701154,
+        "seq": 85376
+      },
+      {
+        "name": "NO20261206-073325-085377F.MP4",
+        "bytes": 259693630,
+        "seq": 85377
+      },
+      {
+        "name": "NO20261206-073425-085378F.MP4",
+        "bytes": 259695882,
+        "seq": 85378
+      },
+      {
+        "name": "NO20261206-073525-085379F.MP4",
+        "bytes": 259697126,
+        "seq": 85379
+      },
+      {
+        "name": "NO20261206-073625-085380F.MP4",
+        "bytes": 259683858,
+        "seq": 85380
+      },
+      {
+        "name": "NO20261206-073725-085381F.MP4",
+        "bytes": 259686126,
+        "seq": 85381
+      },
+      {
+        "name": "NO20261206-073825-085382F.MP4",
+        "bytes": 259700666,
+        "seq": 85382
+      },
+      {
+        "name": "NO20261206-073925-085383F.MP4",
+        "bytes": 259700322,
+        "seq": 85383
+      },
+      {
+        "name": "NO20261206-074025-085384F.MP4",
+        "bytes": 259696418,
+        "seq": 85384
+      },
+      {
+        "name": "NO20261206-074125-085385F.MP4",
+        "bytes": 259682814,
+        "seq": 85385
+      },
+      {
+        "name": "NO20261206-074225-085386F.MP4",
+        "bytes": 259697634,
+        "seq": 85386
+      },
+      {
+        "name": "NO20261206-074325-085387F.MP4",
+        "bytes": 259700318,
+        "seq": 85387
+      },
+      {
+        "name": "NO20261206-074425-085388F.MP4",
+        "bytes": 259687962,
+        "seq": 85388
+      },
+      {
+        "name": "NO20261206-074525-085389F.MP4",
+        "bytes": 259712278,
+        "seq": 85389
+      },
+      {
+        "name": "NO20261206-074625-085390F.MP4",
+        "bytes": 259679982,
+        "seq": 85390
+      },
+      {
+        "name": "NO20261206-074725-085391F.MP4",
+        "bytes": 259687686,
+        "seq": 85391
+      },
+      {
+        "name": "NO20261206-074825-085392F.MP4",
+        "bytes": 259702130,
+        "seq": 85392
+      },
+      {
+        "name": "NO20261206-074925-085393F.MP4",
+        "bytes": 259690594,
+        "seq": 85393
+      },
+      {
+        "name": "NO20261206-075025-085394F.MP4",
+        "bytes": 259699466,
+        "seq": 85394
+      },
+      {
+        "name": "NO20261206-075125-085395F.MP4",
+        "bytes": 259688042,
+        "seq": 85395
+      },
+      {
+        "name": "NO20261206-075225-085396F.MP4",
+        "bytes": 259716674,
+        "seq": 85396
+      },
+      {
+        "name": "NO20261206-075325-085397F.MP4",
+        "bytes": 259673258,
+        "seq": 85397
+      },
+      {
+        "name": "NO20261206-075425-085398F.MP4",
+        "bytes": 259689242,
+        "seq": 85398
+      },
+      {
+        "name": "NO20261206-075525-085399F.MP4",
+        "bytes": 75062694,
+        "seq": 85399
+      }
+    ]
   },
-  "paused": true,
-  "total_elapsed_s": 9.05,
-  "restage_for": "mp4_merge",
-  "activity": "\u23f8 \u043f\u0430\u0443\u0437\u0430",
-  "host": {
-    "t": 1796777177.885576,
-    "cpu_busy_pct": 17.96,
-    "disk_mb_s": 122.43,
-    "volume_used_pct": 70.02,
-    "volume_free_gb": 68.43,
-    "volume_total_gb": 228.27,
-    "mem_used_gb": 5.15,
-    "mem_used_pct": 59.953,
-    "mem_compressed_gb": 0.788,
-    "sd_mb_s": 122.43,
-    "ssd_mb_s": 120.59,
-    "disk": "disk4",
-    "disk_secondary": "disk3"
+  "stage_done": {
+    "i": 104,
+    "n": 104,
+    "seconds": 212.065,
+    "MB_s": 124.93,
+    "for_tool": "ffmpeg",
+    "copy_mb_s_avg": 124.93,
+    "copy_mb_s_max": 127.6,
+    "copy_mb_s_min": 116.27,
+    "clips_copied": 104,
+    "clips_reused": 0
   },
-  "updated_at": "20261209T004905Z",
-  "updated_at_unix": 1796777345.858496,
-  "runner_pid": 35080
+  "paused": false,
+  "total_elapsed_s": 2147.46,
+  "result_summary": {
+    "winner": "mp4_merge",
+    "speedup": 1.58,
+    "ffmpeg_seconds": 168.784,
+    "mp4_merge_seconds": 106.831,
+    "ffmpeg_MB_s": 156.97,
+    "mp4_merge_MB_s": 247.99,
+    "duration_sec": null,
+    "host_load": {
+      "stage": {
+        "samples": 159,
+        "cpu_busy_pct": {
+          "avg": 37.69,
+          "max": 66.45,
+          "min": 26.48
+        },
+        "mem_used_gb": {
+          "avg": 6.24,
+          "max": 6.46,
+          "min": 6.09
+        },
+        "mem_used_pct": {
+          "avg": 72.63,
+          "max": 75.25,
+          "min": 70.89
+        },
+        "mem_compressed_gb": {
+          "avg": 2.62,
+          "max": 2.86,
+          "min": 2.45
+        },
+        "disk_mb_s": {
+          "avg": 117.59,
+          "max": 122.93,
+          "min": 0.0
+        },
+        "sd_mb_s": {
+          "avg": 117.59,
+          "max": 122.93,
+          "min": 0.0
+        },
+        "ssd_mb_s": {
+          "avg": 135.27,
+          "max": 243.32,
+          "min": 0.0
+        },
+        "volume_used_pct": {
+          "avg": 75.29,
+          "max": 80.6,
+          "min": 69.87
+        },
+        "volume_free_gb": {
+          "avg": 56.41,
+          "max": 68.77,
+          "min": 44.29
+        },
+        "volume_total_gb": {
+          "avg": 228.27,
+          "max": 228.27,
+          "min": 228.27
+        },
+        "disk": "disk6",
+        "disk_iostat": "disk6",
+        "disk_secondary": "disk3",
+        "disk_secondary_iostat": "disk0",
+        "watch_path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work/staged",
+        "duration_s": 211.7,
+        "copy_mb_s_avg": 124.93,
+        "copy_mb_s_max": 127.6,
+        "copy_mb_s_min": 116.27,
+        "clips_copied": 104,
+        "clips_reused": 0
+      },
+      "stage_mp4_merge": {
+        "samples": 154,
+        "cpu_busy_pct": {
+          "avg": 33.31,
+          "max": 69.95,
+          "min": 19.28
+        },
+        "mem_used_gb": {
+          "avg": 6.22,
+          "max": 6.49,
+          "min": 6.03
+        },
+        "mem_used_pct": {
+          "avg": 72.36,
+          "max": 75.58,
+          "min": 70.25
+        },
+        "mem_compressed_gb": {
+          "avg": 2.41,
+          "max": 2.68,
+          "min": 2.1
+        },
+        "disk_mb_s": {
+          "avg": 119.49,
+          "max": 123.42,
+          "min": 0.0
+        },
+        "sd_mb_s": {
+          "avg": 119.49,
+          "max": 123.42,
+          "min": 0.0
+        },
+        "ssd_mb_s": {
+          "avg": 139.62,
+          "max": 224.06,
+          "min": 0.0
+        },
+        "volume_used_pct": {
+          "avg": 75.25,
+          "max": 80.56,
+          "min": 69.93
+        },
+        "volume_free_gb": {
+          "avg": 56.5,
+          "max": 68.65,
+          "min": 44.38
+        },
+        "volume_total_gb": {
+          "avg": 228.27,
+          "max": 228.27,
+          "min": 228.27
+        },
+        "disk": "disk6",
+        "disk_iostat": "disk6",
+        "disk_secondary": "disk3",
+        "disk_secondary_iostat": "disk0",
+        "watch_path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work/staged",
+        "duration_s": 209.06,
+        "copy_mb_s_avg": 125.93,
+        "copy_mb_s_max": 128.22,
+        "copy_mb_s_min": 121.36,
+        "clips_copied": 104,
+        "clips_reused": 0
+      },
+      "mp4_merge": {
+        "samples": 76,
+        "cpu_busy_pct": {
+          "avg": 27.57,
+          "max": 53.03,
+          "min": 15.61
+        },
+        "mem_used_gb": {
+          "avg": 6.23,
+          "max": 6.39,
+          "min": 6.06
+        },
+        "mem_used_pct": {
+          "avg": 72.58,
+          "max": 74.45,
+          "min": 70.57
+        },
+        "mem_compressed_gb": {
+          "avg": 2.52,
+          "max": 2.71,
+          "min": 2.25
+        },
+        "disk_mb_s": {
+          "avg": 556.46,
+          "max": 1360.48,
+          "min": 0.0
+        },
+        "sd_mb_s": {},
+        "ssd_mb_s": {},
+        "volume_used_pct": {
+          "avg": 87.38,
+          "max": 91.33,
+          "min": 80.59
+        },
+        "volume_free_gb": {
+          "avg": 28.8,
+          "max": 44.31,
+          "min": 19.79
+        },
+        "volume_total_gb": {
+          "avg": 228.27,
+          "max": 228.27,
+          "min": 228.27
+        },
+        "disk": "disk3",
+        "disk_iostat": "disk0",
+        "watch_path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work/out",
+        "duration_s": 106.07
+      },
+      "stage_ffmpeg": {
+        "samples": 159,
+        "cpu_busy_pct": {
+          "avg": 37.69,
+          "max": 66.45,
+          "min": 26.48
+        },
+        "mem_used_gb": {
+          "avg": 6.24,
+          "max": 6.46,
+          "min": 6.09
+        },
+        "mem_used_pct": {
+          "avg": 72.63,
+          "max": 75.25,
+          "min": 70.89
+        },
+        "mem_compressed_gb": {
+          "avg": 2.62,
+          "max": 2.86,
+          "min": 2.45
+        },
+        "disk_mb_s": {
+          "avg": 117.59,
+          "max": 122.93,
+          "min": 0.0
+        },
+        "sd_mb_s": {
+          "avg": 117.59,
+          "max": 122.93,
+          "min": 0.0
+        },
+        "ssd_mb_s": {
+          "avg": 135.27,
+          "max": 243.32,
+          "min": 0.0
+        },
+        "volume_used_pct": {
+          "avg": 75.29,
+          "max": 80.6,
+          "min": 69.87
+        },
+        "volume_free_gb": {
+          "avg": 56.41,
+          "max": 68.77,
+          "min": 44.29
+        },
+        "volume_total_gb": {
+          "avg": 228.27,
+          "max": 228.27,
+          "min": 228.27
+        },
+        "disk": "disk6",
+        "disk_iostat": "disk6",
+        "disk_secondary": "disk3",
+        "disk_secondary_iostat": "disk0",
+        "watch_path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work/staged",
+        "duration_s": 211.7,
+        "copy_mb_s_avg": 124.93,
+        "copy_mb_s_max": 127.6,
+        "copy_mb_s_min": 116.27,
+        "clips_copied": 104,
+        "clips_reused": 0
+      },
+      "ffmpeg": {
+        "samples": 123,
+        "cpu_busy_pct": {
+          "avg": 36.5,
+          "max": 69.94,
+          "min": 22.02
+        },
+        "mem_used_gb": {
+          "avg": 6.19,
+          "max": 6.48,
+          "min": 5.62
+        },
+        "mem_used_pct": {
+          "avg": 72.06,
+          "max": 75.41,
+          "min": 65.38
+        },
+        "mem_compressed_gb": {
+          "avg": 2.54,
+          "max": 3.0,
+          "min": 2.15
+        },
+        "disk_mb_s": {
+          "avg": 623.68,
+          "max": 1382.43,
+          "min": 0.0
+        },
+        "sd_mb_s": {},
+        "ssd_mb_s": {},
+        "volume_used_pct": {
+          "avg": 88.5,
+          "max": 90.27,
+          "min": 80.6
+        },
+        "volume_free_gb": {
+          "avg": 26.26,
+          "max": 44.29,
+          "min": 22.22
+        },
+        "volume_total_gb": {
+          "avg": 228.27,
+          "max": 228.27,
+          "min": 228.27
+        },
+        "disk": "disk3",
+        "disk_iostat": "disk0",
+        "watch_path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work/out",
+        "duration_s": 168.9
+      },
+      "_meta": {
+        "series_bundle": "host_series/results_20261221T220942Z.json",
+        "series_latest": "host_series/series_latest.json",
+        "web_series": "host/series_latest.json"
+      }
+    }
+  },
+  "activity": "\u0413\u043e\u0442\u043e\u0432\u043e",
+  "updated_at": "20261221T225547Z",
+  "updated_at_unix": 1797893747.28017,
+  "runner_pid": 23818
 }

@@ -272,12 +272,13 @@ def make_handler(web_dir: Path) -> type[SimpleHTTPRequestHandler]:
                 body = json.loads(raw.decode("utf-8") or "{}")
             except json.JSONDecodeError:
                 body = {}
-            work_dir = body.get("work_dir") or str(default_work_dir())
+            work_dir_raw = body.get("work_dir")
+            work_dir = Path(work_dir_raw) if work_dir_raw else None
             try:
                 result = restart_bench(
                     web_dir=Path(root),
                     bench_dir=Path(body.get("bench_dir") or bench_dir),
-                    work_dir=Path(work_dir),
+                    work_dir=work_dir,
                     first=body.get("first"),
                     restage_each=(
                         body["restage_each"] if "restage_each" in body else None

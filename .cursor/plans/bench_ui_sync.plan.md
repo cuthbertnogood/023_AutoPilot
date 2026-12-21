@@ -4,13 +4,13 @@ overview: Привести дашборд бенча к текущему ран�
 todos:
   - id: ui-timeline
     content: "bench.html: timeline restage, state-based progress, host stage_<tool>, live restage_for"
-    status: pending
+    status: completed
   - id: rule-readme
     content: Rule bench-ui-sync.mdc + short README note
-    status: pending
+    status: completed
   - id: verify-ui
     content: Check launch API and dashboard against status fields
-    status: pending
+    status: completed
 isProject: false
 ---
 
@@ -57,9 +57,9 @@ UI этого не показывает:
 
 ## Статус
 
-- Контракт UI дописан в [Input/Bench/README.md](Input/Bench/README.md).
-- На 2026-12-09 `bench.html` всё ещё ставит ffmpeg в 100% при фазе `mp4_merge` (строка ~540). `stage_ffmpeg` / `restage_for` в HTML нет.
-- `bench.html` и `.mdc` в режиме плана не пишутся. Рецепт ниже — применить сразу в агенте.
+- Контракт UI: [Input/Bench/README.md](Input/Bench/README.md), [.cursor/rules/bench-ui-sync.mdc](.cursor/rules/bench-ui-sync.mdc).
+- `bench.html`: `toolProgressPct` / `stageProgressPct`, timeline restage, host `stage_<tool>`, подпись «Stage SD → кэш», пути `stage_dir` / `out_dir`.
+- Раскладка stage/out: [paths.json](paths.json), `split_stage_out` (кэш + SSD).
 
 ## Рецепт правки
 

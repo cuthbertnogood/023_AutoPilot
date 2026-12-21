@@ -7,5 +7,9 @@
   "first": "mp4_merge",
   "restage_each": true,
   "bench_dir": "/Users/cuthbert/work/cursor/023_AutoPilot/Output/Bench",
-  "work_dir": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work"
+  "work_dir": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work",
+  "stage_dir": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work/staged",
+  "merge_dir": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work/out",
+  "publish_dir": "/Volumes/kingston-cuthbert/AutoPilot/bench/work/out",
+  "out_dir": "/Volumes/kingston-cuthbert/AutoPilot/bench/work/out"
 }

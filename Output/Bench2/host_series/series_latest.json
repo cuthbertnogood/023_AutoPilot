@@ -1,0 +1,1643 @@
+{
+  "session_stamp": "20261221T233552Z",
+  "collected_at": "20261221T233552Z",
+  "phases": {
+    "mini_merge_01": {
+      "stats": {
+        "samples": 4,
+        "cpu_busy_pct": {
+          "avg": 42.76,
+          "max": 49.68,
+          "min": 33.79
+        },
+        "mem_used_gb": {
+          "avg": 6.71,
+          "max": 6.75,
+          "min": 6.66
+        },
+        "mem_used_pct": {
+          "avg": 78.13,
+          "max": 78.64,
+          "min": 77.55
+        },
+        "mem_compressed_gb": {
+          "avg": 3.43,
+          "max": 3.65,
+          "min": 3.32
+        },
+        "disk_mb_s": {
+          "avg": 1023.01,
+          "max": 1723.39,
+          "min": 0.0
+        },
+        "sd_mb_s": {},
+        "ssd_mb_s": {},
+        "volume_used_pct": {
+          "avg": 79.45,
+          "max": 79.58,
+          "min": 79.09
+        },
+        "volume_free_gb": {
+          "avg": 46.91,
+          "max": 47.73,
+          "min": 46.62
+        },
+        "volume_total_gb": {
+          "avg": 228.27,
+          "max": 228.27,
+          "min": 228.27
+        },
+        "disk": "disk0",
+        "disk_iostat": "disk0",
+        "watch_path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out",
+        "duration_s": 4.3,
+        "series_points": 4,
+        "chart_svg": "host_series/results_20261221T233552Z_mini_merge_01.svg"
+      },
+      "series": [
+        {
+          "t_s": 0.0,
+          "cpu_busy_pct": 48.53,
+          "mem_used_gb": 6.674,
+          "mem_used_pct": 77.7,
+          "mem_compressed_gb": 3.347,
+          "disk_mb_s": 0.0,
+          "volume_used_pct": 79.09,
+          "volume_free_gb": 47.73,
+          "volume_total_gb": 228.27
+        },
+        {
+          "t_s": 1.43,
+          "cpu_busy_pct": 49.68,
+          "mem_used_gb": 6.755,
+          "mem_used_pct": 78.643,
+          "mem_compressed_gb": 3.651,
+          "disk_mb_s": 1723.39,
+          "volume_used_pct": 79.55,
+          "volume_free_gb": 46.69,
+          "volume_total_gb": 228.27
+        },
+        {
+          "t_s": 2.88,
+          "cpu_busy_pct": 33.79,
+          "mem_used_gb": 6.662,
+          "mem_used_pct": 77.554,
+          "mem_compressed_gb": 3.322,
+          "disk_mb_s": 1723.39,
+          "volume_used_pct": 79.58,
+          "volume_free_gb": 46.62,
+          "volume_total_gb": 228.27
+        },
+        {
+          "t_s": 4.3,
+          "cpu_busy_pct": 39.03,
+          "mem_used_gb": 6.753,
+          "mem_used_pct": 78.614,
+          "mem_compressed_gb": 3.394,
+          "disk_mb_s": 645.26,
+          "volume_used_pct": 79.58,
+          "volume_free_gb": 46.62,
+          "volume_total_gb": 228.27
+        }
+      ],
+      "duration_s": 4.3
+    },
+    "chunk_publish_01": {
+      "stats": {
+        "samples": 24,
+        "cpu_busy_pct": {
+          "avg": 25.41,
+          "max": 57.01,
+          "min": 15.35
+        },
+        "mem_used_gb": {
+          "avg": 6.41,
+          "max": 6.74,
+          "min": 6.24
+        },
+        "mem_used_pct": {
+          "avg": 74.6,
+          "max": 78.47,
+          "min": 72.6
+        },
+        "mem_compressed_gb": {
+          "avg": 2.9,
+          "max": 3.33,
+          "min": 2.71
+        },
+        "disk_mb_s": {
+          "avg": 55.0,
+          "max": 84.0,
+          "min": 0.0
+        },
+        "sd_mb_s": {},
+        "ssd_mb_s": {},
+        "volume_used_pct": {
+          "avg": 15.24,
+          "max": 15.25,
+          "min": 15.02
+        },
+        "volume_free_gb": {
+          "avg": 404.1,
+          "max": 405.14,
+          "min": 404.05
+        },
+        "volume_total_gb": {
+          "avg": 476.74,
+          "max": 476.74,
+          "min": 476.74
+        },
+        "disk": "disk0",
+        "disk_iostat": "disk0",
+        "watch_path": "/Volumes/kingston-cuthbert/AutoPilot/bench2/work/chunks",
+        "duration_s": 31.56,
+        "series_points": 24,
+        "chart_svg": "host_series/results_20261221T233552Z_chunk_publish_01.svg"
+      },
+      "series": [
+        {
+          "t_s": 0.0,
+          "cpu_busy_pct": 28.94,
+          "mem_used_gb": 6.74,
+          "mem_used_pct": 78.467,
+          "mem_compressed_gb": 3.335,
+          "disk_mb_s": 0.0,
+          "volume_used_pct": 15.02,
+          "volume_free_gb": 405.14,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 1.38,
+          "cpu_busy_pct": 33.7,
+          "mem_used_gb": 6.655,
+          "mem_used_pct": 77.475,
+          "mem_compressed_gb": 3.252,
+          "disk_mb_s": 58.23,
+          "volume_used_pct": 15.25,
+          "volume_free_gb": 404.05,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 2.86,
+          "cpu_busy_pct": 32.69,
+          "mem_used_gb": 6.485,
+          "mem_used_pct": 75.496,
+          "mem_compressed_gb": 2.884,
+          "disk_mb_s": 58.23,
+          "volume_used_pct": 15.25,
+          "volume_free_gb": 404.05,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 4.24,
+          "cpu_busy_pct": 57.01,
+          "mem_used_gb": 6.462,
+          "mem_used_pct": 75.231,
+          "mem_compressed_gb": 2.853,
+          "disk_mb_s": 40.91,
+          "volume_used_pct": 15.25,
+          "volume_free_gb": 404.05,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 5.71,
+          "cpu_busy_pct": 37.26,
+          "mem_used_gb": 6.386,
+          "mem_used_pct": 74.344,
+          "mem_compressed_gb": 2.801,
+          "disk_mb_s": 40.91,
+          "volume_used_pct": 15.25,
+          "volume_free_gb": 404.05,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 7.1,
+          "cpu_busy_pct": 39.84,
+          "mem_used_gb": 6.457,
+          "mem_used_pct": 75.171,
+          "mem_compressed_gb": 2.855,
+          "disk_mb_s": 13.19,
+          "volume_used_pct": 15.25,
+          "volume_free_gb": 404.05,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 8.48,
+          "cpu_busy_pct": 21.08,
+          "mem_used_gb": 6.423,
+          "mem_used_pct": 74.769,
+          "mem_compressed_gb": 2.885,
+          "disk_mb_s": 13.19,
+          "volume_used_pct": 15.25,
+          "volume_free_gb": 404.05,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 9.83,
+          "cpu_busy_pct": 22.17,
+          "mem_used_gb": 6.393,
+          "mem_used_pct": 74.426,
+          "mem_compressed_gb": 2.835,
+          "disk_mb_s": 13.19,
+          "volume_used_pct": 15.25,
+          "volume_free_gb": 404.05,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 11.19,
+          "cpu_busy_pct": 19.52,
+          "mem_used_gb": 6.315,
+          "mem_used_pct": 73.514,
+          "mem_compressed_gb": 2.867,
+          "disk_mb_s": 66.29,
+          "volume_used_pct": 15.25,
+          "volume_free_gb": 404.05,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 12.55,
+          "cpu_busy_pct": 15.35,
+          "mem_used_gb": 6.236,
+          "mem_used_pct": 72.601,
+          "mem_compressed_gb": 2.714,
+          "disk_mb_s": 66.29,
+          "volume_used_pct": 15.25,
+          "volume_free_gb": 404.05,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 13.9,
+          "cpu_busy_pct": 16.85,
+          "mem_used_gb": 6.246,
+          "mem_used_pct": 72.712,
+          "mem_compressed_gb": 2.728,
+          "disk_mb_s": 53.79,
+          "volume_used_pct": 15.25,
+          "volume_free_gb": 404.05,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 15.26,
+          "cpu_busy_pct": 22.77,
+          "mem_used_gb": 6.378,
+          "mem_used_pct": 74.244,
+          "mem_compressed_gb": 2.903,
+          "disk_mb_s": 53.79,
+          "volume_used_pct": 15.25,
+          "volume_free_gb": 404.05,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 16.62,
+          "cpu_busy_pct": 19.77,
+          "mem_used_gb": 6.532,
+          "mem_used_pct": 76.038,
+          "mem_compressed_gb": 2.917,
+          "disk_mb_s": 84.0,
+          "volume_used_pct": 15.25,
+          "volume_free_gb": 404.05,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 17.98,
+          "cpu_busy_pct": 20.78,
+          "mem_used_gb": 6.366,
+          "mem_used_pct": 74.108,
+          "mem_compressed_gb": 2.895,
+          "disk_mb_s": 84.0,
+          "volume_used_pct": 15.25,
+          "volume_free_gb": 404.05,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 19.33,
+          "cpu_busy_pct": 23.25,
+          "mem_used_gb": 6.49,
+          "mem_used_pct": 75.551,
+          "mem_compressed_gb": 2.893,
+          "disk_mb_s": 76.59,
+          "volume_used_pct": 15.25,
+          "volume_free_gb": 404.05,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 20.68,
+          "cpu_busy_pct": 20.4,
+          "mem_used_gb": 6.369,
+          "mem_used_pct": 74.142,
+          "mem_compressed_gb": 2.875,
+          "disk_mb_s": 76.59,
+          "volume_used_pct": 15.25,
+          "volume_free_gb": 404.05,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 22.03,
+          "cpu_busy_pct": 15.5,
+          "mem_used_gb": 6.428,
+          "mem_used_pct": 74.832,
+          "mem_compressed_gb": 2.873,
+          "disk_mb_s": 76.59,
+          "volume_used_pct": 15.25,
+          "volume_free_gb": 404.05,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 23.39,
+          "cpu_busy_pct": 17.75,
+          "mem_used_gb": 6.305,
+          "mem_used_pct": 73.401,
+          "mem_compressed_gb": 2.853,
+          "disk_mb_s": 79.18,
+          "volume_used_pct": 15.25,
+          "volume_free_gb": 404.05,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 24.75,
+          "cpu_busy_pct": 30.6,
+          "mem_used_gb": 6.378,
+          "mem_used_pct": 74.251,
+          "mem_compressed_gb": 2.875,
+          "disk_mb_s": 79.18,
+          "volume_used_pct": 15.25,
+          "volume_free_gb": 404.05,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 26.14,
+          "cpu_busy_pct": 21.83,
+          "mem_used_gb": 6.306,
+          "mem_used_pct": 73.414,
+          "mem_compressed_gb": 2.877,
+          "disk_mb_s": 64.29,
+          "volume_used_pct": 15.25,
+          "volume_free_gb": 404.05,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 27.49,
+          "cpu_busy_pct": 19.21,
+          "mem_used_gb": 6.406,
+          "mem_used_pct": 74.581,
+          "mem_compressed_gb": 2.893,
+          "disk_mb_s": 64.29,
+          "volume_used_pct": 15.25,
+          "volume_free_gb": 404.05,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 28.84,
+          "cpu_busy_pct": 17.04,
+          "mem_used_gb": 6.31,
+          "mem_used_pct": 73.455,
+          "mem_compressed_gb": 2.893,
+          "disk_mb_s": 60.14,
+          "volume_used_pct": 15.25,
+          "volume_free_gb": 404.05,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 30.2,
+          "cpu_busy_pct": 24.99,
+          "mem_used_gb": 6.305,
+          "mem_used_pct": 73.396,
+          "mem_compressed_gb": 2.884,
+          "disk_mb_s": 60.14,
+          "volume_used_pct": 15.25,
+          "volume_free_gb": 404.05,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 31.56,
+          "cpu_busy_pct": 31.57,
+          "mem_used_gb": 6.419,
+          "mem_used_pct": 74.728,
+          "mem_compressed_gb": 2.917,
+          "disk_mb_s": 37.01,
+          "volume_used_pct": 15.25,
+          "volume_free_gb": 404.05,
+          "volume_total_gb": 476.74
+        }
+      ],
+      "duration_s": 31.56
+    },
+    "mini_merge_02": {
+      "stats": {
+        "samples": 3,
+        "cpu_busy_pct": {
+          "avg": 30.2,
+          "max": 36.02,
+          "min": 20.06
+        },
+        "mem_used_gb": {
+          "avg": 6.46,
+          "max": 6.61,
+          "min": 6.27
+        },
+        "mem_used_pct": {
+          "avg": 75.17,
+          "max": 76.9,
+          "min": 72.98
+        },
+        "mem_compressed_gb": {
+          "avg": 3.08,
+          "max": 3.17,
+          "min": 2.93
+        },
+        "disk_mb_s": {
+          "avg": 981.79,
+          "max": 1472.68,
+          "min": 0.0
+        },
+        "sd_mb_s": {},
+        "ssd_mb_s": {},
+        "volume_used_pct": {
+          "avg": 79.39,
+          "max": 79.58,
+          "min": 79.1
+        },
+        "volume_free_gb": {
+          "avg": 47.04,
+          "max": 47.7,
+          "min": 46.61
+        },
+        "volume_total_gb": {
+          "avg": 228.27,
+          "max": 228.27,
+          "min": 228.27
+        },
+        "disk": "disk0",
+        "disk_iostat": "disk0",
+        "watch_path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out",
+        "duration_s": 2.77,
+        "series_points": 3,
+        "chart_svg": "host_series/results_20261221T233552Z_mini_merge_02.svg"
+      },
+      "series": [
+        {
+          "t_s": 0.0,
+          "cpu_busy_pct": 34.51,
+          "mem_used_gb": 6.269,
+          "mem_used_pct": 72.983,
+          "mem_compressed_gb": 2.931,
+          "disk_mb_s": 0.0,
+          "volume_used_pct": 79.1,
+          "volume_free_gb": 47.7,
+          "volume_total_gb": 228.27
+        },
+        {
+          "t_s": 1.39,
+          "cpu_busy_pct": 36.02,
+          "mem_used_gb": 6.606,
+          "mem_used_pct": 76.903,
+          "mem_compressed_gb": 3.13,
+          "disk_mb_s": 1472.68,
+          "volume_used_pct": 79.49,
+          "volume_free_gb": 46.81,
+          "volume_total_gb": 228.27
+        },
+        {
+          "t_s": 2.77,
+          "cpu_busy_pct": 20.06,
+          "mem_used_gb": 6.495,
+          "mem_used_pct": 75.612,
+          "mem_compressed_gb": 3.175,
+          "disk_mb_s": 1472.68,
+          "volume_used_pct": 79.58,
+          "volume_free_gb": 46.61,
+          "volume_total_gb": 228.27
+        }
+      ],
+      "duration_s": 2.77
+    },
+    "chunk_publish_02": {
+      "stats": {
+        "samples": 22,
+        "cpu_busy_pct": {
+          "avg": 21.95,
+          "max": 36.78,
+          "min": 16.91
+        },
+        "mem_used_gb": {
+          "avg": 6.37,
+          "max": 6.51,
+          "min": 6.19
+        },
+        "mem_used_pct": {
+          "avg": 74.2,
+          "max": 75.75,
+          "min": 72.04
+        },
+        "mem_compressed_gb": {
+          "avg": 2.88,
+          "max": 2.94,
+          "min": 2.72
+        },
+        "disk_mb_s": {
+          "avg": 50.62,
+          "max": 115.22,
+          "min": 0.0
+        },
+        "sd_mb_s": {},
+        "ssd_mb_s": {},
+        "volume_used_pct": {
+          "avg": 15.46,
+          "max": 15.47,
+          "min": 15.32
+        },
+        "volume_free_gb": {
+          "avg": 403.0,
+          "max": 403.71,
+          "min": 402.97
+        },
+        "volume_total_gb": {
+          "avg": 476.74,
+          "max": 476.74,
+          "min": 476.74
+        },
+        "disk": "disk0",
+        "disk_iostat": "disk0",
+        "watch_path": "/Volumes/kingston-cuthbert/AutoPilot/bench2/work/chunks",
+        "duration_s": 28.69,
+        "series_points": 22,
+        "chart_svg": "host_series/results_20261221T233552Z_chunk_publish_02.svg"
+      },
+      "series": [
+        {
+          "t_s": 0.0,
+          "cpu_busy_pct": 36.78,
+          "mem_used_gb": 6.507,
+          "mem_used_pct": 75.752,
+          "mem_compressed_gb": 2.913,
+          "disk_mb_s": 0.0,
+          "volume_used_pct": 15.32,
+          "volume_free_gb": 403.71,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 1.39,
+          "cpu_busy_pct": 17.72,
+          "mem_used_gb": 6.433,
+          "mem_used_pct": 74.892,
+          "mem_compressed_gb": 2.92,
+          "disk_mb_s": 115.22,
+          "volume_used_pct": 15.47,
+          "volume_free_gb": 402.97,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 2.75,
+          "cpu_busy_pct": 16.91,
+          "mem_used_gb": 6.288,
+          "mem_used_pct": 73.201,
+          "mem_compressed_gb": 2.889,
+          "disk_mb_s": 115.22,
+          "volume_used_pct": 15.47,
+          "volume_free_gb": 402.97,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 4.1,
+          "cpu_busy_pct": 26.26,
+          "mem_used_gb": 6.359,
+          "mem_used_pct": 74.026,
+          "mem_compressed_gb": 2.843,
+          "disk_mb_s": 38.35,
+          "volume_used_pct": 15.47,
+          "volume_free_gb": 402.97,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 5.45,
+          "cpu_busy_pct": 26.02,
+          "mem_used_gb": 6.371,
+          "mem_used_pct": 74.168,
+          "mem_compressed_gb": 2.847,
+          "disk_mb_s": 38.35,
+          "volume_used_pct": 15.47,
+          "volume_free_gb": 402.97,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 6.81,
+          "cpu_busy_pct": 21.75,
+          "mem_used_gb": 6.188,
+          "mem_used_pct": 72.036,
+          "mem_compressed_gb": 2.733,
+          "disk_mb_s": 38.35,
+          "volume_used_pct": 15.47,
+          "volume_free_gb": 402.97,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 8.17,
+          "cpu_busy_pct": 21.28,
+          "mem_used_gb": 6.198,
+          "mem_used_pct": 72.159,
+          "mem_compressed_gb": 2.719,
+          "disk_mb_s": 34.21,
+          "volume_used_pct": 15.47,
+          "volume_free_gb": 402.97,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 9.53,
+          "cpu_busy_pct": 19.99,
+          "mem_used_gb": 6.235,
+          "mem_used_pct": 72.58,
+          "mem_compressed_gb": 2.803,
+          "disk_mb_s": 34.21,
+          "volume_used_pct": 15.47,
+          "volume_free_gb": 402.97,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 10.9,
+          "cpu_busy_pct": 24.9,
+          "mem_used_gb": 6.244,
+          "mem_used_pct": 72.692,
+          "mem_compressed_gb": 2.804,
+          "disk_mb_s": 48.69,
+          "volume_used_pct": 15.47,
+          "volume_free_gb": 402.97,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 12.28,
+          "cpu_busy_pct": 23.38,
+          "mem_used_gb": 6.378,
+          "mem_used_pct": 74.25,
+          "mem_compressed_gb": 2.879,
+          "disk_mb_s": 48.69,
+          "volume_used_pct": 15.47,
+          "volume_free_gb": 402.97,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 13.64,
+          "cpu_busy_pct": 17.72,
+          "mem_used_gb": 6.411,
+          "mem_used_pct": 74.628,
+          "mem_compressed_gb": 2.936,
+          "disk_mb_s": 24.66,
+          "volume_used_pct": 15.47,
+          "volume_free_gb": 402.97,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 15.02,
+          "cpu_busy_pct": 18.86,
+          "mem_used_gb": 6.425,
+          "mem_used_pct": 74.794,
+          "mem_compressed_gb": 2.944,
+          "disk_mb_s": 24.66,
+          "volume_used_pct": 15.47,
+          "volume_free_gb": 402.97,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 16.38,
+          "cpu_busy_pct": 27.14,
+          "mem_used_gb": 6.493,
+          "mem_used_pct": 75.586,
+          "mem_compressed_gb": 2.894,
+          "disk_mb_s": 73.54,
+          "volume_used_pct": 15.47,
+          "volume_free_gb": 402.97,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 17.77,
+          "cpu_busy_pct": 18.62,
+          "mem_used_gb": 6.44,
+          "mem_used_pct": 74.966,
+          "mem_compressed_gb": 2.867,
+          "disk_mb_s": 73.54,
+          "volume_used_pct": 15.47,
+          "volume_free_gb": 402.97,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 19.13,
+          "cpu_busy_pct": 21.96,
+          "mem_used_gb": 6.466,
+          "mem_used_pct": 75.271,
+          "mem_compressed_gb": 2.925,
+          "disk_mb_s": 71.36,
+          "volume_used_pct": 15.47,
+          "volume_free_gb": 402.97,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 20.5,
+          "cpu_busy_pct": 18.26,
+          "mem_used_gb": 6.409,
+          "mem_used_pct": 74.607,
+          "mem_compressed_gb": 2.932,
+          "disk_mb_s": 71.36,
+          "volume_used_pct": 15.47,
+          "volume_free_gb": 402.97,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 21.86,
+          "cpu_busy_pct": 21.21,
+          "mem_used_gb": 6.439,
+          "mem_used_pct": 74.957,
+          "mem_compressed_gb": 2.929,
+          "disk_mb_s": 71.36,
+          "volume_used_pct": 15.47,
+          "volume_free_gb": 402.97,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 23.23,
+          "cpu_busy_pct": 17.22,
+          "mem_used_gb": 6.363,
+          "mem_used_pct": 74.081,
+          "mem_compressed_gb": 2.925,
+          "disk_mb_s": 36.58,
+          "volume_used_pct": 15.47,
+          "volume_free_gb": 402.97,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 24.59,
+          "cpu_busy_pct": 26.31,
+          "mem_used_gb": 6.303,
+          "mem_used_pct": 73.376,
+          "mem_compressed_gb": 2.903,
+          "disk_mb_s": 36.58,
+          "volume_used_pct": 15.47,
+          "volume_free_gb": 402.97,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 25.96,
+          "cpu_busy_pct": 20.82,
+          "mem_used_gb": 6.424,
+          "mem_used_pct": 74.79,
+          "mem_compressed_gb": 2.914,
+          "disk_mb_s": 35.48,
+          "volume_used_pct": 15.47,
+          "volume_free_gb": 402.97,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 27.33,
+          "cpu_busy_pct": 18.17,
+          "mem_used_gb": 6.405,
+          "mem_used_pct": 74.567,
+          "mem_compressed_gb": 2.907,
+          "disk_mb_s": 35.48,
+          "volume_used_pct": 15.47,
+          "volume_free_gb": 402.97,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 28.69,
+          "cpu_busy_pct": 21.58,
+          "mem_used_gb": 6.45,
+          "mem_used_pct": 75.092,
+          "mem_compressed_gb": 2.91,
+          "disk_mb_s": 47.76,
+          "volume_used_pct": 15.47,
+          "volume_free_gb": 402.97,
+          "volume_total_gb": 476.74
+        }
+      ],
+      "duration_s": 28.69
+    },
+    "mini_merge_03": {
+      "stats": {
+        "samples": 4,
+        "cpu_busy_pct": {
+          "avg": 28.39,
+          "max": 36.48,
+          "min": 22.34
+        },
+        "mem_used_gb": {
+          "avg": 6.45,
+          "max": 6.6,
+          "min": 6.18
+        },
+        "mem_used_pct": {
+          "avg": 75.1,
+          "max": 76.82,
+          "min": 71.96
+        },
+        "mem_compressed_gb": {
+          "avg": 3.07,
+          "max": 3.2,
+          "min": 2.91
+        },
+        "disk_mb_s": {
+          "avg": 696.88,
+          "max": 1206.84,
+          "min": 0.0
+        },
+        "sd_mb_s": {},
+        "ssd_mb_s": {},
+        "volume_used_pct": {
+          "avg": 79.4,
+          "max": 79.5,
+          "min": 79.11
+        },
+        "volume_free_gb": {
+          "avg": 47.02,
+          "max": 47.7,
+          "min": 46.8
+        },
+        "volume_total_gb": {
+          "avg": 228.27,
+          "max": 228.27,
+          "min": 228.27
+        },
+        "disk": "disk0",
+        "disk_iostat": "disk0",
+        "watch_path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out",
+        "duration_s": 4.22,
+        "series_points": 4,
+        "chart_svg": "host_series/results_20261221T233552Z_mini_merge_03.svg"
+      },
+      "series": [
+        {
+          "t_s": 0.0,
+          "cpu_busy_pct": 27.57,
+          "mem_used_gb": 6.182,
+          "mem_used_pct": 71.964,
+          "mem_compressed_gb": 2.909,
+          "disk_mb_s": 0.0,
+          "volume_used_pct": 79.11,
+          "volume_free_gb": 47.7,
+          "volume_total_gb": 228.27
+        },
+        {
+          "t_s": 1.41,
+          "cpu_busy_pct": 36.48,
+          "mem_used_gb": 6.523,
+          "mem_used_pct": 75.941,
+          "mem_compressed_gb": 3.035,
+          "disk_mb_s": 1206.84,
+          "volume_used_pct": 79.5,
+          "volume_free_gb": 46.8,
+          "volume_total_gb": 228.27
+        },
+        {
+          "t_s": 2.83,
+          "cpu_busy_pct": 22.34,
+          "mem_used_gb": 6.599,
+          "mem_used_pct": 76.819,
+          "mem_compressed_gb": 3.198,
+          "disk_mb_s": 1206.84,
+          "volume_used_pct": 79.5,
+          "volume_free_gb": 46.8,
+          "volume_total_gb": 228.27
+        },
+        {
+          "t_s": 4.22,
+          "cpu_busy_pct": 27.17,
+          "mem_used_gb": 6.501,
+          "mem_used_pct": 75.676,
+          "mem_compressed_gb": 3.146,
+          "disk_mb_s": 373.82,
+          "volume_used_pct": 79.5,
+          "volume_free_gb": 46.8,
+          "volume_total_gb": 228.27
+        }
+      ],
+      "duration_s": 4.22
+    },
+    "chunk_publish_03": {
+      "stats": {
+        "samples": 15,
+        "cpu_busy_pct": {
+          "avg": 34.91,
+          "max": 60.96,
+          "min": 17.1
+        },
+        "mem_used_gb": {
+          "avg": 6.43,
+          "max": 6.52,
+          "min": 6.36
+        },
+        "mem_used_pct": {
+          "avg": 74.91,
+          "max": 75.87,
+          "min": 74.03
+        },
+        "mem_compressed_gb": {
+          "avg": 3.08,
+          "max": 3.15,
+          "min": 2.95
+        },
+        "disk_mb_s": {
+          "avg": 64.27,
+          "max": 105.5,
+          "min": 0.0
+        },
+        "sd_mb_s": {},
+        "ssd_mb_s": {},
+        "volume_used_pct": {
+          "avg": 15.65,
+          "max": 15.66,
+          "min": 15.47
+        },
+        "volume_free_gb": {
+          "avg": 402.15,
+          "max": 402.97,
+          "min": 402.09
+        },
+        "volume_total_gb": {
+          "avg": 476.74,
+          "max": 476.74,
+          "min": 476.74
+        },
+        "disk": "disk0",
+        "disk_iostat": "disk0",
+        "watch_path": "/Volumes/kingston-cuthbert/AutoPilot/bench2/work/chunks",
+        "duration_s": 19.3,
+        "series_points": 15,
+        "chart_svg": "host_series/results_20261221T233552Z_chunk_publish_03.svg"
+      },
+      "series": [
+        {
+          "t_s": 0.0,
+          "cpu_busy_pct": 23.8,
+          "mem_used_gb": 6.517,
+          "mem_used_pct": 75.873,
+          "mem_compressed_gb": 3.148,
+          "disk_mb_s": 0.0,
+          "volume_used_pct": 15.47,
+          "volume_free_gb": 402.97,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 1.38,
+          "cpu_busy_pct": 34.31,
+          "mem_used_gb": 6.507,
+          "mem_used_pct": 75.747,
+          "mem_compressed_gb": 3.109,
+          "disk_mb_s": 62.77,
+          "volume_used_pct": 15.66,
+          "volume_free_gb": 402.09,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 2.75,
+          "cpu_busy_pct": 31.1,
+          "mem_used_gb": 6.46,
+          "mem_used_pct": 75.207,
+          "mem_compressed_gb": 3.071,
+          "disk_mb_s": 62.77,
+          "volume_used_pct": 15.66,
+          "volume_free_gb": 402.09,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 4.12,
+          "cpu_busy_pct": 42.49,
+          "mem_used_gb": 6.46,
+          "mem_used_pct": 75.199,
+          "mem_compressed_gb": 3.064,
+          "disk_mb_s": 105.5,
+          "volume_used_pct": 15.66,
+          "volume_free_gb": 402.09,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 5.5,
+          "cpu_busy_pct": 44.6,
+          "mem_used_gb": 6.461,
+          "mem_used_pct": 75.214,
+          "mem_compressed_gb": 3.061,
+          "disk_mb_s": 105.5,
+          "volume_used_pct": 15.66,
+          "volume_free_gb": 402.09,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 6.88,
+          "cpu_busy_pct": 42.67,
+          "mem_used_gb": 6.456,
+          "mem_used_pct": 75.156,
+          "mem_compressed_gb": 3.066,
+          "disk_mb_s": 105.5,
+          "volume_used_pct": 15.66,
+          "volume_free_gb": 402.09,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 8.24,
+          "cpu_busy_pct": 52.08,
+          "mem_used_gb": 6.362,
+          "mem_used_pct": 74.063,
+          "mem_compressed_gb": 3.074,
+          "disk_mb_s": 71.57,
+          "volume_used_pct": 15.66,
+          "volume_free_gb": 402.09,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 9.63,
+          "cpu_busy_pct": 37.96,
+          "mem_used_gb": 6.385,
+          "mem_used_pct": 74.326,
+          "mem_compressed_gb": 3.088,
+          "disk_mb_s": 71.57,
+          "volume_used_pct": 15.66,
+          "volume_free_gb": 402.09,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 11.0,
+          "cpu_busy_pct": 35.46,
+          "mem_used_gb": 6.384,
+          "mem_used_pct": 74.321,
+          "mem_compressed_gb": 3.094,
+          "disk_mb_s": 37.62,
+          "volume_used_pct": 15.66,
+          "volume_free_gb": 402.09,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 12.37,
+          "cpu_busy_pct": 21.05,
+          "mem_used_gb": 6.377,
+          "mem_used_pct": 74.235,
+          "mem_compressed_gb": 3.081,
+          "disk_mb_s": 37.62,
+          "volume_used_pct": 15.66,
+          "volume_free_gb": 402.09,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 13.74,
+          "cpu_busy_pct": 19.07,
+          "mem_used_gb": 6.376,
+          "mem_used_pct": 74.223,
+          "mem_compressed_gb": 3.082,
+          "disk_mb_s": 70.06,
+          "volume_used_pct": 15.66,
+          "volume_free_gb": 402.09,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 15.1,
+          "cpu_busy_pct": 17.1,
+          "mem_used_gb": 6.481,
+          "mem_used_pct": 75.444,
+          "mem_compressed_gb": 3.113,
+          "disk_mb_s": 70.06,
+          "volume_used_pct": 15.66,
+          "volume_free_gb": 402.09,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 16.47,
+          "cpu_busy_pct": 23.61,
+          "mem_used_gb": 6.463,
+          "mem_used_pct": 75.239,
+          "mem_compressed_gb": 3.085,
+          "disk_mb_s": 36.38,
+          "volume_used_pct": 15.66,
+          "volume_free_gb": 402.09,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 17.84,
+          "cpu_busy_pct": 60.96,
+          "mem_used_gb": 6.359,
+          "mem_used_pct": 74.032,
+          "mem_compressed_gb": 3.045,
+          "disk_mb_s": 36.38,
+          "volume_used_pct": 15.66,
+          "volume_free_gb": 402.09,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 19.3,
+          "cpu_busy_pct": 37.45,
+          "mem_used_gb": 6.474,
+          "mem_used_pct": 75.371,
+          "mem_compressed_gb": 2.954,
+          "disk_mb_s": 90.79,
+          "volume_used_pct": 15.66,
+          "volume_free_gb": 402.09,
+          "volume_total_gb": 476.74
+        }
+      ],
+      "duration_s": 19.3
+    },
+    "mini_merge_04": {
+      "stats": {
+        "samples": 3,
+        "cpu_busy_pct": {
+          "avg": 49.57,
+          "max": 71.08,
+          "min": 32.73
+        },
+        "mem_used_gb": {
+          "avg": 6.51,
+          "max": 6.67,
+          "min": 6.23
+        },
+        "mem_used_pct": {
+          "avg": 75.76,
+          "max": 77.6,
+          "min": 72.54
+        },
+        "mem_compressed_gb": {
+          "avg": 3.14,
+          "max": 3.27,
+          "min": 2.92
+        },
+        "disk_mb_s": {
+          "avg": 1018.01,
+          "max": 1527.02,
+          "min": 0.0
+        },
+        "sd_mb_s": {},
+        "ssd_mb_s": {},
+        "volume_used_pct": {
+          "avg": 79.39,
+          "max": 79.58,
+          "min": 79.1
+        },
+        "volume_free_gb": {
+          "avg": 47.04,
+          "max": 47.7,
+          "min": 46.62
+        },
+        "volume_total_gb": {
+          "avg": 228.27,
+          "max": 228.27,
+          "min": 228.27
+        },
+        "disk": "disk0",
+        "disk_iostat": "disk0",
+        "watch_path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out",
+        "duration_s": 2.81,
+        "series_points": 3,
+        "chart_svg": "host_series/results_20261221T233552Z_mini_merge_04.svg"
+      },
+      "series": [
+        {
+          "t_s": 0.0,
+          "cpu_busy_pct": 44.89,
+          "mem_used_gb": 6.231,
+          "mem_used_pct": 72.541,
+          "mem_compressed_gb": 2.922,
+          "disk_mb_s": 0.0,
+          "volume_used_pct": 79.1,
+          "volume_free_gb": 47.7,
+          "volume_total_gb": 228.27
+        },
+        {
+          "t_s": 1.41,
+          "cpu_busy_pct": 32.73,
+          "mem_used_gb": 6.665,
+          "mem_used_pct": 77.596,
+          "mem_compressed_gb": 3.217,
+          "disk_mb_s": 1527.02,
+          "volume_used_pct": 79.5,
+          "volume_free_gb": 46.79,
+          "volume_total_gb": 228.27
+        },
+        {
+          "t_s": 2.81,
+          "cpu_busy_pct": 71.08,
+          "mem_used_gb": 6.626,
+          "mem_used_pct": 77.134,
+          "mem_compressed_gb": 3.271,
+          "disk_mb_s": 1527.02,
+          "volume_used_pct": 79.58,
+          "volume_free_gb": 46.62,
+          "volume_total_gb": 228.27
+        }
+      ],
+      "duration_s": 2.81
+    },
+    "chunk_publish_04": {
+      "stats": {
+        "samples": 25,
+        "cpu_busy_pct": {
+          "avg": 41.73,
+          "max": 72.09,
+          "min": 25.48
+        },
+        "mem_used_gb": {
+          "avg": 6.51,
+          "max": 6.61,
+          "min": 6.42
+        },
+        "mem_used_pct": {
+          "avg": 75.81,
+          "max": 76.95,
+          "min": 74.75
+        },
+        "mem_compressed_gb": {
+          "avg": 3.1,
+          "max": 3.26,
+          "min": 2.91
+        },
+        "disk_mb_s": {
+          "avg": 98.75,
+          "max": 251.96,
+          "min": 0.0
+        },
+        "sd_mb_s": {},
+        "ssd_mb_s": {},
+        "volume_used_pct": {
+          "avg": 15.88,
+          "max": 15.89,
+          "min": 15.66
+        },
+        "volume_free_gb": {
+          "avg": 401.04,
+          "max": 402.08,
+          "min": 401.0
+        },
+        "volume_total_gb": {
+          "avg": 476.74,
+          "max": 476.74,
+          "min": 476.74
+        },
+        "disk": "disk0",
+        "disk_iostat": "disk0",
+        "watch_path": "/Volumes/kingston-cuthbert/AutoPilot/bench2/work/chunks",
+        "duration_s": 33.4,
+        "series_points": 25,
+        "chart_svg": "host_series/results_20261221T233552Z_chunk_publish_04.svg"
+      },
+      "series": [
+        {
+          "t_s": 0.0,
+          "cpu_busy_pct": 72.09,
+          "mem_used_gb": 6.586,
+          "mem_used_pct": 76.676,
+          "mem_compressed_gb": 3.199,
+          "disk_mb_s": 0.0,
+          "volume_used_pct": 15.66,
+          "volume_free_gb": 402.08,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 1.47,
+          "cpu_busy_pct": 68.53,
+          "mem_used_gb": 6.516,
+          "mem_used_pct": 75.853,
+          "mem_compressed_gb": 3.015,
+          "disk_mb_s": 187.25,
+          "volume_used_pct": 15.89,
+          "volume_free_gb": 401.0,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 2.88,
+          "cpu_busy_pct": 51.23,
+          "mem_used_gb": 6.442,
+          "mem_used_pct": 74.998,
+          "mem_compressed_gb": 2.942,
+          "disk_mb_s": 187.25,
+          "volume_used_pct": 15.89,
+          "volume_free_gb": 401.0,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 4.27,
+          "cpu_busy_pct": 36.52,
+          "mem_used_gb": 6.471,
+          "mem_used_pct": 75.337,
+          "mem_compressed_gb": 2.906,
+          "disk_mb_s": 96.67,
+          "volume_used_pct": 15.89,
+          "volume_free_gb": 401.0,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 5.65,
+          "cpu_busy_pct": 53.8,
+          "mem_used_gb": 6.421,
+          "mem_used_pct": 74.747,
+          "mem_compressed_gb": 2.936,
+          "disk_mb_s": 96.67,
+          "volume_used_pct": 15.89,
+          "volume_free_gb": 401.0,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 7.1,
+          "cpu_busy_pct": 52.64,
+          "mem_used_gb": 6.473,
+          "mem_used_pct": 75.358,
+          "mem_compressed_gb": 2.985,
+          "disk_mb_s": 154.77,
+          "volume_used_pct": 15.89,
+          "volume_free_gb": 401.0,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 8.5,
+          "cpu_busy_pct": 47.26,
+          "mem_used_gb": 6.538,
+          "mem_used_pct": 76.114,
+          "mem_compressed_gb": 3.033,
+          "disk_mb_s": 154.77,
+          "volume_used_pct": 15.89,
+          "volume_free_gb": 401.0,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 9.88,
+          "cpu_busy_pct": 27.54,
+          "mem_used_gb": 6.445,
+          "mem_used_pct": 75.032,
+          "mem_compressed_gb": 3.05,
+          "disk_mb_s": 154.77,
+          "volume_used_pct": 15.89,
+          "volume_free_gb": 401.0,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 11.24,
+          "cpu_busy_pct": 44.96,
+          "mem_used_gb": 6.446,
+          "mem_used_pct": 75.037,
+          "mem_compressed_gb": 3.057,
+          "disk_mb_s": 54.54,
+          "volume_used_pct": 15.89,
+          "volume_free_gb": 401.0,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 12.65,
+          "cpu_busy_pct": 30.47,
+          "mem_used_gb": 6.472,
+          "mem_used_pct": 75.342,
+          "mem_compressed_gb": 3.012,
+          "disk_mb_s": 54.54,
+          "volume_used_pct": 15.89,
+          "volume_free_gb": 401.0,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 14.02,
+          "cpu_busy_pct": 51.57,
+          "mem_used_gb": 6.547,
+          "mem_used_pct": 76.222,
+          "mem_compressed_gb": 3.195,
+          "disk_mb_s": 82.51,
+          "volume_used_pct": 15.89,
+          "volume_free_gb": 401.0,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 15.42,
+          "cpu_busy_pct": 28.04,
+          "mem_used_gb": 6.576,
+          "mem_used_pct": 76.556,
+          "mem_compressed_gb": 3.212,
+          "disk_mb_s": 82.51,
+          "volume_used_pct": 15.89,
+          "volume_free_gb": 401.0,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 16.79,
+          "cpu_busy_pct": 36.89,
+          "mem_used_gb": 6.551,
+          "mem_used_pct": 76.261,
+          "mem_compressed_gb": 3.195,
+          "disk_mb_s": 76.67,
+          "volume_used_pct": 15.89,
+          "volume_free_gb": 401.0,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 18.16,
+          "cpu_busy_pct": 37.39,
+          "mem_used_gb": 6.61,
+          "mem_used_pct": 76.946,
+          "mem_compressed_gb": 3.261,
+          "disk_mb_s": 76.67,
+          "volume_used_pct": 15.89,
+          "volume_free_gb": 401.0,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 19.53,
+          "cpu_busy_pct": 25.97,
+          "mem_used_gb": 6.587,
+          "mem_used_pct": 76.681,
+          "mem_compressed_gb": 3.262,
+          "disk_mb_s": 61.41,
+          "volume_used_pct": 15.89,
+          "volume_free_gb": 401.0,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 20.89,
+          "cpu_busy_pct": 25.48,
+          "mem_used_gb": 6.582,
+          "mem_used_pct": 76.629,
+          "mem_compressed_gb": 3.251,
+          "disk_mb_s": 61.41,
+          "volume_used_pct": 15.89,
+          "volume_free_gb": 401.0,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 22.26,
+          "cpu_busy_pct": 34.99,
+          "mem_used_gb": 6.569,
+          "mem_used_pct": 76.479,
+          "mem_compressed_gb": 3.239,
+          "disk_mb_s": 33.57,
+          "volume_used_pct": 15.89,
+          "volume_free_gb": 401.0,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 23.65,
+          "cpu_busy_pct": 50.57,
+          "mem_used_gb": 6.54,
+          "mem_used_pct": 76.139,
+          "mem_compressed_gb": 3.177,
+          "disk_mb_s": 33.57,
+          "volume_used_pct": 15.89,
+          "volume_free_gb": 401.0,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 25.12,
+          "cpu_busy_pct": 30.91,
+          "mem_used_gb": 6.505,
+          "mem_used_pct": 75.727,
+          "mem_compressed_gb": 3.051,
+          "disk_mb_s": 84.06,
+          "volume_used_pct": 15.89,
+          "volume_free_gb": 401.0,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 26.49,
+          "cpu_busy_pct": 28.78,
+          "mem_used_gb": 6.468,
+          "mem_used_pct": 75.294,
+          "mem_compressed_gb": 3.04,
+          "disk_mb_s": 84.06,
+          "volume_used_pct": 15.89,
+          "volume_free_gb": 401.0,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 27.85,
+          "cpu_busy_pct": 27.58,
+          "mem_used_gb": 6.45,
+          "mem_used_pct": 75.088,
+          "mem_compressed_gb": 3.029,
+          "disk_mb_s": 84.06,
+          "volume_used_pct": 15.89,
+          "volume_free_gb": 401.0,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 29.21,
+          "cpu_busy_pct": 29.47,
+          "mem_used_gb": 6.441,
+          "mem_used_pct": 74.987,
+          "mem_compressed_gb": 3.018,
+          "disk_mb_s": 31.59,
+          "volume_used_pct": 15.89,
+          "volume_free_gb": 401.0,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 30.58,
+          "cpu_busy_pct": 67.46,
+          "mem_used_gb": 6.458,
+          "mem_used_pct": 75.186,
+          "mem_compressed_gb": 3.015,
+          "disk_mb_s": 31.59,
+          "volume_used_pct": 15.89,
+          "volume_free_gb": 401.0,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 32.04,
+          "cpu_busy_pct": 36.82,
+          "mem_used_gb": 6.549,
+          "mem_used_pct": 76.239,
+          "mem_compressed_gb": 3.152,
+          "disk_mb_s": 251.96,
+          "volume_used_pct": 15.89,
+          "volume_free_gb": 401.0,
+          "volume_total_gb": 476.74
+        },
+        {
+          "t_s": 33.4,
+          "cpu_busy_pct": 46.25,
+          "mem_used_gb": 6.56,
+          "mem_used_pct": 76.374,
+          "mem_compressed_gb": 3.209,
+          "disk_mb_s": 251.96,
+          "volume_used_pct": 15.89,
+          "volume_free_gb": 401.0,
+          "volume_total_gb": 476.74
+        }
+      ],
+      "duration_s": 33.4
+    },
+    "mini_merge_05": {
+      "stats": {
+        "samples": 3,
+        "cpu_busy_pct": {
+          "avg": 47.79,
+          "max": 56.65,
+          "min": 31.77
+        },
+        "mem_used_gb": {
+          "avg": 6.62,
+          "max": 6.68,
+          "min": 6.52
+        },
+        "mem_used_pct": {
+          "avg": 77.06,
+          "max": 77.74,
+          "min": 75.92
+        },
+        "mem_compressed_gb": {
+          "avg": 3.36,
+          "max": 3.53,
+          "min": 3.19
+        },
+        "disk_mb_s": {
+          "avg": 925.86,
+          "max": 1388.79,
+          "min": 0.0
+        },
+        "sd_mb_s": {},
+        "ssd_mb_s": {},
+        "volume_used_pct": {
+          "avg": 79.37,
+          "max": 79.58,
+          "min": 79.11
+        },
+        "volume_free_gb": {
+          "avg": 47.1,
+          "max": 47.7,
+          "min": 46.6
+        },
+        "volume_total_gb": {
+          "avg": 228.27,
+          "max": 228.27,
+          "min": 228.27
+        },
+        "disk": "disk0",
+        "disk_iostat": "disk0",
+        "watch_path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out",
+        "duration_s": 2.93,
+        "series_points": 3,
+        "chart_svg": "host_series/results_20261221T233552Z_mini_merge_05.svg"
+      },
+      "series": [
+        {
+          "t_s": 0.0,
+          "cpu_busy_pct": 54.96,
+          "mem_used_gb": 6.522,
+          "mem_used_pct": 75.921,
+          "mem_compressed_gb": 3.19,
+          "disk_mb_s": 0.0,
+          "volume_used_pct": 79.11,
+          "volume_free_gb": 47.7,
+          "volume_total_gb": 228.27
+        },
+        {
+          "t_s": 1.45,
+          "cpu_busy_pct": 56.65,
+          "mem_used_gb": 6.658,
+          "mem_used_pct": 77.513,
+          "mem_compressed_gb": 3.362,
+          "disk_mb_s": 1388.79,
+          "volume_used_pct": 79.41,
+          "volume_free_gb": 46.99,
+          "volume_total_gb": 228.27
+        },
+        {
+          "t_s": 2.93,
+          "cpu_busy_pct": 31.77,
+          "mem_used_gb": 6.678,
+          "mem_used_pct": 77.739,
+          "mem_compressed_gb": 3.534,
+          "disk_mb_s": 1388.79,
+          "volume_used_pct": 79.58,
+          "volume_free_gb": 46.6,
+          "volume_total_gb": 228.27
+        }
+      ],
+      "duration_s": 2.93
+    }
+  }
+}

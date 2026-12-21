@@ -1,19 +1,56 @@
 # Bench: mp4-merge vs ffmpeg (`-c copy`)
 
+Исследование **one-shot vs tiered** merge — отдельный **[Bench2](../Bench2/README.md)** (порт 8792).
+
 A/B на одном contiguous **Front**-пробеге 70mai (~100 минутных клипов): кто быстрее собирает целый MP4 **без перекодирования**.
 
 ## Зачем
 
 После шага 1 (`ffmpeg concat -c copy`) следующий кандидат на ускорение — контейнерный joiner [gyroflow/mp4-merge](https://github.com/gyroflow/mp4-merge) (переписывает `stbl`/`mdat`, сэмплы копирует как есть).
 
-Сравнение честное только **после stage SD→локальный диск**: иначе измеряем скорость ридера (~120 MB/s), а не merge.
+Сравнение честное только **после stage SD→локальный кэш/диск**: иначе измеряем скорость ридера (~120 MB/s), а не merge. При `bench.split_stage_out: true` (по умолчанию) **stage и склейка** на внутреннем диске (`cache_root`); готовые mp4 **переносятся** на внешний SSD (`publish_dir` / `media…/bench/work/out`), чтобы не забивать внутренний том.
+
+## Схема передачи данных
+
+Канонические пути — [`paths.json`](../../paths.json) (`sd_card_mount`, `media.*`, `bench.*`). Метрики и веб всегда в репозитории (`Output/Bench/`), тяжёлые файлы — вне git.
+
+```mermaid
+flowchart LR
+  subgraph source["Источник"]
+    SD["microSD 70mai<br/>paths.sd_card_mount"]
+  end
+  subgraph host["Mac"]
+    RUN["bench_mp4_merge_vs_ffmpeg.py"]
+    CACHE["Stage + merge<br/>staged/ + out/ в cache_root"]
+    UI["bench.html / status.json"]
+  end
+  subgraph media["Внешний SSD"]
+    ARCH["publish: bench/work/out/<br/>готовые mp4"]
+  end
+  SD -->|"stage: copyfile по клипу<br/>метрики copy_mb_s_*"| CACHE
+  CACHE -->|"ffmpeg / mp4_merge -c copy"| RUN
+  RUN -->|"shutil.move после merge"| ARCH
+  RUN -->|"JSON, host_series, LATEST"| UI
+```
+
+| Этап | Откуда | Куда | Что измеряем |
+|------|--------|------|----------------|
+| **Stage** | SD (`--mount`, обычно `sd_card_mount`) | внутренний кэш (`~/Library/Caches/…/staged/` по умолчанию) | `stage.MB_s`, `copy_mb_s_avg/max/min`, iostat SD read |
+| **ffmpeg merge** | staged (кэш) | внутренний `merge_out_subdir` (`…/cache/…/out/`) | `ffmpeg.seconds`, `MB_s`, нагрузка CPU/диск |
+| **Публикация** | готовый mp4 в кэше | внешний `{media}/bench/work/out/` | фаза `publish` в `status.json` (%, MB/s); не в A/B |
+| **mp4_merge** | те же staged | внутренний merge `out/`, затем move | `mp4_merge.seconds`, `MB_s` |
+| **Отчёт** | раннер | `Output/Bench/results_*.json` | A/B, `winner_merge`, `host_load` |
+
+Режим **`--restage-each`**: цикл **SD → кэш → merge₁ → SD → кэш → merge₂** (в дашборде: `restage_for`, отдельные `stage_ffmpeg` / `stage_mp4_merge` в host). Без флага: один stage, затем оба merge подряд с одного кэша.
+
+Режим **`bench.split_stage_out: false`** или `AUTOPILOT_BENCH_SPLIT=0`: и `staged/`, и `out/` под одним `{media}/bench/work/` (legacy, всё на внешнем томе).
 
 ## Алгоритм бенча
 
 1. Взять run `N` из `Normal/Front` (по умолчанию `--run 1`, на текущей карте ~104 клипа).
-2. **Stage**: `shutil.copyfile` каждого клипа в `/Volumes/K-DATA-2/AutoPilot/bench/work/staged/` (медиа-корень; том должен быть смонтирован). Таймер отдельно; повторный прогон может `--skip-stage`. С `--restage-each` — полная копия с SD **перед каждым** merge.
-3. **ffmpeg**: concat demuxer + `-c copy -movflags +faststart` → `…/bench/work/out/ffmpeg_….mp4`.
-4. **mp4_merge**: `mp4_merge clip1 … clipN --out …/bench/work/out/mp4merge_….mp4`.
+2. **Stage**: `shutil.copyfile` каждого клипа SD → **внутренний кэш** (`bench.stage_subdir`). Таймер отдельно; `--skip-stage`; с `--restage-each` — полная копия с SD **перед каждым** merge.
+3. **ffmpeg** / **mp4_merge**: склейка во **внутренний** `bench.merge_out_subdir` (`…/cache/…/out/`); после успеха при `--keep-outputs` файл **переносится** на внешний SSD (`publish_dir` → `media…/bench/work/out`).
+4. Имена: `ffmpeg_run{N}_{clips}.mp4`, `mp4merge_run{N}_{clips}.mp4` — в архиве на внешнем томе.
 5. `ffprobe` duration + размеры; JSON + `LATEST.md` → `Output/Bench/`.
 
 Бинарник: `Input/Bench/bin/mp4_merge` (v0.1.11 mac-arm64; скрипт скачает сам при отсутствии).
@@ -43,8 +80,8 @@ python3 scripts/bench_mp4_merge_vs_ffmpeg.py --run 1 --restage-each --first mp4_
 | `Output/Bench/bench.html` | дашборд (poll 1 с) |
 | `Output/Bench/status.json` | фаза, прогресс stage/ffmpeg/mp4_merge |
 | `Output/Bench/results_latest.json` | последний замер |
-| `/Volumes/K-DATA-2/AutoPilot/bench/work/staged/` | копии клипов с SD |
-| `/Volumes/K-DATA-2/AutoPilot/bench/work/out/` | итоговые mp4 |
+| `~/Library/Caches/023_AutoPilot/bench/work/staged/` (или `bench.stage_dir`) | копии клипов с SD |
+| `{media}/bench/work/out/` | итоговые mp4 |
 | `Output/Bench/results_*.json`, `LATEST.md`, `host_series/` | метрики |
 
 ```bash
@@ -75,15 +112,16 @@ URL: http://127.0.0.1:8791/bench.html
 | Путь | Что |
 |---|---|
 | `Input/Bench/bin/` | `mp4_merge` (скачивается скриптом) |
-| `/Volumes/K-DATA-2/AutoPilot/bench/work/` | `staged/`, `out/` — медиа-корень; тесты: `AUTOPILOT_MEDIA_ROOT` |
+| кэш + `{media}/bench/work/out/` | stage → `bench.cache_root`; merge → `media.volume_mount` / `bench_work_subdir` / `out` — [`paths.json`](../../paths.json) |
 | `Output/Bench/` | `results_*.json`, `LATEST.md`, `host_series/`, дашборд |
 
 Смотреть тяжёлые артефакты:
 
 ```bash
-open /Volumes/K-DATA-2/AutoPilot/bench/work
-ls /Volumes/K-DATA-2/AutoPilot/bench/work/staged | head
-ls /Volumes/K-DATA-2/AutoPilot/bench/work/out
+open ~/Library/Caches/023_AutoPilot/bench/work/staged
+ls ~/Library/Caches/023_AutoPilot/bench/work/staged | head
+# out на внешнем SSD (см. paths.json media.volume_mount):
+open /Volumes/kingston-cuthbert/AutoPilot/bench/work/out
 ```
 
 ## Что смотреть в результате
@@ -93,7 +131,7 @@ ls /Volumes/K-DATA-2/AutoPilot/bench/work/out
 - `duration_sec` ≈ сумма исходников (оба должны совпасть с допуском).
 - `winner_merge` + `speedup_mp4_merge_vs_ffmpeg`.
 - `bench_total.elapsed_s` — суммарное **активное** время прогона (пауза не считается); `stage_s` / `ffmpeg_s` / `mp4_merge_s` по фазам.
-- `host_load` в JSON / блок **Нагрузка хоста** на дашборде: по каждой фазе (stage / ffmpeg / mp4_merge) **avg · max · min** CPU, RAM, диск (SD read / SSD write на stage).
+- `host_load` в JSON / блок **Нагрузка хоста** на дашборде: по каждой фазе (stage / ffmpeg / mp4_merge) **avg · max · min** CPU, RAM, диск (на stage: SD read + запись в кэш; на merge: чтение staged + запись в `out/`).
 - Полные ряды и графики: `Output/Bench/host_series/` и `Output/Bench/host/*_latest.svg`.
 
 ## Ограничения

@@ -2,7 +2,7 @@
 """A/B bench: mp4-merge vs ffmpeg concat -c copy on one Front run.
 
 Stages clips SD→local SSD first (fair merge race), then merges twice.
-Metrics/UI → Output/Bench/; heavy staged/out → медиа-корень …/bench/work/ (K-DATA-2).
+Metrics/UI → Output/Bench/; stage + merge → internal cache; finished mp4 → move to media …/bench/work/out.
 """
 
 from __future__ import annotations
@@ -39,14 +39,19 @@ PHASE_CHART_ID = {
     "staging": "stage",
     "ffmpeg": "ffmpeg",
     "mp4_merge": "mp4_merge",
+    "publish": "publish",
 }
+from autopilot_paths import configured_media_root, sd_card_mount  # noqa: E402
 from bench_work import (  # noqa: E402
     RUN_PID,
     ActiveTimer,
     ChildPause,
     bench_paused,
     clear_bench_control,
-    default_work_dir,
+    media_root,
+    prepare_bench_layout,
+    publish_bench_output,
+    resolve_bench_dirs,
     save_launch_config,
 )
 from concat_normal_run import (  # noqa: E402
@@ -222,6 +227,25 @@ def describe_activity(phase: str, data: dict[str, Any]) -> str:
                 parts.append(f"{float(el):.0f} с")
             return " · ".join(parts)
         return "mp4_merge: старт"
+    if phase == "publish":
+        pub = data.get("publish") or {}
+        tool = pub.get("tool") or "merge"
+        if pub.get("state") == "running":
+            pct = pub.get("pct")
+            el = pub.get("elapsed_s")
+            mb = pub.get("MB_s")
+            parts = [f"Публикация на SSD ({tool})"]
+            if pct is not None:
+                parts.append(f"{float(pct):.0f}%")
+            if el is not None:
+                parts.append(f"{float(el):.0f} с")
+            if mb is not None:
+                parts.append(f"{float(mb):.1f} MB/s")
+            name = pub.get("file_name")
+            if name:
+                parts.append(name)
+            return " · ".join(parts)
+        return "Публикация на SSD"
     if phase == "done":
         return "Готово"
     if phase == "error":
@@ -547,7 +571,7 @@ def tool_row(
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--mount", default="/Volumes/NO NAME")
+    ap.add_argument("--mount", default=sd_card_mount())
     ap.add_argument("--camera", choices=("Front", "Back"), default="Front")
     ap.add_argument("--run", type=int, default=1)
     ap.add_argument("--limit", type=int, default=0)
@@ -557,14 +581,38 @@ def main() -> int:
         "--work-dir",
         type=Path,
         default=None,
-        help="staged/out dir (default: /Volumes/K-DATA-2/AutoPilot/bench/work)",
+        help="legacy parent for out/ (and staged/ only if bench.split_stage_out=false)",
+    )
+    ap.add_argument(
+        "--stage-dir",
+        type=Path,
+        default=None,
+        help="SD staging cache (default: ~/Library/Caches/…/bench/work/staged)",
+    )
+    ap.add_argument(
+        "--merge-dir",
+        type=Path,
+        default=None,
+        help="internal merge workspace (default: cache …/bench/work/out)",
+    )
+    ap.add_argument(
+        "--publish-dir",
+        type=Path,
+        default=None,
+        help="external archive for finished mp4 (default: media …/bench/work/out)",
+    )
+    ap.add_argument(
+        "--out-dir",
+        type=Path,
+        default=None,
+        help="alias for --publish-dir (legacy)",
     )
     ap.add_argument("--skip-stage", action="store_true")
     ap.add_argument(
         "--restage-each",
         action=argparse.BooleanOptionalAction,
         default=False,
-        help="full SD→SSD copy before every merge (same input cache for both)",
+        help="full SD→stage cache copy before every merge (same input cache for both)",
     )
     ap.add_argument(
         "--first",
@@ -584,9 +632,19 @@ def main() -> int:
 
     bench_dir: Path = args.bench_dir
     web_dir: Path = args.web_dir
-    work_dir: Path = args.work_dir or default_work_dir()
-    stage_dir = work_dir / "staged"
-    out_dir = work_dir / "out"
+    bench_dirs = resolve_bench_dirs(
+        work_dir=args.work_dir,
+        stage_dir=args.stage_dir,
+        merge_dir=args.merge_dir,
+        publish_dir=args.publish_dir,
+        out_dir=args.out_dir,
+    )
+    prepare_bench_layout(bench_dirs)
+    stage_dir = bench_dirs.stage_dir
+    merge_dir = bench_dirs.merge_dir
+    publish_dir = bench_dirs.publish_dir
+    out_dir = merge_dir
+    work_dir = bench_dirs.work_dir
     bin_dir = INPUT_BENCH_BIN
 
     # Always ensure HTTP server so dashboard works even if prior process died.
@@ -609,6 +667,10 @@ def main() -> int:
             "restage_each": bool(args.restage_each),
             "bench_dir": str(bench_dir),
             "work_dir": str(work_dir),
+            "stage_dir": str(stage_dir),
+            "merge_dir": str(merge_dir),
+            "publish_dir": str(publish_dir),
+            "out_dir": str(publish_dir),
         },
     )
     run_pid_path = web_dir / RUN_PID
@@ -623,6 +685,14 @@ def main() -> int:
         "bench_session": bench_session,
         "run": args.run,
         "camera": args.camera,
+        "media_root": str(media_root()),
+        "media_root_configured": str(configured_media_root()),
+        "work_dir": str(work_dir),
+        "stage_dir": str(stage_dir),
+        "merge_dir": str(merge_dir),
+        "publish_dir": str(publish_dir),
+        "out_dir": str(publish_dir),
+        "sd_mount": args.mount,
         "first": args.first,
         "restage_each": bool(args.restage_each),
         "merge_order": (
@@ -641,7 +711,8 @@ def main() -> int:
     active_mon: HostMonitor | None = None
     last_host_live_write = 0.0
     sd_disk = iostat_disk_for_path(Path(args.mount))
-    ssd_disk = iostat_disk_for_path(work_dir)
+    stage_ssd_disk = iostat_disk_for_path(stage_dir)
+    out_ssd_disk = iostat_disk_for_path(out_dir)
 
     def service_pause(tick: Callable[[], None]) -> None:
         while bench_paused(web_dir):
@@ -739,12 +810,22 @@ def main() -> int:
         expected_bytes = sum(c.path.stat().st_size for c in clips)
         status_base["clips_total"] = len(clips)
         status_base["bytes_total"] = expected_bytes
+        clip_files_meta = [
+            {
+                "name": c.path.name,
+                "bytes": c.path.stat().st_size,
+                "seq": c.seq,
+            }
+            for c in clips
+        ]
         status_base["input"] = {
             "run": args.run,
             "camera": args.camera,
             "clips": len(clips),
+            "bytes": expected_bytes,
             "first": clips[0].path.name,
             "last": clips[-1].path.name,
+            "clip_files": clip_files_meta,
         }
 
         print(
@@ -768,7 +849,7 @@ def main() -> int:
         def do_stage(*, force: bool, for_tool: str | None = None) -> None:
             nonlocal staged, stage_sec, stage_bytes, copy_stats, stage_sec_total
             label = f" before {for_tool}" if for_tool else ""
-            print(f"stage SD→SSD{label} (force={force}) …", file=sys.stderr)
+            print(f"stage SD→cache{label} (force={force}) …", file=sys.stderr)
             bench_active.reset()
             push(
                 "staging",
@@ -780,7 +861,7 @@ def main() -> int:
                 ),
                 restage_for=for_tool,
             )
-            stage_mon = begin_host_phase(work_dir, sd_disk, ssd_disk)
+            stage_mon = begin_host_phase(stage_dir, sd_disk, stage_ssd_disk)
 
             def stage_pause_tick() -> None:
                 st = dict(status_base.get("stage") or {})
@@ -809,9 +890,9 @@ def main() -> int:
                         "copy_mb_s_avg": round(copy_mb_s_avg or 0.0, 2) if copy_mb_s_avg else None,
                         "current_name": name,
                         "sd_disk": sd_disk,
-                        "ssd_disk": ssd_disk,
+                        "ssd_disk": stage_ssd_disk,
                         "sd_iostat": resolve_monitor_disk(sd_disk),
-                        "ssd_iostat": resolve_monitor_disk(ssd_disk),
+                        "ssd_iostat": resolve_monitor_disk(stage_ssd_disk),
                         "for_tool": for_tool,
                     },
                     restage_for=for_tool,
@@ -877,8 +958,97 @@ def main() -> int:
             do_stage(force=False)
 
         mp4_merge_tool = ensure_mp4_merge(bin_dir)
-        ffmpeg_out = out_dir / f"ffmpeg_run{args.run}_{len(clips)}.mp4"
-        merge_out = out_dir / f"mp4merge_run{args.run}_{len(clips)}.mp4"
+        ffmpeg_out = merge_dir / f"ffmpeg_run{args.run}_{len(clips)}.mp4"
+        merge_out = merge_dir / f"mp4merge_run{args.run}_{len(clips)}.mp4"
+        ffmpeg_result: Path | None = None
+        merge_result: Path | None = None
+
+        def publish_row(**fields: Any) -> dict[str, Any]:
+            base = {"state": "pending"}
+            base.update(fields)
+            return base
+
+        def finalize_merge_output(local: Path, tool: str) -> Path | None:
+            if not local.is_file():
+                return None
+            if not args.keep_outputs:
+                local.unlink(missing_ok=True)
+                return None
+            if publish_dir.resolve() == merge_dir.resolve():
+                return local
+            total_bytes = local.stat().st_size
+            prog = {"done": 0, "total": total_bytes, "elapsed": 0.0}
+
+            def publish_tick() -> None:
+                d, t, el = prog["done"], prog["total"], prog["elapsed"]
+                pct_v = min(99.0, (d / t) * 100) if t else 0.0
+                push(
+                    "publish",
+                    publish=publish_row(
+                        state="running",
+                        tool=tool,
+                        file_name=local.name,
+                        bytes_total=t,
+                        bytes_done=d,
+                        pct=round(pct_v, 1),
+                        elapsed_s=round(el, 3),
+                        MB_s=round(mb_s(d, el) or 0.0, 2) if el else None,
+                    ),
+                    ffmpeg=ff_done_row(),
+                    mp4_merge=mg_done_row(),
+                )
+
+            last_pub_push = 0.0
+
+            def on_progress(done: int, total: int, elapsed: float) -> None:
+                nonlocal last_pub_push
+                prog["done"] = done
+                prog["total"] = total
+                prog["elapsed"] = elapsed
+                now = time.time()
+                if done >= total or now - last_pub_push >= 0.25:
+                    last_pub_push = now
+                    publish_tick()
+
+            def wait_pub_pause() -> None:
+                service_pause(publish_tick)
+
+            push(
+                "publish",
+                publish=publish_row(
+                    state="running",
+                    tool=tool,
+                    file_name=local.name,
+                    bytes_total=total_bytes,
+                    bytes_done=0,
+                    pct=0.0,
+                    elapsed_s=0.0,
+                ),
+                ffmpeg=ff_done_row(),
+                mp4_merge=mg_done_row(),
+            )
+            dest = publish_bench_output(
+                local,
+                publish_dir,
+                on_progress=on_progress,
+                wait_pause=wait_pub_pause,
+            )
+            push(
+                "publish",
+                publish=publish_row(
+                    state="done",
+                    tool=tool,
+                    file_name=dest.name,
+                    bytes_total=total_bytes,
+                    bytes_done=total_bytes,
+                    pct=100.0,
+                    elapsed_s=round(prog["elapsed"], 3),
+                    MB_s=round(mb_s(total_bytes, prog["elapsed"]) or 0.0, 2),
+                ),
+                ffmpeg=ff_done_row(),
+                mp4_merge=mg_done_row(),
+            )
+            return dest
 
         ff_sec, ff_cmd = 0.0, []
         mg_sec, mg_cmd = 0.0, []
@@ -888,27 +1058,37 @@ def main() -> int:
         def ff_done_row() -> dict[str, Any]:
             if not ff_done:
                 return tool_row(state="pending")
+            out_b = 0
+            if ffmpeg_result and ffmpeg_result.is_file():
+                out_b = ffmpeg_result.stat().st_size
+            else:
+                out_b = _out_size(ffmpeg_out)
             return tool_row(
                 state="done",
                 seconds=ff_sec,
                 MB_s=mb_s(stage_bytes, ff_sec),
-                out_bytes=_out_size(ffmpeg_out),
+                out_bytes=out_b,
                 pct=100.0,
             )
 
         def mg_done_row() -> dict[str, Any]:
             if not mg_done:
                 return tool_row(state="pending")
+            out_b = 0
+            if merge_result and merge_result.is_file():
+                out_b = merge_result.stat().st_size
+            else:
+                out_b = _out_size(merge_out)
             return tool_row(
                 state="done",
                 seconds=mg_sec,
                 MB_s=mb_s(stage_bytes, mg_sec),
-                out_bytes=_out_size(merge_out),
+                out_bytes=out_b,
                 pct=100.0,
             )
 
         def run_ffmpeg_phase() -> None:
-            nonlocal ff_sec, ff_cmd, ff_done
+            nonlocal ff_sec, ff_cmd, ff_done, ffmpeg_result
             print("ffmpeg concat -c copy …", file=sys.stderr)
             bench_active.reset()
             push(
@@ -975,7 +1155,7 @@ def main() -> int:
                     mp4_merge=mg_done_row(),
                 )
 
-            ff_mon = begin_host_phase(work_dir, ssd_disk)
+            ff_mon = begin_host_phase(out_dir, out_ssd_disk)
             watcher = threading.Thread(target=watch_ffmpeg, daemon=True)
             watcher.start()
             try:
@@ -993,10 +1173,17 @@ def main() -> int:
                 watcher.join(timeout=2)
                 end_host_phase(ff_mon, "ffmpeg")
             ff_done = True
-            print(f"  ffmpeg {ff_sec:.2f}s", file=sys.stderr)
+            ffmpeg_result = finalize_merge_output(ffmpeg_out, "ffmpeg")
+            if ffmpeg_result:
+                print(
+                    f"  ffmpeg {ff_sec:.2f}s → {ffmpeg_result}",
+                    file=sys.stderr,
+                )
+            else:
+                print(f"  ffmpeg {ff_sec:.2f}s", file=sys.stderr)
 
         def run_mp4_merge_phase() -> None:
-            nonlocal mg_sec, mg_cmd, mg_done
+            nonlocal mg_sec, mg_cmd, mg_done, merge_result
             print("mp4_merge …", file=sys.stderr)
             bench_active.reset()
             push(
@@ -1054,7 +1241,7 @@ def main() -> int:
                     mp4_merge=row,
                 )
 
-            mg_mon = begin_host_phase(work_dir, ssd_disk)
+            mg_mon = begin_host_phase(out_dir, out_ssd_disk)
             mg_watcher = threading.Thread(target=watch_merge, daemon=True)
             mg_watcher.start()
             try:
@@ -1073,7 +1260,14 @@ def main() -> int:
                 mg_watcher.join(timeout=2)
                 end_host_phase(mg_mon, "mp4_merge")
             mg_done = True
-            print(f"  mp4_merge {mg_sec:.2f}s", file=sys.stderr)
+            merge_result = finalize_merge_output(merge_out, "mp4_merge")
+            if merge_result:
+                print(
+                    f"  mp4_merge {mg_sec:.2f}s → {merge_result}",
+                    file=sys.stderr,
+                )
+            else:
+                print(f"  mp4_merge {mg_sec:.2f}s", file=sys.stderr)
 
         merge_order = (
             ["ffmpeg", "mp4_merge"]
@@ -1130,6 +1324,7 @@ def main() -> int:
                 "first": clips[0].path.name,
                 "last": clips[-1].path.name,
                 "bytes": stage_bytes,
+                "clip_files": clip_files_meta,
                 "source_duration_sec_sum": round(src_dur, 3) if src_dur else None,
             },
             "stage": {
@@ -1139,7 +1334,7 @@ def main() -> int:
                 "restage_each": restage_each,
                 "dir": str(stage_dir),
                 "sd_disk": sd_disk,
-                "ssd_disk": ssd_disk,
+                "ssd_disk": stage_ssd_disk,
                 **(
                     {"by_merge": stage_by_merge}
                     if stage_by_merge
@@ -1154,19 +1349,31 @@ def main() -> int:
             "ffmpeg": {
                 "seconds": round(ff_sec, 3),
                 "MB_s": round(mb_s(stage_bytes, ff_sec) or 0.0, 2),
-                "out_bytes": ffmpeg_out.stat().st_size if ffmpeg_out.is_file() else 0,
+                "out_bytes": (
+                    ffmpeg_result.stat().st_size
+                    if ffmpeg_result and ffmpeg_result.is_file()
+                    else 0
+                ),
                 "duration_sec": ff_dur,
                 "cmd": ff_cmd,
-                "path": str(ffmpeg_out),
+                "merge_path": str(ffmpeg_out),
+                "path": str(ffmpeg_result) if ffmpeg_result else None,
             },
             "mp4_merge": {
                 "seconds": round(mg_sec, 3),
                 "MB_s": round(mb_s(stage_bytes, mg_sec) or 0.0, 2),
-                "out_bytes": merge_out.stat().st_size if merge_out.is_file() else 0,
+                "out_bytes": (
+                    merge_result.stat().st_size
+                    if merge_result and merge_result.is_file()
+                    else 0
+                ),
                 "duration_sec": mg_dur,
                 "cmd": mg_cmd[:3] + ["…", mg_cmd[-2], mg_cmd[-1]],
-                "path": str(merge_out),
+                "merge_path": str(merge_out),
+                "path": str(merge_result) if merge_result else None,
             },
+            "merge_dir": str(merge_dir),
+            "publish_dir": str(publish_dir),
             "winner_merge": winner,
             "speedup_mp4_merge_vs_ffmpeg": speedup,
             "first": args.first,
@@ -1242,9 +1449,6 @@ def main() -> int:
         print(json.dumps(result, indent=2))
         print(f"wrote {json_path}", file=sys.stderr)
 
-        if not args.keep_outputs:
-            ffmpeg_out.unlink(missing_ok=True)
-            merge_out.unlink(missing_ok=True)
         return 0
 
     except Exception as exc:  # noqa: BLE001

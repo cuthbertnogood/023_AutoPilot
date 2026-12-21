@@ -59,21 +59,30 @@ printf '%s' '{"hook_event_name":"sessionStart","cwd":"'"$PWD"'"}' \
 
 ## Данные и медиа
 
-[`data_sources.yaml`](../data_sources.yaml) описывает живые тома:
+Живые пути настраиваются в **[`paths.json`](../paths.json)** (в репозитории) и опционально **`paths.local.json`** (только этот Mac, в `.gitignore`). Шаблон: [`paths.local.json.example`](../paths.local.json.example). Код: [`scripts/autopilot_paths.py`](../scripts/autopilot_paths.py).
 
-- карта 70mai — `/Volumes/NO NAME`;
-- медиа-корень — `/Volumes/K-DATA-2/AutoPilot` (Kingston XS2000, том **K-DATA-2**).
+| Ключ `paths.json` | Назначение |
+|---|---|
+| `sd_card_mount` | Том microSD 70mai (stage бенча) |
+| `media.volume_mount` | Точка монтирования внешнего SSD (результаты бенча) |
+| `media.root_subdir` | Подкаталог на томе (обычно `AutoPilot`) |
+| `media.bench_work_subdir` | каталог `bench/work` на внешнем SSD (`out/` для merge) |
+| `bench.split_stage_out` | `true` (по умолчанию): stage + merge во внутренний кэш, готовые mp4 → внешний SSD |
+| `bench.cache_root` | корень кэша (обычно `~/Library/Caches/023_AutoPilot`) |
+| `bench.stage_subdir` | подкаталог stage (обычно `bench/work/staged`) |
+| `bench.merge_out_subdir` | внутренний scratch для склейки (обычно `bench/work/out`) |
 
-`scripts/bench_work.py` берёт медиа-корень так:
+Переменные окружения (перебивают JSON): `AUTOPILOT_SD_MOUNT`, `AUTOPILOT_MEDIA_VOLUME`, `AUTOPILOT_MEDIA_SUBDIR`, `AUTOPILOT_BENCH_WORK_SUBDIR`, `AUTOPILOT_BENCH_STAGE_DIR`, `AUTOPILOT_BENCH_OUT_DIR`, `AUTOPILOT_BENCH_SPLIT=0` (единый `work_dir`), `AUTOPILOT_MEDIA_ROOT` (готовый каталог), `AUTOPILOT_MEDIA_WRITES=0` (запрет записи).
 
-1. `AUTOPILOT_MEDIA_ROOT`, если каталог уже существует (для тестов);
-2. иначе `/Volumes/K-DATA-2/AutoPilot`, и только если `/Volumes/K-DATA-2` смонтирован.
+[`data_sources.yaml`](../data_sources.yaml) — справочник устройств; при смене диска синхронизируйте поле `path` с `paths.json`.
 
-Если тома нет, скрипт завершается с ошибкой. Тихого перехода в `~/Library/Caches` нет.
+`scripts/bench_work.py`: склейка во внутреннем `merge_out_subdir`; после merge — `publish_dir` на медиа-томе (`volume_mount` / `root_subdir`), если том смонтирован; stage SD — в `bench.cache_root`.
 
-Раскладка медиа-корня:
+Раскладка:
 
-- `bench/work/staged/`, `bench/work/out/` — бенч;
+- `~/Library/Caches/…/bench/work/staged/` — клипы с SD;
+- `~/Library/Caches/…/bench/work/out/` — временная склейка;
+- `{volume}/…/bench/work/out/` — архив готовых mp4;
 - `trips/` — поездки шага 1;
 - `dual/` — зарезервирован под дуо.
 

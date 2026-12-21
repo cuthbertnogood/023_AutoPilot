@@ -1,0 +1,45 @@
+{
+  "phase": "chunk_publish",
+  "bench": "bench2",
+  "strategy": "matrix",
+  "batch_size": 10,
+  "final_read": "external",
+  "write_out": "internal",
+  "sd_mount": "/Volumes/NO NAME",
+  "camera": "Front",
+  "run": 1,
+  "stage_dir": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work/staged",
+  "merge_dir": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out",
+  "chunks_dir": "/Volumes/kingston-cuthbert/AutoPilot/bench2/work/chunks",
+  "publish_dir": "/Volumes/kingston-cuthbert/AutoPilot/bench2/work/out",
+  "out_dir": "/Volumes/kingston-cuthbert/AutoPilot/bench2/work/out",
+  "input": {
+    "clips": 104,
+    "bytes": 26493391024
+  },
+  "bytes_total": 26493391024,
+  "stage": {
+    "skipped": true,
+    "reused": 104
+  },
+  "matrix": {
+    "index": 1,
+    "total": 4,
+    "sizes": [
+      5,
+      10,
+      20,
+      50
+    ]
+  },
+  "batch": {
+    "index": 5,
+    "total": 21,
+    "clips_in_batch": 5,
+    "chunk_name": "bench2_run1_104_chunk05of21.mp4"
+  },
+  "activity": "mini-merge 5/21",
+  "updated_at": "20261221T233810Z",
+  "updated_at_unix": 1797896290.2510562,
+  "runner_pid": 5327
+}

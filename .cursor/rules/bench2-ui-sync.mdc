@@ -1,0 +1,25 @@
+---
+description: Bench2 dashboard must match bench2_tiered_merge status fields and launch flags
+globs: scripts/bench2*.py, Output/Bench2/bench2.html, paths.json
+alwaysApply: false
+---
+
+# Bench2 UI sync
+
+Runner: [`scripts/bench2_tiered_merge.py`](scripts/bench2_tiered_merge.py) → `status.json`, `bench2_launch.json`.
+
+Dashboard: [`Output/Bench2/bench2.html`](Output/Bench2/bench2.html) polls `status.json`; settings via `/api/bench2/*` on port **8792**.
+
+## Contract
+
+| Source | Fields the UI relies on |
+|--------|-------------------------|
+| `status.json` | `phase`, `strategy`, `batch_size`, `final_read`, `write_out`, `stage`, `batch`, `final`, `publish`, `matrix`, `host_stats`, `stage_dir`, `merge_dir`, `chunks_dir`, `publish_dir`, `out_dir`, `bytes_total`, `activity` |
+| `results_latest.json` | `runs[]`, `strategy`, `host_load`, `dirs` |
+| `bench2_launch.json` | `strategy`, `batch_size`, `final_read`, `write_out`, `batch_sizes`, paths, `run`, `camera`, `mount` |
+
+## Rules
+
+- New status field or launch flag in bench2 scripts → update `bench2.html` in the **same** change.
+- Tool/final progress from `state`: `pending` 0%, `done` 100%, `running` → `pct` or `out_bytes/bytes_total` (cap 99%).
+- Paths: [`paths.json`](paths.json) `bench2` + `media.volume_mount`.

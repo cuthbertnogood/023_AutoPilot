@@ -301,10 +301,29 @@ def run_tiered(
         phase_times["mini_merge_s"] += sec
 
         status["phase"] = "chunk_publish"
+        status["chunk_publish"] = {
+            "state": "running",
+            "pct": 0.0,
+            "name": chunk_name,
+            "index": bi,
+            "total": len(batches),
+        }
         write_status(web_dir, status)
         ch_mon = begin_host_phase(web_dir, dirs.chunks_dir)
         t_pub = ActiveTimer()
-        published = publish_bench2_chunk(chunk_scratch, dirs.chunks_dir)
+        dest_chunk = dirs.chunks_dir / chunk_name
+        pub_stop, pub_thr = start_progress_watcher(
+            web_dir,
+            status,
+            dest_chunk,
+            chunk_scratch.stat().st_size,
+            status_key="chunk_publish",
+        )
+        try:
+            published = publish_bench2_chunk(chunk_scratch, dirs.chunks_dir)
+        finally:
+            pub_stop.set()
+            pub_thr.join(timeout=2)
         end_host_phase(ch_mon, f"chunk_publish_{bi:02d}", host_stats, bench_dir, web_dir, stamp)
         phase_times["chunk_publish_s"] += t_pub.elapsed()
         chunk_paths.append(published)
@@ -391,6 +410,11 @@ def run_tiered(
 
     status["final"] = {**fin_info, "state": "done", "pct": 100.0}
     status["publish"] = publish_info
+    if not keep_outputs:
+        final_internal.unlink(missing_ok=True)
+        for cp in chunk_paths:
+            cp.unlink(missing_ok=True)
+    wall_s = round(sum(phase_times.values()), 3)
     return {
         "strategy": "tiered",
         "batch_size": batch_size,
@@ -399,7 +423,7 @@ def run_tiered(
         "merge": fin_info,
         "publish": publish_info,
         "phases_s": {k: round(v, 3) for k, v in phase_times.items()},
-        "wall_s": round(timer_total.elapsed(), 3),
+        "wall_s": wall_s,
     }
 
 

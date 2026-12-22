@@ -122,13 +122,19 @@ def prepare_bench2_layout(dirs: Bench2Dirs) -> None:
 
 
 def publish_bench2_output(src: Path, publish_dir: Path) -> Path:
+    import shutil
+
     src = src.expanduser().resolve()
     publish_dir = publish_dir.expanduser().resolve()
     prepare_bench_out_volume(publish_dir)
     dest = publish_dir / src.name
     if dest.exists():
         dest.unlink()
-    shutil.move(str(src), str(dest))
+    src_size = src.stat().st_size
+    shutil.copy2(src, dest)
+    if dest.stat().st_size != src_size:
+        raise RuntimeError(f"bench2 publish size mismatch for {src.name}")
+    src.unlink(missing_ok=True)
     return dest
 
 
@@ -313,12 +319,13 @@ def bench2_live_snapshot(web_dir: Path) -> dict[str, Any]:
 
     paused = bench2_paused(web_dir)
     is_active = phase in BENCH2_ACTIVE_PHASES
+    stale_limit = 45.0 if phase == "chunk_publish" else 8.0
     stale = (
         is_active
         and not paused
         and (
             not runner_alive
-            or (age_s is not None and age_s > 8.0)
+            or (age_s is not None and age_s > stale_limit)
             or (age_s is None and not runner_alive)
         )
     )

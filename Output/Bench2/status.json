@@ -23,7 +23,7 @@
     "reused": 104
   },
   "matrix": {
-    "index": 1,
+    "index": 2,
     "total": 4,
     "sizes": [
       5,
@@ -33,13 +33,44 @@
     ]
   },
   "batch": {
-    "index": 7,
-    "total": 21,
-    "clips_in_batch": 5,
-    "chunk_name": "bench2_run1_104_chunk07of21.mp4"
+    "index": 3,
+    "total": 11,
+    "clips_in_batch": 10,
+    "chunk_name": "bench2_run1_104_chunk03of11.mp4"
   },
-  "activity": "mini-merge 7/21",
-  "updated_at": "20261221T233930Z",
-  "updated_at_unix": 1797896370.457723,
+  "activity": "mini-merge 3/11",
+  "final": {
+    "seconds": 148.475,
+    "MB_s": 159.76,
+    "out_bytes": 23720135135,
+    "cmd": [
+      "ffmpeg",
+      "-hide_banner",
+      "-loglevel",
+      "error",
+      "-y",
+      "-f",
+      "concat",
+      "-safe",
+      "0",
+      "-i",
+      "/var/folders/s1/zm4yglx54vj7310ysjqjm7zw0000gn/T/tmp0ewered4.ffconcat",
+      "-c",
+      "copy",
+      "-movflags",
+      "+faststart",
+      "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out/bench2_run1_104_tiered.mp4"
+    ],
+    "path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out/bench2_run1_104_tiered.mp4",
+    "duration_sec": 6120.063874,
+    "state": "done",
+    "pct": 100.0
+  },
+  "publish": {
+    "state": "done",
+    "skipped": true
+  },
+  "updated_at": "20261222T000511Z",
+  "updated_at_unix": 1797897911.5148642,
   "runner_pid": 5327
 }

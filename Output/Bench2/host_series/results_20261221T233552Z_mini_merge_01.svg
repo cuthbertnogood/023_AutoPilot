@@ -2,11 +2,11 @@
 <text x="48" y="18" fill="#8b9bb4" font-size="13">mini_merge_01 · host load</text>
 <text x="4" y="68.0" fill="#8b9bb4" font-size="11">CPU %</text>
 <rect x="48" y="28" width="760" height="72" fill="#1a2332" rx="4"/>
-<polyline fill="none" stroke="#f5b041" stroke-width="1.5" points="48.0,65.1 300.7,64.2 557.0,75.7 808.0,71.9"/>
+<polyline fill="none" stroke="#f5b041" stroke-width="1.5" points="48.0,44.1 92.8,54.5 138.2,62.1 183.1,65.5 227.3,62.9 273.0,60.2 317.2,60.6 361.4,58.5 405.9,61.7 451.0,40.8 543.7,49.2 591.7,66.8 635.5,76.5 678.8,81.0 721.8,72.9 764.7,78.5 808.0,61.5"/>
 <text x="4" y="150.0" fill="#8b9bb4" font-size="11">RAM GB</text>
 <rect x="48" y="110" width="760" height="72" fill="#1a2332" rx="4"/>
-<polyline fill="none" stroke="#5dade2" stroke-width="1.5" points="48.0,117.3 300.7,116.5 557.0,117.4 808.0,116.6"/>
+<polyline fill="none" stroke="#5dade2" stroke-width="1.5" points="48.0,119.6 92.8,119.0 138.2,120.2 183.1,119.3 227.3,119.1 273.0,118.2 317.2,118.3 361.4,118.1 405.9,118.0 451.0,116.5 543.7,117.0 591.7,119.6 635.5,120.9 678.8,121.6 721.8,121.2 764.7,121.5 808.0,121.7"/>
 <text x="4" y="232.0" fill="#8b9bb4" font-size="11">Disk MB/s</text>
 <rect x="48" y="192" width="760" height="72" fill="#1a2332" rx="4"/>
-<polyline fill="none" stroke="#58d68d" stroke-width="1.5" points="48.0,264.0 300.7,198.5 557.0,198.5 808.0,239.5"/>
+<polyline fill="none" stroke="#58d68d" stroke-width="1.5" points="48.0,264.0 92.8,213.2 138.2,213.2 183.1,218.1 227.3,218.1 273.0,240.5 317.2,240.5 361.4,250.2 405.9,250.2 451.0,250.2 543.7,198.5 591.7,246.4 635.5,246.4 678.8,259.4 721.8,259.4 764.7,251.1 808.0,251.1"/>
 </svg>

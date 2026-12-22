@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="282" viewBox="0 0 820 282" style="background:#0f1419;font-family:system-ui,sans-serif">
+<text x="48" y="18" fill="#8b9bb4" font-size="13">chunk_publish_21 · host load</text>
+<text x="4" y="68.0" fill="#8b9bb4" font-size="11">CPU %</text>
+<rect x="48" y="28" width="760" height="72" fill="#1a2332" rx="4"/>
+<polyline fill="none" stroke="#f5b041" stroke-width="1.5" points="48.0,53.7 99.5,59.5 150.5,60.3 201.2,63.6 251.6,64.1 302.3,59.7 352.7,60.4 403.0,65.7 453.7,66.5 504.4,66.3 555.2,65.3 606.2,59.8 656.6,75.8 707.7,72.3 758.0,82.1 808.0,75.8"/>
+<text x="4" y="150.0" fill="#8b9bb4" font-size="11">RAM GB</text>
+<rect x="48" y="110" width="760" height="72" fill="#1a2332" rx="4"/>
+<polyline fill="none" stroke="#5dade2" stroke-width="1.5" points="48.0,116.5 99.5,116.7 150.5,117.1 201.2,117.6 251.6,117.9 302.3,118.4 352.7,118.3 403.0,120.6 453.7,120.2 504.4,119.1 555.2,119.1 606.2,120.1 656.6,118.9 707.7,119.0 758.0,119.0 808.0,119.1"/>
+<text x="4" y="232.0" fill="#8b9bb4" font-size="11">Disk MB/s</text>
+<rect x="48" y="192" width="760" height="72" fill="#1a2332" rx="4"/>
+<polyline fill="none" stroke="#58d68d" stroke-width="1.5" points="48.0,264.0 99.5,198.5 150.5,198.5 201.2,233.2 251.6,233.2 302.3,233.2 352.7,237.2 403.0,237.2 453.7,224.1 504.4,224.1 555.2,208.4 606.2,208.4 656.6,234.9 707.7,234.9 758.0,232.7 808.0,232.7"/>
+</svg>

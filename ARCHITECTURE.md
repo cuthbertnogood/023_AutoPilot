@@ -51,6 +51,39 @@ flowchart LR
 
 Обоснование для Event/Parking — [`docs/adr/0002-event-and-parking-are-one-trip.md`](docs/adr/0002-event-and-parking-are-one-trip.md).
 
+## Целевой продукт (YouTube)
+
+Один **проход** смонтированной карты → до **трёх публикаций** ([`docs/adr/0011-youtube-three-publications-per-pass.md`](docs/adr/0011-youtube-three-publications-per-pass.md)):
+
+| Режим | Что в публикации |
+|---|---|
+| **Normal** | Одно дуо из всех клипов режима, которых ещё нет в **реестре клипов**; таймлайн по возрастанию `seq`, стыки поездок — jump cut; **главы** в описании по исходным поездкам |
+| **Event** | Одно дуо из неопубликованных Event-клипов |
+| **Parking** | Одно дуо из неопубликованных Parking-клипов |
+
+Если в режиме не осталось новых клипов — публикации этого режима нет. Следующий проход даёт **новые** видео на канале, не дописывает старые.
+
+**Фильтр:** ключ клипа = **имя файла** на карте. В склейку только отсутствующие в реестре. **Пара камер:** минута участвует, если хотя бы одна сторона ещё не опубликована; вторая — чёрный кадр; в реестр после успеха — только реально взятые файлы.
+
+**Реестр** ([`docs/adr/0010-clip-registry-private-github.md`](docs/adr/0010-clip-registry-private-github.md)): опубликованные клипы (имя, YouTube video id, время, режим, камера). Запись **только после** успешного upload (есть video id). Удаление видео с канала реестр не откатывает.
+
+```mermaid
+flowchart TB
+  SD[live_SD_card]
+  Ledger[clip_registry_private_git]
+  SD --> Filter[unpublished_clips]
+  Ledger --> Filter
+  Filter --> DualN[dual_Normal]
+  Filter --> DualE[dual_Event]
+  Filter --> DualP[dual_Parking]
+  DualN --> YT[YouTube_upload]
+  DualE --> YT
+  DualP --> YT
+  YT --> Ledger
+```
+
+Целевые артефакты в медиа-корне `dual/` (писателей ещё нет): `dual/normal_pass.mp4`, `dual/event_pass.mp4`, `dual/parking_pass.mp4` — по одному файлу дуо на режим за проход, затем upload этого файла.
+
 ## Процесс
 
 1. **Чтение** — клипы с живого тома карты (`--mount`), без обязательного копирования в `Input/`. `Input/` хранит документацию и карту SD, не сырьевой архив минут.
@@ -122,7 +155,7 @@ flowchart LR
 **Планируемые имена** (писателей ещё нет):
 
 - `trips/event_<front|back>.mp4`, `trips/parking_<front|back>.mp4`
-- `dual/normal_run<N>.mp4`, `dual/event.mp4`, `dual/parking.mp4`
+- `dual/normal_pass.mp4`, `dual/event_pass.mp4`, `dual/parking_pass.mp4` (за проход, см. целевой продукт выше)
 
 ## Сборка дуо из готовых поездок
 
@@ -156,20 +189,27 @@ flowchart TB
 
 Пара Front/Back для одного дуо: по индексу run в `sd_card_map.pair_trips()` (для Normal); для Event/Parking — одна пара файлов на режим.
 
-### Кодек дуо (выбор после bench)
+### Кодек и битрейт дуо
 
-Кандидаты на M3: **`h264_videotoolbox`** и **`hevc_videotoolbox`**, средний видеобитрейт **8 Mbit/s**, `-allow_sw 0`.
+**Прод (публикация на YouTube):** два **профиля битрейта** на шаге encode дуо (отдельного «сжать перед upload» нет — YouTube перекодирует снова). Выбор — один раз за проход, до сборки дуо; загружается готовый файл.
 
-Замер: `python3 scripts/bench_duo_encoder.py` → `Output/Bench/duo_encoder.json`, mp4 в `…/bench/work/out/`.
+| Профиль | Видеобитрейт | Когда |
+|---|---|---|
+| **fast** | **8 Mbit/s** | приоритет время upload / меньший файл (~×2 быстрее к **quality** по объёму) |
+| **quality** (по умолчанию) | **16 Mbit/s** | рекомендация YouTube для 1440p @25 fps; кадр дуо 1920×2160 ближе к 1440p, чем к 4K |
+
+Справка: [YouTube recommended upload encoding settings](https://support.google.com/youtube/answer/1722171).
+
+Кодек на M3: **`h264_videotoolbox`** или **`hevc_videotoolbox`** (выбор после bench), `-allow_sw 0`.
+
+**Bench** (`bench_duo_encoder.py`, 8 Mbit/s на минутную пару — замер скорости кодеков, совпадает с профилем **fast**):
 
 | Кодек | elapsed_s | realtime× | размер MB | примечание |
 |---|---:|---:|---:|---|
 | h264_videotoolbox | 15.38 | 3.90 | 58.37 | одна минутная пара Normal, 8 Mbit/s |
 | hevc_videotoolbox | 17.17 | 3.50 | 58.60 | тот же вход |
 
-Источник: [`Output/Bench/duo_encoder.json`](Output/Bench/duo_encoder.json) (прогон с живой карты; mp4 в медиа-корне — при `MEDIA_WRITES_ENABLED` или `AUTOPILOT_MEDIA_ROOT` для теста).
-
-Победитель **не** зафиксирован в архитектуре — выбор после сравнения этих и следующих прогонов на целой поездке.
+Источник: [`Output/Bench/duo_encoder.json`](Output/Bench/duo_encoder.json). Победитель кодека **не** зафиксирован. Битрейт прод — **fast** (8) или **quality** (16), дефолт **quality**.
 
 ## Связанные инструменты
 

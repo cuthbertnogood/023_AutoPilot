@@ -126,7 +126,7 @@ def main() -> int:
         "--out",
         type=Path,
         default=None,
-        help="Output MP4 path (default: …/AutoPilot/trips/normal_<cam>_runN.mp4 on K-DATA-2)",
+        help="Output MP4 path (default: …/AutoPilot/trips/normal_<cam>_runN.mp4 under the media root from paths.json)",
     )
     args = ap.parse_args()
 

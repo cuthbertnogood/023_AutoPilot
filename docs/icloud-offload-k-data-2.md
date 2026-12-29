@@ -99,7 +99,7 @@ python3 scripts/icloud_status_publish.py --once
 
 Тома **K-BOOT** не копируются.
 
-Медиа-корень `/Volumes/K-DATA-2/AutoPilot` копируется вместе с остальным томом (сейчас там почти пусто). Новые тяжёлые mp4 по-прежнему пишутся на SSD — см. [`docs/adr/0001-media-root-on-k-data-2.md`](adr/0001-media-root-on-k-data-2.md).
+Прежний медиа-корень `/Volumes/K-DATA-2/AutoPilot` копируется вместе с остальным томом. Новые тяжёлые mp4 пишутся в медиа-корень из [`paths.json`](../paths.json), вне контура выгрузки — см. [`docs/adr/0014-media-root-from-paths-config.md`](adr/0014-media-root-from-paths-config.md).
 
 ## Ручной порядок (без скрипта)
 

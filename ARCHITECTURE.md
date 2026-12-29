@@ -9,7 +9,7 @@
 | **70mai A810** | Две камеры: **Front** (HEVC 3840×2160 @25 fps) и **Back** (HEVC 1920×1080 @25 fps). Parking Front @15 fps. Звук AAC ~64 kbps на клипах. |
 | **microSD** | Samsung EVO Plus 256 GB, FAT32. Том **`/Volumes/NO NAME`**. |
 | **Ugreen CM265** | USB-ридер карт, чтение с карты ~120 MB/s. |
-| **Kingston XS2000** | Внешний SSD, медиа-корень **`/Volumes/K-DATA-2/AutoPilot`** (ExFAT). См. [`docs/adr/0001-media-root-on-k-data-2.md`](docs/adr/0001-media-root-on-k-data-2.md). |
+| **Внешний SSD** | Медиа-корень **`media.volume_mount`/`root_subdir`** из [`paths.json`](paths.json) (сейчас **`/Volumes/kingston-cuthbert/AutoPilot`**). См. [`docs/adr/0014-media-root-from-paths-config.md`](docs/adr/0014-media-root-from-paths-config.md). Тома **K-DATA**/**K-DATA-2** — только iCloud BACKUP. |
 | **MacBook Air M3** | Хост пайплайна и перекодирования Duo. Связка кабелей — [`Input/Ext Devices/README.md`](Input/Ext%20Devices/README.md). |
 
 На карте: `Normal`, `Event`, `Parking`, `Lapse`, `Photo`, `GPSData*.txt`. Папка **`.s_Front`** — превью, в пайплайн **не** входит. Инвентарь — [`Input/Info/README.md`](Input/Info/README.md).
@@ -20,20 +20,22 @@ flowchart LR
   SD[(microSD_NO_NAME)]
   Reader[Ugreen_CM265]
   Mac[MacBook_Air_M3]
-  XS2000[(K-DATA-2_AutoPilot)]
+  MediaSSD[(media_root_paths_json)]
   Repo[Repo_Output_Bench]
 
   A810 --> SD
   SD --> Reader --> Mac
-  Mac --> XS2000
+  Mac --> MediaSSD
   Mac --> Repo
 ```
 
 ## Иерархия данных
 
 ```
-клип (1 мин, одна камера)  →  поездка (склейка −c copy)  →  дуо (Front↑ + Back↓, перекод)
+клип → поездка (логика режима) → сегмент дуо (encode, общий таймлайн) → публикация (concat −c copy + YouTube)
 ```
+
+В **коде сейчас** (временно): только `клип → поездка` по разрыву `seq` для Normal — см. ниже.
 
 Имена клипов: `^(NO|EV|PA|LA)YYYYMMDD-HHMMSS-<seq>(F|B).MP4$` (см. `scripts/concat_normal_run.py`).
 
@@ -41,7 +43,7 @@ flowchart LR
 
 | Режим на карте | Как режется поездка |
 |---|---|
-| **Normal** | По разрыву `seq` (несколько поездок; Event часто «съедает» номер). |
+| **Normal** | Пауза **>120 с** между концом клипа и началом следующего ([`docs/adr/0012-normal-trip-by-time-gap.md`](docs/adr/0012-normal-trip-by-time-gap.md)). Разрыв `seq` из‑за Event поездку **не** режет. |
 | **Event** | Все клипы **одной** камеры → **одна** поездка. |
 | **Parking** | Все клипы **одной** камеры → **одна** поездка. |
 | **Lapse** | На карте пусто; в пайплайн не входит. |
@@ -57,7 +59,7 @@ flowchart LR
 
 | Режим | Что в публикации |
 |---|---|
-| **Normal** | Одно дуо из всех клипов режима, которых ещё нет в **реестре клипов**; таймлайн по возрастанию `seq`, стыки поездок — jump cut; **главы** в описании по исходным поездкам |
+| **Normal** | Одно дуо из всех клипов режима, которых ещё нет в **реестре клипов**; хронологический таймлайн, стыки поездок — jump cut; **главы** в описании по исходным поездкам |
 | **Event** | Одно дуо из неопубликованных Event-клипов |
 | **Parking** | Одно дуо из неопубликованных Parking-клипов |
 
@@ -67,60 +69,48 @@ flowchart LR
 
 **Реестр** ([`docs/adr/0010-clip-registry-private-github.md`](docs/adr/0010-clip-registry-private-github.md)): опубликованные клипы (имя, YouTube video id, время, режим, камера). Запись **только после** успешного upload (есть video id). Удаление видео с канала реестр не откатывает.
 
+**Главы и лимиты** ([`0011`](docs/adr/0011-youtube-three-publications-per-pass.md)): главы с `0:00`, отрезок короче 10 с присоединяется к соседнему, при менее чем трёх главах разметка не добавляется. Режим длиннее 12 ч делится на несколько публикаций по границе поездки. Нужны подтверждённый аккаунт YouTube и замеренный сетевой путь; Happ VPN скрипты не переключают.
+
 ```mermaid
 flowchart TB
+  Pull[registry_pull]
+  Plan[pass_manifest]
   SD[live_SD_card]
-  Ledger[clip_registry_private_git]
-  SD --> Filter[unpublished_clips]
-  Ledger --> Filter
-  Filter --> DualN[dual_Normal]
-  Filter --> DualE[dual_Event]
-  Filter --> DualP[dual_Parking]
-  DualN --> YT[YouTube_upload]
-  DualE --> YT
-  DualP --> YT
-  YT --> Ledger
+  Seg[encode_aligned_segments]
+  Join[concat_copy_per_mode]
+  Up[resumable_upload]
+  Reg[registry_commit_push]
+  Clean[cleanup_pass_files]
+  Pull --> Plan
+  SD --> Plan
+  Plan --> Seg --> Join --> Up --> Reg --> Clean
 ```
 
-Целевые артефакты в медиа-корне `dual/` (писателей ещё нет): `dual/normal_pass.mp4`, `dual/event_pass.mp4`, `dual/parking_pass.mp4` — по одному файлу дуо на режим за проход, затем upload этого файла.
+Артефакты прохода: `{media_root}/passes/<pass_id>/` — манифест, `segments/`, финалы `normal_pass.mp4` / `event_pass.mp4` / `parking_pass.mp4` (писателей нет). После успешного push реестра каталог прохода удаляется.
 
-## Процесс
+## Процесс (целевой проход YouTube)
 
-1. **Чтение** — клипы с живого тома карты (`--mount`), без обязательного копирования в `Input/`. `Input/` хранит документацию и карту SD, не сырьевой архив минут.
-2. **Шаг 1 — поездка** — ffmpeg concat demuxer, **`-c copy`**, `+faststart`. Реализовано для **Normal**: `scripts/concat_normal_run.py`, карта `scripts/sd_card_map.py`.
-3. **Шаг 2 — дуо** — из **двух готовых** mp4 поездок (Front + Back), не из поминутного стека. Перекод обязателен. **Скрипта шага 2 пока нет** — целевое поведение ниже.
+1. **`git pull`** в клоне реестра ([`0010`](docs/adr/0010-clip-registry-private-github.md)); при недоступности — стоп.
+2. **План** — манифест прохода: неопубликованные клипы, поездки, длительности, главы, профиль **fast**/**quality**; проверка свободного места на медиа-томе.
+3. **Сегменты** — encode дуо с общим таймлайном Front/Back ([`0013`](docs/adr/0013-aligned-segmented-dual.md)); битые клипы в отчёт, не в реестр.
+4. **Финал режима** — concat сегментов **`-c copy`** → `*_pass.mp4`; сверка длительности через ffprobe с манифестом.
+5. **Upload** — resumable; metadata с `pass_id` и режимом; OAuth на хосте; privacy **private** по умолчанию ([`0011`](docs/adr/0011-youtube-three-publications-per-pass.md)).
+6. **Реестр** — commit + push имён с video id; затем удаление `passes/<pass_id>/`.
 
-```mermaid
-flowchart TB
-  subgraph card [SD_card]
-    C1[clip_F]
-    C2[clip_B]
-  end
-  subgraph step1 [Step1_trip_copy]
-    T_F[trip_Front.mp4]
-    T_B[trip_Back.mp4]
-  end
-  subgraph step2 [Step2_dual_encode]
-    D[dual.mp4]
-  end
-  C1 --> T_F
-  C2 --> T_B
-  T_F --> D
-  T_B --> D
-```
+Импорт legacy из `/.70mai/` на карте — один раз до первого прохода ([`0010`](docs/adr/0010-clip-registry-private-github.md)).
 
 ### Медиа-корень (тяжёлые файлы)
 
-Раскладка под `/Volumes/K-DATA-2/AutoPilot`:
+Канон: [`paths.json`](paths.json) + [`docs/adr/0014-media-root-from-paths-config.md`](docs/adr/0014-media-root-from-paths-config.md).
 
 | Каталог | Содержимое |
 |---|---|
-| `trips/` | Поездки шага 1 |
-| `dual/` | Дуо шага 2 (зарезервировано) |
-| `bench/work/staged/` | Копии клипов для bench склейки |
-| `bench/work/out/` | Тяжёлые mp4 бенчей |
+| `passes/<pass_id>/` | Манифест, сегменты, финалы прохода (временно) |
+| `trips/` | **Временный** CLI `concat_normal_run.py`, не целевой контур YouTube |
+| `bench/work/…`, `bench2/work/…` | Артефакты бенчей на медиа-томе |
+| `~/Library/Caches/023_AutoPilot/…` | Stage бенчей ([`0009`](docs/adr/0009-trip-merge-one-shot-staged.md)), не полная карта |
 
-JSON, дашборд, метрики — в репозитории: `Output/Bench/`.
+JSON, дашборд, метрики — в репозитории: `Output/Bench/`, `Output/Bench2/`.
 
 ### Кэш перед iCloud
 
@@ -135,7 +125,7 @@ JSON, дашборд, метрики — в репозитории: `Output/Benc
 
 Каталог репозитория временным хранилищем этих файлов не служит: ни `Input/`, ни `Output/`, ни корень проекта.
 
-Это не медиа-корень. Поездки, дуо и bench по-прежнему на `/Volumes/K-DATA-2/AutoPilot` ([`docs/adr/0001-media-root-on-k-data-2.md`](docs/adr/0001-media-root-on-k-data-2.md)). Процедура выгрузки — [`docs/icloud-offload-k-data-2.md`](docs/icloud-offload-k-data-2.md).
+Это не медиа-корень видео-прохода. Процедура выгрузки — [`docs/icloud-offload-k-data-2.md`](docs/icloud-offload-k-data-2.md).
 
 ```mermaid
 flowchart LR
@@ -145,49 +135,32 @@ flowchart LR
   SSD --> Cache --> ICloud
 ```
 
-## Что есть в коде сейчас
+## Что есть в коде сейчас (временные инструменты)
 
-- **Normal, шаг 1:** `python3 scripts/concat_normal_run.py` → по умолчанию `trips/normal_<front|back>_run<N>.mp4` (N — индекс run, 0-based).
-- **Карта SD:** `python3 scripts/sd_card_map.py` → `Input/Info/sd_map.html`.
-- **Bench склейки (не дуо):** `scripts/bench_mp4_merge_vs_ffmpeg.py` — ffmpeg concat vs mp4-merge на run Front.
-- **Bench2 (исследование tiered):** `scripts/bench2_tiered_merge.py` + дашборд `Output/Bench2/bench2.html` (:8792) — one-shot vs батчи; см. [`Input/Bench2/README.md`](Input/Bench2/README.md).
+- **Normal concat по `seq`:** `scripts/concat_normal_run.py` → `trips/normal_<cam>_run<N>.mp4` — **не** границы поездок прод ([`0012`](docs/adr/0012-normal-trip-by-time-gap.md)).
+- **Карта SD:** `scripts/sd_card_map.py` — runs по `seq` для визуализации.
+- **Bench / Bench2:** склейка и tiered vs one-shot; прод-выбор one-shot для staged бенча ([`0009`](docs/adr/0009-trip-merge-one-shot-staged.md)).
 
-**Планируемые имена** (писателей ещё нет):
+Нет: проход YouTube, реестр, upload, сегментного encode, импорта `/.70mai/`.
 
-- `trips/event_<front|back>.mp4`, `trips/parking_<front|back>.mp4`
-- `dual/normal_pass.mp4`, `dual/event_pass.mp4`, `dual/parking_pass.mp4` (за проход, см. целевой продукт выше)
+## Сборка дуо (целевая, по сегментам)
 
-## Сборка дуо из готовых поездок
+Общий таймлайн пар клипов; отсутствующая сторона — чёрный кадр; звук только Front ([`0013`](docs/adr/0013-aligned-segmented-dual.md)). На **один сегмент** (одна поездка Normal или кусок Event/Parking):
 
-Вход: `trip_front.mp4` + `trip_back.mp4` (один режим, один логический run / одна «цельная» поездка для Event/Parking).
-
-1. **Видео Front:** `scale` до 1920×1080 (с сохранением пропорций, pad при необходимости), `setsar=1`.
-2. **Видео Back:** привести к 1920×1080 тем же способом (Back уже 1080p по ширине).
-3. **Разная длина:** короткий поток добить **чёрным кадром** (`tpad` / `tpad`+`color`) до длительности длинного.
-4. **`vstack`** → кадр **1920×2160** (Front сверху, Back снизу).
-5. **Звук:** только дорожка **Front**. Если Front короче видео после pad — на хвосте тишина.
+1. **Front / Back:** `scale` → 1920×1080, `setsar=1`; fps режима (Parking Front @15).
+2. Слоты выровнены по max длительности; pad чёрным / тишина.
+3. **`vstack`** → **1920×2160**; encode **VideoToolbox** (профиль ниже).
+4. Сегменты режима → concat **`-c copy`** в `*_pass.mp4`.
 
 ```mermaid
 flowchart TB
-  IN_F[trip_Front]
-  IN_B[trip_Back]
-  S_F[scale_1920x1080]
-  S_B[scale_1920x1080]
-  P_F[pad_black_if_shorter]
-  P_B[pad_black_if_shorter]
-  VS[vstack]
-  A[audio_Front_only]
-  ENC[videotoolbox_encode]
-  OUT[dual.mp4]
+  Clips[paired_clips_on_SD]
+  Slot[aligned_slots]
+  Seg[segment_encode]
+  Final[concat_copy_pass]
 
-  IN_F --> S_F --> P_F --> VS
-  IN_B --> S_B --> P_B --> VS
-  IN_F --> A
-  VS --> ENC --> OUT
-  A --> OUT
+  Clips --> Slot --> Seg --> Final
 ```
-
-Пара Front/Back для одного дуо: по индексу run в `sd_card_map.pair_trips()` (для Normal); для Event/Parking — одна пара файлов на режим.
 
 ### Кодек и битрейт дуо
 
@@ -215,7 +188,7 @@ flowchart TB
 
 | Инструмент | Назначение |
 |---|---|
-| `concat_normal_run.py` | Шаг 1, Normal only |
+| `concat_normal_run.py` | Временная склейка Normal по `seq` |
 | `sd_card_map.py` | Визуализация клип→поездка |
 | `bench_mp4_merge_vs_ffmpeg.py` | Скорость склейки без encode |
 | `bench_duo_encoder.py` | A/B кодеков для графа дуо (одна минутная пара) |

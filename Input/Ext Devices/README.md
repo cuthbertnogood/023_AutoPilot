@@ -10,7 +10,7 @@
 | # | Порт / кабель | Устройство | Роль в AutoPilot |
 |---|---|---|---|
 | 1 | MagSafe (плетёный кабель, оранжевый LED = зарядка) | Apple **30W USB-C Power Adapter** | Питание во время импорта/склейки |
-| 2 | USB-C | **Kingston XS2000** 500 GB | Внешний SSD → тома `K-DATA*` / каталог результатов |
+| 2 | USB-C | **Kingston XS2000** 500 GB | Внешний SSD → том `kingston-cuthbert` / медиа-корень |
 | 3 | USB-C (маркировка **UGREEN** на штекере) | **Ugreen CM265** (SD+TF) | Ридер microSD регистратора |
 
 Детали по SSD и ридеру — ниже и в соседних папках; здесь зафиксирован **вид подключения целиком**.
@@ -31,18 +31,15 @@
 | USB | Vendor `0x0951` / Product `0x176b`, serial `50026B7282DC6B6B` |
 | Link Speed (факт) | **10 Gb/s** |
 | Питание (этикетка) | DC +5.0 V / 1.5 A |
-| Диск macOS | `disk5` (GUID), media name `XS2000` |
+| Диск macOS | GUID, media name `XS2000` |
 
-### Разметка `disk5`
+### Разметка (проверено `2026-12-30`)
 
 | Том | ФС | Размер | Свободно (снимок) | Путь |
 |---|---|---:|---:|---|
-| **K-DATA-2** | ExFAT | ~256 GB (~238 GiB) | ~127 GiB (~53%) | `/Volumes/K-DATA-2` |
-| **K-DATA** | ExFAT | ~224 GB (~209 GiB) | ~32 GiB (~15%) | `/Volumes/K-DATA` |
-| **K-BOOT** (+ данные) | APFS (~32 GB) | — | — | `/Volumes/K-BOOT`, `/Volumes/K-BOOT — данные` |
+| **kingston-cuthbert** | APFS | ~512 GB (~477 GiB) | ~405 GiB | `/Volumes/kingston-cuthbert` |
 
-- Allocation block ExFAT на `K-DATA*`: **128 KiB**
-- Рабочий каталог проекта на внешнем: `/Volumes/K-DATA-2/AutoPilot` (создан; тяжёлые mp4 — сюда ради места, не ради скорости записи)
+- Рабочий каталог проекта на внешнем: `/Volumes/kingston-cuthbert/AutoPilot`, задаётся в [`paths.json`](../../paths.json)
 - Скорости и метод: [`Input/Ext SSD/`](../Ext%20SSD/) → [`speed_xs2000.json`](../Ext%20SSD/speed_xs2000.json)
 
 ## 3. Картридер — Ugreen CM265
@@ -80,6 +77,6 @@ Input/Ext Devices/   ← эта папка: фото всей связки
 Input/Ext SSD/       ← крупный план этикетки XS2000
 Input/SD card/       ← фото microSD
 Input/Info/          ← инвентарь карты, скорости, sd_map
-/Volumes/K-DATA-2/AutoPilot   ← целевой каталог тяжёлых результатов
-/Volumes/NO NAME              ← живой том карты регистратора
+/Volumes/kingston-cuthbert/AutoPilot   ← медиа-корень для тяжёлых результатов
+/Volumes/NO NAME                       ← живой том карты регистратора
 ```

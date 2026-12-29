@@ -16,17 +16,18 @@
 
 | Путь | Что |
 |---|---|
-| `/Volumes/K-DATA-2/AutoPilot/bench/work/staged/` | копии клипов с SD |
-| `/Volumes/K-DATA-2/AutoPilot/bench/work/out/` | итоговые `ffmpeg_*.mp4`, `mp4merge_*.mp4` |
+| `~/Library/Caches/023_AutoPilot/bench/work/staged/` | копии клипов с SD |
+| `~/Library/Caches/023_AutoPilot/bench/work/out/` | временная склейка |
+| `/Volumes/kingston-cuthbert/AutoPilot/bench/work/out/` | сохранённые `ffmpeg_*.mp4`, `mp4merge_*.mp4` |
 
-Медиа-корень: см. [`Input/Ext SSD/README.md`](../../Input/Ext%20SSD/README.md). Без смонтированного **K-DATA-2** бенч не пишет тяжёлые файлы. Тесты: `AUTOPILOT_MEDIA_ROOT`.
+Пути задаются в [`paths.json`](../../paths.json), подробности — в [`Input/Bench/README.md`](../../Input/Bench/README.md). Тесты: `AUTOPILOT_MEDIA_ROOT`.
 
 Бинарник `mp4_merge`: [`Input/Bench/bin/`](../../Input/Bench/bin/).
 
 ```bash
 python3 scripts/bench_web.py --ensure --open
 python3 scripts/bench_mp4_merge_vs_ffmpeg.py --run 1 --open
-open /Volumes/K-DATA-2/AutoPilot/bench/work
+open /Volumes/kingston-cuthbert/AutoPilot/bench/work
 ```
 
 Перезапуск с кнопки на странице чистит cache `staged/` и `out/`, затем новый прогон с SD.

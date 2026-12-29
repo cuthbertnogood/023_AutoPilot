@@ -36,7 +36,7 @@ sources:
     auth: none
     enabled: true
     notes: >
-      Bench merge out, trips, dual — на томе; stage SD→кэш во внутреннем ~/Library/Caches (paths.json bench.*).
+      Bench merge out, passes/, trips (CLI) — на томе; stage SD→кэш во внутреннем ~/Library/Caches (paths.json bench.*).
       Metrics/UI stay in repo Output/Bench/. Canonical paths: paths.json. Fail if volume not mounted for merge out.
       Legacy offload volumes K-DATA / K-DATA-2 — отдельно, см. icloud-offload docs.
       Layout and XS2000 facts: Input/Ext SSD/README.md.
@@ -47,7 +47,7 @@ sources:
       photo: "Input/Ext SSD/IMG_3204.heic"
     volume:
       label: kingston-cuthbert
-      filesystem: ExFAT
+      filesystem: APFS
       partition_size: ~512GB
       mount: "/Volumes/kingston-cuthbert"
       negotiated_link: 10 Gb/s USB SuperSpeed+

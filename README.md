@@ -16,7 +16,7 @@
 | Снимок текущей карты | [`Input/Info/`](Input/Info/) — README, inventory, meta, фото, [`sd_map.html`](Input/Info/sd_map.html) |
 | Фото карты / ридера | [`Input/SD card/`](Input/SD%20card/) |
 | Внешние устройства (связка) | [`Input/Ext Devices/`](Input/Ext%20Devices/) — MagSafe + Kingston XS2000 + Ugreen CM265 |
-| Внешний SSD / **медиа-корень** | [`Input/Ext SSD/`](Input/Ext%20SSD/) — Kingston XS2000, том **K-DATA-2** → `/Volumes/K-DATA-2/AutoPilot` |
+| Внешний SSD / **медиа-корень** | [`paths.json`](paths.json) `media.*` (сейчас `/Volumes/kingston-cuthbert/AutoPilot`); факты железа — [`Input/Ext SSD/`](Input/Ext%20SSD/) |
 | Живой том карты | `/Volumes/NO NAME` (Samsung EVO Plus 256GB, FAT32) |
 
 Структура на карте: `Normal` / `Event` / `Parking` / `Lapse` / `Photo` (пары Front+Back), плюс `GPSData*.txt` и маркер `.used.file.DR2810`.
@@ -28,6 +28,8 @@
 
 ### Шаг 1 (быстрый): минуты → целый ролик
 
+Временный инструмент. В целевой архитектуре поездка Normal определяется паузой больше 120 с ([ADR 0012](docs/adr/0012-normal-trip-by-time-gap.md)), а дуо собирается сегментами ([ADR 0013](docs/adr/0013-aligned-segmented-dual.md)).
+
 Имена: `NOYYYYMMDD-HHMMSS-NNNNNNF.MP4` (seq в середине; F/B = камера).
 
 1. Список `Normal/Front` или `Normal/Back`, сортировка по **seq**.
@@ -38,7 +40,7 @@
 # посмотреть пробеги
 python3 scripts/concat_normal_run.py --list-only
 
-# склеить самый длинный Front-run → медиа-корень trips/ (нужен смонтированный K-DATA-2)
+# склеить Front-run → trips/ на медиа-томе (paths.json media.volume_mount)
 python3 scripts/concat_normal_run.py --camera Front
 python3 scripts/concat_normal_run.py --camera Front --run 1
 python3 scripts/concat_normal_run.py --camera Front --run 1 --out /path/custom.mp4

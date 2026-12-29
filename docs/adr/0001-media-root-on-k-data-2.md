@@ -1,5 +1,7 @@
 # Медиа-корень на внешнем K-DATA-2 (ExFAT)
 
+> **Superseded** для прод-видео и бенча: канонический mount — [`paths.json`](../../paths.json) `media.volume_mount`, см. [ADR 0014](0014-media-root-from-paths-config.md). K-DATA-2 остаётся в контуре iCloud BACKUP.
+
 Тяжёлые mp4 и stage бенча пишем только в `/Volumes/K-DATA-2/AutoPilot` на Kingston XS2000, а не на внутренний APFS и не в `~/Library/Caches`. Лёгкие артефакты (JSON, дашборд, графики) остаются в `Output/Bench/` в репозитории.
 
 **Почему не внутренний SSD:** на Data volume ещё есть свободное место, но длинные прогоны (десятки GB поездок и bench `out/`) быстро забивают системный диск и раздувают бэкапы/snapshots. Внешний том отделяет «рабочие терабайты видео» от git и IDE.

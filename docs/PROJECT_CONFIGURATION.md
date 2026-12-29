@@ -1,6 +1,6 @@
 # Конфигурация проекта 023_AutoPilot
 
-Где лежат настройки агента, планы и рабочие пути. Термины видео — в [`DESCRIPTION.md`](../DESCRIPTION.md). Решение про медиа-корень — в [`docs/adr/0001-media-root-on-k-data-2.md`](adr/0001-media-root-on-k-data-2.md).
+Где лежат настройки агента, планы и рабочие пути. Термины видео — в [`DESCRIPTION.md`](../DESCRIPTION.md). Медиа-корень — [`docs/adr/0014-media-root-from-paths-config.md`](adr/0014-media-root-from-paths-config.md) ([`paths.json`](../paths.json)).
 
 ## Карта
 
@@ -84,8 +84,9 @@ printf '%s' '{"hook_event_name":"sessionStart","cwd":"'"$PWD"'"}' \
 - `~/Library/Caches/…/bench/work/staged/` — клипы с SD;
 - `~/Library/Caches/…/bench/work/out/` — временная склейка;
 - `{volume}/…/bench/work/out/` — архив готовых mp4;
-- `trips/` — поездки шага 1;
-- `dual/` — зарезервирован под дуо.
+- `passes/<pass_id>/` — целевой контур YouTube (манифест, сегменты, `*_pass.mp4`);
+- `trips/` — временный вывод `concat_normal_run.py`;
+- `dual/` — устаревшее имя; финалы прохода — в `passes/`.
 
 Метрики и HTML дашборда остаются в [`Output/Bench/`](../Output/Bench).
 

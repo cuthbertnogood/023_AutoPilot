@@ -30,7 +30,7 @@
 .venv/bin/python scripts/autopilot_cli.py import-legacy      # один раз с карты (без --tolerant)
 .venv/bin/python scripts/autopilot_cli.py plan --profile fast
 .venv/bin/python scripts/autopilot_cli.py run                # worker в фоне
-.venv/bin/python scripts/autopilot_cli.py web --open         # :8794
+.venv/bin/python scripts/autopilot_cli.py web --open         # :8794 — этапы encode/upload и прогресс сегментов
 .venv/bin/python scripts/autopilot_cli.py selftest           # короткий private upload
 ```
 
@@ -82,6 +82,24 @@ A/B склейки без encode: метод в [`Input/Bench/`](Input/Bench/), 
 python3 scripts/bench_web.py --open                              # только UI
 python3 scripts/bench_mp4_merge_vs_ffmpeg.py --run 1 --limit 5 --open
 python3 scripts/bench_mp4_merge_vs_ffmpeg.py --run 1            # полный run
+```
+
+### Bench4: узкое место encode + внутренний кэш
+
+Диагностика прохода дуо (первая неопубликованная Normal-поездка): stage на внутренний SSD, пробы, encode без YouTube. Итог: [`Output/Bench4/LATEST.md`](Output/Bench4/LATEST.md).
+
+```bash
+python3 scripts/bench4_web.py --restart --open    # :8795
+python3 scripts/bench4_pipeline.py                # SD должна быть смонтирована
+```
+
+### Bench5: быстрый съём с SD (spill)
+
+Сравнить, как быстрее освободить карту: copy на Data, copy на Kingston, spill-буфер, spill с потолком 4 GiB; затем encode дуо с Kingston. Без YouTube и реестра. Дашборд: инвентарь клипов, тома, перемещения. Итог: [`Output/Bench5/LATEST.md`](Output/Bench5/LATEST.md).
+
+```bash
+python3 scripts/bench5_web.py --restart --open    # :8796
+python3 scripts/bench5_pipeline.py                # SD и Kingston должны быть смонтированы
 ```
 
 ## Agent rules

@@ -1,0 +1,12 @@
+{
+  "pass_id": "bench4",
+  "trip_index": 4,
+  "duration_s": 3038.39969,
+  "segments": 6,
+  "cache_root": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench4",
+  "sd_mount": "/Volumes/NO NAME",
+  "phase": "done",
+  "bottleneck": "encode_videotoolbox_not_minute_bench_graph",
+  "avg_rt": 3.8216666666666668,
+  "updated_at": "2026-12-30T10:08:47Z"
+}

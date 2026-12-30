@@ -4,9 +4,15 @@ from __future__ import annotations
 
 import subprocess
 import tempfile
+import time
+from collections.abc import Callable
 from pathlib import Path
 
 from autopilot.constants import ENCODER_DEFAULT
+from autopilot.status_snapshot import (
+    parse_ffmpeg_progress_field,
+    parse_ffmpeg_progress_out_time_ms,
+)
 from autopilot.io_util import ffprobe_duration, ffprobe_nb_frames, run_checked
 from autopilot.planner import EncodeSegment, PassManifest
 from autopilot.timeline import Slot, mode_fps
@@ -82,6 +88,10 @@ def encode_segment(
     fps: int,
     bitrate: str,
     encoder: str = ENCODER_DEFAULT,
+    on_progress: Callable[[int, float], None] | None = None,
+    metrics: dict[str, float | int | str | None] | None = None,
+    ffmpeg_loglevel: str = "error",
+    input_source: str | None = None,
 ) -> None:
     paths: list[Path] = []
     for slot in slots:
@@ -93,7 +103,17 @@ def encode_segment(
     filt, vout, _ = build_segment_filter(slots, fps=fps, input_index=input_index)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     tmp = out_path.with_suffix(".part.mp4")
-    cmd: list[str] = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y"]
+    duration_s = sum(s.duration_s for s in slots)
+    cmd: list[str] = [
+        "ffmpeg",
+        "-hide_banner",
+        "-loglevel",
+        ffmpeg_loglevel,
+        "-y",
+        "-progress",
+        "pipe:1",
+        "-nostats",
+    ]
     for p in paths:
         cmd.extend(["-i", str(p)])
     cmd.extend(
@@ -119,11 +139,92 @@ def encode_segment(
             str(tmp),
         ]
     )
-    try:
-        subprocess.run(cmd, check=True, capture_output=True, text=True)
-    except subprocess.CalledProcessError as exc:
-        raise RuntimeError(exc.stderr[-2000:] or str(exc)) from exc
+    wall0 = time.perf_counter()
+    prog = _run_ffmpeg(
+        cmd,
+        duration_s=duration_s,
+        on_progress=on_progress,
+        metrics=metrics,
+    )
     tmp.replace(out_path)
+    if metrics is not None:
+        wall = time.perf_counter() - wall0
+        metrics["wall_s"] = round(wall, 3)
+        metrics["duration_s"] = round(duration_s, 3)
+        metrics["realtime_factor"] = round(duration_s / wall, 3) if wall > 0 else None
+        metrics["input_count"] = len(paths)
+        metrics["output_bytes"] = out_path.stat().st_size if out_path.is_file() else 0
+        if input_source:
+            metrics["input_source"] = input_source
+        metrics["write_path"] = str(out_path.parent)
+        if prog:
+            metrics.update(prog)
+
+
+def _run_ffmpeg(
+    cmd: list[str],
+    *,
+    duration_s: float,
+    on_progress: Callable[[int, float], None] | None,
+    metrics: dict[str, float | int | str | None] | None = None,
+) -> dict[str, float | int | str | None]:
+    proc = subprocess.Popen(
+        cmd,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    assert proc.stdout is not None
+    t0 = time.perf_counter()
+    last_cb = 0.0
+    out_time_ms = 0
+    progress_tail: dict[str, str] = {}
+    for line in proc.stdout:
+        ms = parse_ffmpeg_progress_out_time_ms(line)
+        if ms is not None:
+            out_time_ms = ms
+        field = parse_ffmpeg_progress_field(line)
+        if field:
+            progress_tail[field[0]] = field[1]
+        if line.strip() == "progress=end":
+            break
+        elapsed = time.perf_counter() - t0
+        if on_progress and duration_s > 0 and elapsed - last_cb >= 0.5:
+            pct = min(99, int(out_time_ms / 1_000_000 / duration_s * 100))
+            on_progress(pct, elapsed)
+            last_cb = elapsed
+    stderr = proc.stderr.read() if proc.stderr else ""
+    code = proc.wait()
+    if code != 0:
+        raise RuntimeError((stderr or "")[-2000:] or f"ffmpeg exit {code}")
+    if on_progress:
+        on_progress(100, time.perf_counter() - t0)
+    out: dict[str, float | int | str | None] = {}
+    if progress_tail:
+        if progress_tail.get("speed"):
+            out["speed"] = progress_tail["speed"]
+        if progress_tail.get("fps"):
+            try:
+                out["fps"] = float(progress_tail["fps"])
+            except ValueError:
+                out["fps"] = progress_tail["fps"]
+        for key in ("dup_frames", "drop_frames"):
+            if progress_tail.get(key):
+                try:
+                    out[key] = int(progress_tail[key])
+                except ValueError:
+                    out[key] = progress_tail[key]
+        if progress_tail.get("bitrate"):
+            out["bitrate_progress"] = progress_tail["bitrate"]
+    if stderr and metrics is not None:
+        out["stderr_chars"] = len(stderr)
+        if len(stderr) <= 12000:
+            out["stderr"] = stderr
+        else:
+            out["stderr"] = stderr[-12000:]
+    if metrics is not None and out:
+        metrics.update(out)
+    return out
 
 
 def verify_segment(segment: EncodeSegment, path: Path, fps: int) -> None:

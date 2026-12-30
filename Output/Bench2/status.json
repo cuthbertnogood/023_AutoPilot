@@ -1,7 +1,7 @@
 {
-  "phase": "chunk_publish",
+  "phase": "done",
   "bench": "bench2",
-  "strategy": "matrix",
+  "strategy": "one-shot",
   "batch_size": 10,
   "final_read": "external",
   "write_out": "internal",
@@ -14,35 +14,18 @@
   "publish_dir": "/Volumes/kingston-cuthbert/AutoPilot/bench2/work/out",
   "out_dir": "/Volumes/kingston-cuthbert/AutoPilot/bench2/work/out",
   "input": {
-    "clips": 104,
-    "bytes": 26493391024
+    "clips": 30,
+    "bytes": 7553781116
   },
-  "bytes_total": 26493391024,
+  "bytes_total": 7553781116,
   "stage": {
     "skipped": true,
-    "reused": 104
+    "reused": 30
   },
-  "matrix": {
-    "index": 2,
-    "total": 4,
-    "sizes": [
-      5,
-      10,
-      20,
-      50
-    ]
-  },
-  "batch": {
-    "index": 3,
-    "total": 11,
-    "clips_in_batch": 10,
-    "chunk_name": "bench2_run1_104_chunk03of11.mp4"
-  },
-  "activity": "mini-merge 3/11",
   "final": {
-    "seconds": 148.475,
-    "MB_s": 159.76,
-    "out_bytes": 23720135135,
+    "seconds": 25.187,
+    "MB_s": 268.49,
+    "out_bytes": 6762424909,
     "cmd": [
       "ffmpeg",
       "-hide_banner",
@@ -54,23 +37,24 @@
       "-safe",
       "0",
       "-i",
-      "/var/folders/s1/zm4yglx54vj7310ysjqjm7zw0000gn/T/tmp0ewered4.ffconcat",
+      "/var/folders/s1/zm4yglx54vj7310ysjqjm7zw0000gn/T/tmpkz4krs8f.ffconcat",
       "-c",
       "copy",
       "-movflags",
       "+faststart",
-      "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out/bench2_run1_104_tiered.mp4"
+      "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out/bench2_run1_30.mp4"
     ],
-    "path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out/bench2_run1_104_tiered.mp4",
-    "duration_sec": 6120.063874,
+    "path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out/bench2_run1_30.mp4",
+    "duration_sec": 1744.76,
     "state": "done",
     "pct": 100.0
   },
+  "activity": "\u0433\u043e\u0442\u043e\u0432\u043e",
   "publish": {
     "state": "done",
     "skipped": true
   },
-  "updated_at": "20261222T000511Z",
-  "updated_at_unix": 1797897911.5148642,
-  "runner_pid": 5327
+  "updated_at": "20261227T100506Z",
+  "updated_at_unix": 1798365906.702081,
+  "runner_pid": 22125
 }

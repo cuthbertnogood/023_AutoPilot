@@ -1,0 +1,12 @@
+stage done 102 files 114.49 MB/s
+encode normal_01_seg_001 sd rt=3.849 speed=3.86x in=20
+encode normal_01_seg_001 cache rt=3.762 speed=3.76x in=20
+encode normal_01_seg_001 cache rt=4.032 speed=4.03x in=20
+encode normal_01_seg_002 cache rt=3.959 speed=3.96x in=20
+encode normal_01_seg_003 cache rt=3.885 speed=3.89x in=18
+encode normal_01_seg_004 cache rt=3.685 speed=3.69x in=18
+encode normal_01_seg_005 cache rt=3.673 speed=3.67x in=18
+encode normal_01_seg_006 cache rt=3.696 speed=3.7x in=8
+concat done in 3.4s size=3099453823
+published artifacts to /Volumes/kingston-cuthbert/AutoPilot/bench4
+cleared bench4 cache /Users/cuthbert/Library/Caches/023_AutoPilot/bench4

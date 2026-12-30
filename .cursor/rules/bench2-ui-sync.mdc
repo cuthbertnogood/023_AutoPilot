@@ -16,7 +16,7 @@ Dashboard: [`Output/Bench2/bench2.html`](Output/Bench2/bench2.html) polls `statu
 |--------|-------------------------|
 | `status.json` | `phase`, `strategy`, `batch_size`, `final_read`, `write_out`, `stage`, `batch`, `final`, `publish`, `matrix`, `host_stats`, `stage_dir`, `merge_dir`, `chunks_dir`, `publish_dir`, `out_dir`, `bytes_total`, `activity` |
 | `results_latest.json` | `runs[]`, `strategy`, `host_load`, `dirs` |
-| `bench2_launch.json` | `strategy`, `batch_size`, `final_read`, `write_out`, `batch_sizes`, paths, `run`, `camera`, `mount` |
+| `bench2_launch.json` | `strategy`, `limit`, `batch_size`, `final_read`, `write_out`, `batch_sizes`, `keep_outputs`, paths, `run`, `camera`, `mount` |
 
 ## Rules
 

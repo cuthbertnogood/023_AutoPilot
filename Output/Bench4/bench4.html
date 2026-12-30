@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Bench4 — pipeline cache</title>
+<style>
+  :root { --bg:#0f1419; --panel:#1a2332; --muted:#8b9bb4; --text:#e7ecf3; --line:#243044; --accent:#5dade2; }
+  body { margin:0; padding:1.2rem 1.4rem 2rem; font-family:system-ui,sans-serif; background:var(--bg); color:var(--text); }
+  h1 { margin:0; font-size:1.35rem; }
+  .sub { color:var(--muted); font-size:.85rem; margin:.4rem 0 1rem; }
+  .panel { background:var(--panel); border-radius:10px; padding:.85rem 1rem; margin-bottom:1rem; }
+  .panel h2 { margin:0 0 .5rem; font-size:1rem; }
+  .bar { height:10px; background:var(--line); border-radius:5px; overflow:hidden; margin:.35rem 0; }
+  .bar>i { display:block; height:100%; width:0%; background:var(--accent); transition:width .2s; }
+  table { width:100%; border-collapse:collapse; font-size:.78rem; }
+  th,td { padding:.3rem .45rem; border-bottom:1px solid var(--line); text-align:left; }
+  th { color:var(--muted); }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .note { font-size:.8rem; color:var(--muted); word-break:break-all; }
+</style>
+</head>
+<body>
+<h1>Bench4: узкое место + внутренний кэш</h1>
+<p class="sub">poll <code>status.json</code> · порт 8795</p>
+<div class="panel">
+  <h2>Статус</h2>
+  <div id="phase">фаза: —</div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="note" id="detail"></div>
+</div>
+<div class="panel">
+  <h2>Итог</h2>
+  <div id="summary">—</div>
+</div>
+<script>
+async function poll() {
+  try {
+    const r = await fetch('status.json?_=' + Date.now());
+    const s = await r.json();
+    document.getElementById('phase').textContent = 'фаза: ' + (s.phase || '—');
+    let pct = 0, detail = '';
+    if (s.stage && s.stage.state === 'running') {
+      pct = s.stage.pct || 0;
+      detail = 'stage: ' + (s.stage.file || '');
+    } else if (s.encode && s.encode.state === 'running') {
+      pct = s.encode.pct || 0;
+      detail = 'encode ' + (s.encode.segment_id || '') + ' src=' + (s.encode.input_source || '');
+    } else if (s.phase === 'done') {
+      pct = 100;
+      detail = 'bottleneck: ' + (s.bottleneck || '—') + ', avg_rt=' + (s.avg_rt || '—');
+    }
+    document.getElementById('bar').style.width = pct + '%';
+    document.getElementById('detail').textContent = detail;
+    if (s.phase === 'done') {
+      document.getElementById('summary').textContent =
+        'Готово. См. LATEST.md и results_latest.json';
+    }
+  } catch (e) {
+    document.getElementById('detail').textContent = String(e);
+  }
+}
+setInterval(poll, 1500);
+poll();
+</script>
+</body>
+</html>

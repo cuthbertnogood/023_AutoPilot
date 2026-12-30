@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="282" viewBox="0 0 820 282" style="background:#0f1419;font-family:system-ui,sans-serif">
+<text x="48" y="18" fill="#8b9bb4" font-size="13">mini_merge_02 · host load</text>
+<text x="4" y="68.0" fill="#8b9bb4" font-size="11">CPU %</text>
+<rect x="48" y="28" width="760" height="72" fill="#1a2332" rx="4"/>
+<polyline fill="none" stroke="#f5b041" stroke-width="1.5" points="48.0,68.8 157.0,72.0 266.9,79.7 375.1,82.2 481.7,75.1 591.5,71.9 699.8,81.0 808.0,85.9"/>
+<text x="4" y="150.0" fill="#8b9bb4" font-size="11">RAM GB</text>
+<rect x="48" y="110" width="760" height="72" fill="#1a2332" rx="4"/>
+<polyline fill="none" stroke="#5dade2" stroke-width="1.5" points="48.0,127.9 157.0,125.7 266.9,119.1 375.1,119.2 481.7,120.2 591.5,116.5 699.8,117.9 808.0,127.3"/>
+<text x="4" y="232.0" fill="#8b9bb4" font-size="11">Disk MB/s</text>
+<rect x="48" y="192" width="760" height="72" fill="#1a2332" rx="4"/>
+<polyline fill="none" stroke="#58d68d" stroke-width="1.5" points="48.0,264.0 157.0,198.5 266.9,198.5 375.1,202.8 481.7,202.8 591.5,202.8 699.8,227.4 808.0,227.4"/>
+</svg>

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import signal
 import subprocess
@@ -75,6 +76,20 @@ def write_status(pass_dir: Path, manifest: PassManifest, extra: dict[str, Any] |
     atomic_write_json(_status_path(pass_dir), data)
 
 
+def persist_pass(pass_dir: Path, manifest: PassManifest, *, worker_pid: int | None = None) -> None:
+    write_manifest(manifest, pass_dir)
+    pid = worker_pid if worker_pid is not None else os.getpid()
+    write_status(pass_dir, manifest, {"pid": pid})
+
+
+def _log_worker(msg: str) -> None:
+    print(msg, flush=True)
+
+
+def _touch_progress(manifest: PassManifest, **fields: Any) -> None:
+    manifest.progress = {**(manifest.progress or {}), **fields, "updated_at": time.time()}
+
+
 def sd_mounted() -> Path:
     mount = Path(sd_card_mount())
     if not mount.is_dir():
@@ -108,12 +123,21 @@ def stop_requested(pass_dir: Path) -> bool:
     return (pass_dir / STOP_NAME).is_file()
 
 
+def _parse_modes(raw: str | None) -> tuple[str, ...] | None:
+    if not raw:
+        return None
+    parts = tuple(m.strip() for m in raw.split(",") if m.strip())
+    return parts or None
+
+
 def prepare_plan(
     *,
     pass_id: str | None,
     profile: str,
     privacy: str,
     skip_disk_check: bool = False,
+    modes: tuple[str, ...] | None = None,
+    max_trips: int = 0,
 ) -> PassManifest:
     require_media_root_mounted()
     card = sd_mounted()
@@ -124,7 +148,15 @@ def prepare_plan(
     if not is_initialized(repo):
         raise PassRunnerError("Registry not initialized — run import-legacy first")
     published = load_published_clip_names(repo)
-    manifest = plan_pass(card, published, pass_id=pass_id, profile=profile, privacy=privacy)
+    manifest = plan_pass(
+        card,
+        published,
+        pass_id=pass_id,
+        profile=profile,
+        privacy=privacy,
+        modes=modes,
+        max_trips=max_trips,
+    )
     if not manifest.publications:
         raise PassRunnerError("No unpublished clips — nothing to plan")
     pass_dir = pass_dir_for(manifest.pass_id)
@@ -199,7 +231,8 @@ def run_pass(pass_id: str, *, resume: bool = True) -> None:
             stderr=subprocess.DEVNULL,
         )
         manifest.phase = "running"
-        write_status(pass_dir, manifest, {"pid": os.getpid()})
+        persist_pass(pass_dir, manifest, worker_pid=os.getpid())
+        _log_worker(f"pass {pass_id} running pid={os.getpid()}")
         slots_cache: dict[str, list] = {}
         for mode in ("Normal", "Event", "Parking"):
             if any(p.mode == mode for p in manifest.publications):
@@ -207,25 +240,64 @@ def run_pass(pass_id: str, *, resume: bool = True) -> None:
         for pub in manifest.publications:
             if stop_requested(pass_dir):
                 manifest.phase = "stopped"
-                write_manifest(manifest, pass_dir)
+                persist_pass(pass_dir, manifest)
                 return
             if resume and pub.upload_status == "done" and pub.video_id:
                 continue
             fps = manifest.fps_by_mode.get(pub.mode, 25)
             seg_paths: list[Path] = []
-            for seg in pub.segments:
+            seg_total = len(pub.segments)
+            for seg_i, seg in enumerate(pub.segments, start=1):
                 if stop_requested(pass_dir):
                     break
                 if seg.status == "done" and (pass_dir / seg.path).is_file():
                     seg_paths.append(pass_dir / seg.path)
                     continue
                 slots = slots_for_segment(slots_cache[pub.mode], seg)
+                t0 = time.perf_counter()
+
+                def _encode_progress(pct: int, elapsed: float, *, _seg=seg, _i=seg_i) -> None:
+                    eta = (elapsed / max(pct, 1)) * (100 - pct) if pct else 0
+                    _touch_progress(
+                        manifest,
+                        stage="encode",
+                        mode=pub.mode,
+                        publication_index=pub.index,
+                        segment_id=_seg.id,
+                        segment_index=_i,
+                        segments_total=seg_total,
+                        segments_done=sum(1 for s in pub.segments if s.status == "done"),
+                        pct=pct,
+                        elapsed_s=round(elapsed, 1),
+                        eta_s=round(eta, 1),
+                    )
+                    persist_pass(pass_dir, manifest)
+
+                _touch_progress(
+                    manifest,
+                    stage="encode",
+                    mode=pub.mode,
+                    publication_index=pub.index,
+                    segment_id=seg.id,
+                    segment_index=seg_i,
+                    segments_total=seg_total,
+                    segments_done=sum(1 for s in pub.segments if s.status == "done"),
+                    pct=0,
+                    elapsed_s=0,
+                    eta_s=None,
+                )
+                _log_worker(f"encode {pub.mode} seg {seg_i}/{seg_total} {seg.id}")
+                persist_pass(pass_dir, manifest)
                 try:
+                    seg_metrics: dict[str, Any] = {}
                     encode_segment(
                         slots,
                         pass_dir / seg.path,
                         fps=fps,
                         bitrate=manifest.bitrate,
+                        on_progress=_encode_progress,
+                        metrics=seg_metrics,
+                        input_source="sd",
                     )
                     verify_segment(seg, pass_dir / seg.path, fps)
                     seg.status = "done"
@@ -236,17 +308,38 @@ def run_pass(pass_id: str, *, resume: bool = True) -> None:
                         published.add(bad)
                         slots_cache[pub.mode] = _slots_by_mode(card, pub.mode, published)
                         manifest = _replan_pub(manifest, pub.mode, card, published, profile=manifest.profile)
-                        write_manifest(manifest, pass_dir)
+                        persist_pass(pass_dir, manifest)
                         raise PassRunnerError(f"Bad clip {bad}, replan required") from exc
                     raise
                 seg_paths.append(pass_dir / seg.path)
-                write_manifest(manifest, pass_dir)
+                done_s = time.perf_counter() - t0
+                _log_worker(f"encode done {seg.id} in {done_s:.0f}s")
+                if seg_metrics:
+                    _log_worker(
+                        "encode stats "
+                        + seg.id
+                        + " "
+                        + json.dumps(seg_metrics, ensure_ascii=False, sort_keys=True)
+                    )
+                persist_pass(pass_dir, manifest)
             if stop_requested(pass_dir):
                 break
             out_path = pass_dir / pub.output_rel
             if not out_path.is_file() or pub.upload_status != "done":
+                _touch_progress(
+                    manifest,
+                    stage="concat",
+                    mode=pub.mode,
+                    publication_index=pub.index,
+                    pct=0,
+                    detail=str(pub.output_rel),
+                )
+                _log_worker(f"concat {pub.mode} -> {pub.output_rel}")
+                persist_pass(pass_dir, manifest)
                 concat_publication(seg_paths, out_path)
                 verify_publication(manifest, pub.mode, pub.index, out_path)
+                _touch_progress(manifest, stage="concat", pct=100)
+                persist_pass(pass_dir, manifest)
             session_key = f"{manifest.pass_id}_{pub.mode}_{pub.index}"
             desc = build_description(
                 pass_id=manifest.pass_id,
@@ -255,6 +348,43 @@ def run_pass(pass_id: str, *, resume: bool = True) -> None:
                 chapters=[{"offset_s": c.offset_s, "label": c.label} for c in pub.chapters],
             )
             if pub.upload_status != "done" or not pub.video_id:
+                upload_t0 = time.perf_counter()
+                size_bytes = out_path.stat().st_size if out_path.is_file() else 0
+
+                def _upload_progress(*args: Any) -> None:
+                    if len(args) == 1:
+                        pct, offset, total = int(args[0]), 0, size_bytes
+                    else:
+                        pct, offset, total = int(args[0]), int(args[1]), int(args[2])
+                    elapsed = time.perf_counter() - upload_t0
+                    mbs = (offset / (1024**2)) / elapsed if elapsed > 0 else 0
+                    eta = (elapsed / max(pct, 1)) * (100 - pct) if pct else 0
+                    _touch_progress(
+                        manifest,
+                        stage="upload",
+                        mode=pub.mode,
+                        publication_index=pub.index,
+                        pct=pct,
+                        bytes_done=offset,
+                        bytes_total=total or size_bytes,
+                        mbps=round(mbs, 2),
+                        elapsed_s=round(elapsed, 1),
+                        eta_s=round(eta, 1),
+                        title=pub.title,
+                    )
+                    persist_pass(pass_dir, manifest)
+
+                _touch_progress(
+                    manifest,
+                    stage="upload",
+                    mode=pub.mode,
+                    publication_index=pub.index,
+                    pct=0,
+                    bytes_total=size_bytes,
+                    title=pub.title,
+                )
+                _log_worker(f"upload {pub.mode} {pub.title}")
+                persist_pass(pass_dir, manifest)
                 vid = upload_publication(
                     out_path,
                     title=pub.title,
@@ -263,10 +393,21 @@ def run_pass(pass_id: str, *, resume: bool = True) -> None:
                     session_key=session_key,
                     session_store=manifest.upload_sessions,
                     resume=resume,
+                    on_progress=_upload_progress,
                 )
                 pub.video_id = vid
                 pub.upload_status = "done"
                 clip_rows = _clip_names_for_publication(slots_cache[pub.mode], pub)
+                _touch_progress(
+                    manifest,
+                    stage="registry",
+                    mode=pub.mode,
+                    publication_index=pub.index,
+                    pct=0,
+                    video_id=vid,
+                )
+                _log_worker(f"registry commit {pub.mode} {vid}")
+                persist_pass(pass_dir, manifest)
                 doc = build_publication_doc(
                     publication_id=f"{manifest.pass_id}-{pub.mode.lower()}-{pub.index:02d}",
                     pass_id=manifest.pass_id,
@@ -275,7 +416,8 @@ def run_pass(pass_id: str, *, resume: bool = True) -> None:
                     clip_names=clip_rows,
                 )
                 commit_publication(repo, doc)
-                write_manifest(manifest, pass_dir)
+                _touch_progress(manifest, stage="registry", pct=100, video_id=vid)
+                persist_pass(pass_dir, manifest)
             for seg in pub.segments:
                 seg_path = pass_dir / seg.path
                 seg_path.unlink(missing_ok=True)
@@ -283,7 +425,9 @@ def run_pass(pass_id: str, *, resume: bool = True) -> None:
                 out_path.unlink(missing_ok=True)
         push_pending(repo)
         manifest.phase = "done"
-        write_manifest(manifest, pass_dir)
+        _touch_progress(manifest, stage="registry", pct=100)
+        persist_pass(pass_dir, manifest)
+        _log_worker(f"pass {pass_id} done")
         import shutil
 
         shutil.rmtree(pass_dir, ignore_errors=True)
@@ -339,7 +483,37 @@ def _replan_pub(manifest, mode, card, published, profile):
     return manifest
 
 
+def _worker_pid_alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+        return True
+    except OSError:
+        return False
+
+
+def find_running_worker_pass() -> str | None:
+    root = configured_passes_dir()
+    if not root.is_dir():
+        return None
+    for child in sorted(root.iterdir()):
+        if not child.is_dir():
+            continue
+        lock = child / LOCK_NAME
+        if not lock.is_file():
+            continue
+        try:
+            pid = int(lock.read_text(encoding="utf-8").strip())
+        except ValueError:
+            continue
+        if _worker_pid_alive(pid):
+            return child.name
+    return None
+
+
 def spawn_worker(pass_id: str, *, resume: bool = True) -> int:
+    other = find_running_worker_pass()
+    if other and other != pass_id:
+        raise PassRunnerError(f"Another pass worker is running: {other}")
     pass_dir = pass_dir_for(pass_id)
     log_path = pass_dir / "worker.log"
     cmd = [

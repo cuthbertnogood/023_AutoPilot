@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Bench5 — spill harvest</title>
+<style>
+  :root { --bg:#0f1419; --panel:#1a2332; --muted:#8b9bb4; --text:#e7ecf3; --line:#243044;
+    --accent:#5dade2; --ok:#7dcea0; --warn:#f5b041; --sd:#58d68d; --data:#af7ac5; --king:#48c9b0; }
+  body { margin:0; padding:1.1rem 1.3rem 2rem; font-family:system-ui,sans-serif; background:var(--bg); color:var(--text); }
+  h1 { margin:0; font-size:1.3rem; }
+  h2 { margin:0 0 .5rem; font-size:.95rem; }
+  .sub { color:var(--muted); font-size:.82rem; margin:.35rem 0 1rem; }
+  .panel { background:var(--panel); border-radius:10px; padding:.8rem 1rem; margin-bottom:.9rem; }
+  .grid { display:grid; gap:.75rem; }
+  .g3 { grid-template-columns:repeat(auto-fit,minmax(14rem,1fr)); }
+  .g5 { grid-template-columns:repeat(auto-fit,minmax(11rem,1fr)); }
+  .bar { height:10px; background:var(--line); border-radius:5px; overflow:hidden; margin:.35rem 0; }
+  .bar>i { display:block; height:100%; width:0%; background:var(--accent); }
+  .chip { display:inline-block; padding:.18rem .45rem; border-radius:6px; border:1px solid var(--line);
+    font-size:.72rem; color:var(--muted); margin:.15rem .2rem .15rem 0; }
+  .chip.active { border-color:var(--accent); color:var(--text); }
+  .chip.done { border-color:#27ae60; color:var(--ok); }
+  .eject { padding:.55rem .7rem; border-radius:8px; background:#1e3a2f; color:var(--ok); font-weight:600; }
+  .eject.wait { background:#3a2e14; color:var(--warn); }
+  table { width:100%; border-collapse:collapse; font-size:.74rem; }
+  th,td { padding:.22rem .4rem; border-bottom:1px solid var(--line); text-align:left; font-variant-numeric:tabular-nums; }
+  th { color:var(--muted); font-weight:600; position:sticky; top:0; background:var(--panel); }
+  td.num { text-align:right; white-space:nowrap; }
+  td.name { max-width:14rem; overflow:hidden; text-overflow:ellipsis; }
+  td.path { max-width:18rem; overflow:hidden; text-overflow:ellipsis; color:var(--muted); font-size:.7rem; }
+  tr.cur td { background:#243044; }
+  tr.copied td.name { color:var(--ok); }
+  .clips-wrap { max-height:22rem; overflow:auto; border:1px solid var(--line); border-radius:6px; }
+  .note { font-size:.78rem; color:var(--muted); word-break:break-all; }
+  .card .k { color:var(--muted); font-size:.72rem; }
+  .card .v { font-size:1.05rem; font-weight:600; margin-top:.15rem; }
+  .flow { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem; font-size:.78rem; }
+  .flow .box { padding:.35rem .55rem; border:1px solid var(--line); border-radius:8px; background:#15202b; }
+  .flow .box.on { border-color:var(--accent); }
+  .flow .arrow { opacity:.45; }
+  .events { max-height:12rem; overflow:auto; font-family:ui-monospace,monospace; font-size:.7rem;
+    color:var(--muted); white-space:pre-wrap; }
+  .loc-sd { color:var(--sd); }
+  .loc-buffer,.loc-data { color:var(--data); }
+  .loc-kingston { color:var(--king); }
+  .why p { margin:.35rem 0; font-size:.84rem; line-height:1.45; color:var(--text); }
+  .why p.muted { color:var(--muted); }
+  .test { border:1px solid var(--line); border-radius:8px; padding:.65rem .75rem; background:#15202b; }
+  .test h3 { margin:0 0 .25rem; font-size:.88rem; }
+  .test .why-line { color:var(--muted); font-size:.78rem; line-height:1.4; margin-bottom:.4rem; }
+  .test .res { font-size:.82rem; }
+  .test.running { border-color:var(--accent); }
+  .test.done { border-color:#27ae60; }
+  .now { font-size:.9rem; line-height:1.45; margin:.4rem 0 .2rem; }
+</style>
+</head>
+<body>
+<h1>Bench5: как быстрее освободить флешку</h1>
+<p class="sub">poll <code>status.json</code> · порт 8796 · YouTube и реестр в этом прогоне не трогаем</p>
+
+<div class="panel why">
+  <h2>Что это за бенч</h2>
+  <p>Задача: <b>как можно раньше вернуть карту в регистратор</b>. Оригиналы ~16&nbsp;GiB на поездку 4 (51 мин, 102 клипа Front+Back). На внутреннем диске нет места хранить всю карту (~160&nbsp;GiB неопубликованного), поэтому после съёма жмём дуо и кладём на Kingston.</p>
+  <p>Главная метрика — <b>time-to-eject</b>: секунды, пока карта ещё нужна. Encode и YouTube могут идти позже. Карту <b>не вынимать</b>, пока плашка жёлтая: этот прогон читает SD четыре раза (A–D).</p>
+  <p class="muted">A–C уже сняты. Сейчас D (spill с потолком 4&nbsp;GiB) — модель полной карты, когда буфер на Data нельзя раздувать. Потом encode 6 сегментов с Kingston.</p>
+</div>
+
+<div class="panel">
+  <h2>Сейчас</h2>
+  <div id="phase">фаза: —</div>
+  <div class="now" id="now">—</div>
+  <div class="bar"><i id="bar"></i></div>
+  <div id="eject" class="eject wait">карта: ждём съём</div>
+  <div class="note" id="detail"></div>
+  <div id="chips" style="margin-top:.5rem"></div>
+</div>
+
+<div class="panel">
+  <h2>Четыре способа снять карту</h2>
+  <div class="grid g3" id="tests"></div>
+</div>
+
+<div class="panel">
+  <h2>Путь файлов</h2>
+  <div class="flow" id="flow"></div>
+  <div class="note" id="transfer" style="margin-top:.5rem">текущий файл: —</div>
+</div>
+
+<div class="panel">
+  <h2>Инвентарь поездки</h2>
+  <div class="grid g5" id="inventory"></div>
+</div>
+
+<div class="panel">
+  <h2>Где лежат файлы</h2>
+  <div class="grid g3" id="volumes"></div>
+</div>
+
+<div class="panel">
+  <h2>Было → стало</h2>
+  <div class="grid g5" id="shrink"></div>
+</div>
+
+<div class="panel">
+  <h2>Цифры A–D</h2>
+  <p class="note" style="margin:.2rem 0 .5rem">eject — когда SD дочитана и карту теоретически можно отдать. Для C/D drain на Kingston может продолжаться после eject. Encode (сжатие в дуо) начинается только после D.</p>
+  <div id="harvest-table">ожидание прогона…</div>
+</div>
+
+<div class="panel">
+  <h2>Клипы</h2>
+  <div class="note" id="clips-summary">—</div>
+  <div class="clips-wrap" id="clips-wrap"></div>
+</div>
+
+<div class="panel">
+  <h2>Сегменты encode</h2>
+  <div id="seg-table">ещё нет</div>
+</div>
+
+<div class="panel">
+  <h2>Дуо (финал этого бенча)</h2>
+  <p class="note">После съёма: 6 сегментов h264 VideoToolbox fast с Kingston, склейка −c copy. На YouTube не заливаем.</p>
+  <div id="duo">ещё нет</div>
+</div>
+
+<div class="panel">
+  <h2>Host (SD / Data / Kingston)</h2>
+  <div class="grid g5" id="host"></div>
+</div>
+
+<div class="panel">
+  <h2>Лог</h2>
+  <div class="events" id="events">—</div>
+</div>
+
+<script>
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+}
+function fmtBytes(n) {
+  n = Number(n) || 0;
+  if (n >= 1024**3) return (n / 1024**3).toFixed(2) + " GiB";
+  if (n >= 1024**2) return (n / 1024**2).toFixed(1) + " MiB";
+  if (n >= 1024) return (n / 1024).toFixed(0) + " KiB";
+  return n + " B";
+}
+function fmtNum(n, d) {
+  if (n == null || n === "") return "—";
+  return Number(n).toFixed(d ?? 1);
+}
+function locClass(loc) {
+  if (loc === "kingston") return "loc-kingston";
+  if (loc === "buffer" || loc === "data") return "loc-buffer";
+  return "loc-sd";
+}
+
+const TESTS = [
+  {id:"A", title:"A. SD → внутренний диск", why:"Прямое копирование на Data. Карта свободна, когда copy закончен. Это потолок чтения SD (~120 MB/s) без Kingston."},
+  {id:"B", title:"B. SD → Kingston сразу", why:"Без буфера. Если сильно медленнее A — узкое место запись XS2000 (после SLC ~40 MB/s), так карту придётся держать дольше."},
+  {id:"C", title:"C. Spill без потолка", why:"Читаем SD в буфер Data и сразу сливаем на Kingston. Карту можно вынуть, когда SD дочитана, даже если drain ещё идёт."},
+  {id:"D", title:"D. Spill, буфер 4 GiB", why:"Как C, но буфер не больше 4 GiB — так будет на полной карте, где Data не вмещает 160 GiB. Если SD часто на паузе, time-to-eject вырастет."},
+];
+const BN = {
+  sd_read: "потолок — чтение SD",
+  kingston_write: "потолок — запись Kingston",
+  card_free_kingston_drain_tail: "карта уже свободна, хвост — drain на Kingston",
+  buffer_cap_stalls_sd: "SD ждёт: буфер полный, drain не успевает",
+  spill_keeps_sd_pace: "spill держит скорость SD",
+  spill_slower_than_data_copy: "spill медленнее, чем copy на Data",
+  data_write_or_sd_read: "либо запись Data, либо чтение SD",
+};
+function bnRu(x) { return BN[x] || x || "—"; }
+
+function nowText(s) {
+  const ph = s.phase || "idle";
+  const h = s.harvest || {};
+  if (ph === "idle") return "Пайплайн ещё не запущен.";
+  if (ph === "init" || ph === "probes") return "План поездки и короткие зонды: чтение SD и запись 1 GiB на Kingston.";
+  if (ph === "harvest_D") {
+    const pct = h.pct != null ? h.pct + "%" : "";
+    const files = (h.files_done != null) ? `${h.files_done}/${h.files_total} файлов` : "";
+    if (h.paused) {
+      return `Тест D: SD на паузе (${esc(h.pause_reason || "buffer_cap")}), копирование ${files} ${pct}. Drain на Kingston ещё не догнал буфер 4 GiB — так будет на полной карте. Карту пока не вынимать.`;
+    }
+    return `Тест D: читаем SD в буфер и сливаем на Kingston. ${files} ${pct}. Карту не вынимать, пока плашка жёлтая.`;
+  }
+  if (String(ph).startsWith("harvest_")) {
+    return `Идёт ${esc(h.label || ph)}. Сравниваем time-to-eject (когда карту уже можно вернуть в регистратор).`;
+  }
+  if (ph === "encode") {
+    return `Карта больше не нужна. Encode дуо с Kingston, сегмент ${esc((s.encode||{}).segment_id || "")} ${(s.encode||{}).pct || 0}%. YouTube нет.`;
+  }
+  if (ph === "concat") return "Склейка сегментов −c copy в одно дуо на Kingston.";
+  if (ph === "done") return s.recommendation || "Прогон закончен. Смотрите таблицу A–D и дуо.";
+  return "фаза " + ph;
+}
+
+function renderTests(s) {
+  const byId = {};
+  (s.harvest_runs || []).forEach(r => { byId[r.id] = r; });
+  const live = s.harvest || {};
+  document.getElementById("tests").innerHTML = TESTS.map(t => {
+    const r = byId[t.id];
+    const running = live.id === t.id && s.phase === "harvest_" + t.id;
+    let res = "ещё не запускался";
+    let cls = "test";
+    if (r && r.state === "done") {
+      cls += " done";
+      res = `готово · карта свободна через <b>${fmtNum(r.time_to_eject_s,0)} с</b> · ${fmtNum(r.mb_s,0)} MB/s` +
+        (r.pause_s ? ` · пауза SD ${fmtNum(r.pause_s,0)} с` : "") +
+        `<br>вывод: ${esc(bnRu(r.bottleneck))}`;
+    } else if (running) {
+      cls += " running";
+      res = `сейчас · ${live.files_done || 0}/${live.files_total || "?"} файлов · ${live.pct || 0}%` +
+        (live.paused ? ` · <b>SD пауза ${esc(live.pause_reason)}</b> ${fmtNum(live.pause_s,0)} с` : "");
+    }
+    return `<div class="${cls}"><h3>${esc(t.title)}</h3>` +
+      `<div class="why-line">${esc(t.why)}</div>` +
+      `<div class="res">${res}</div></div>`;
+  }).join("");
+}
+
+function renderFlow(s) {
+  const phase = s.phase || "init";
+  const steps = [
+    ["init", "план"],
+    ["probes", "зонды"],
+    ["harvest_A", "A Data"],
+    ["harvest_B", "B Kingston"],
+    ["harvest_C", "C spill"],
+    ["harvest_D", "D cap 4GiB"],
+    ["encode", "encode"],
+    ["concat", "concat"],
+    ["done", "дуо"],
+  ];
+  const order = steps.map(x => x[0]);
+  let idx = order.indexOf(phase);
+  if (idx < 0) idx = phase.startsWith("harvest") ? order.indexOf(phase) : 0;
+  const el = document.getElementById("flow");
+  el.innerHTML = steps.map((st, i) => {
+    const cls = i < idx ? "done" : (i === idx ? "on" : "");
+    const arrow = i < steps.length - 1 ? `<span class="arrow">→</span>` : "";
+    return `<span class="box ${cls}">${esc(st[1])}</span>${arrow}`;
+  }).join("");
+}
+
+function renderInventory(s) {
+  const inv = s.inventory || {};
+  const items = [
+    ["Клипы", inv.files ?? (s.clips || []).length],
+    ["Front", fmtBytes(inv.front_bytes)],
+    ["Back", fmtBytes(inv.back_bytes)],
+    ["Всего ориг.", fmtBytes(inv.bytes)],
+    ["Поездка", s.trip_index != null ? "trip " + s.trip_index : "—"],
+    ["Длительность", s.duration_s ? Math.round(s.duration_s) + " с" : "—"],
+  ];
+  document.getElementById("inventory").innerHTML = items.map(([k,v]) =>
+    `<div class="card"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`
+  ).join("");
+}
+
+function renderVolumes(s) {
+  const vols = s.volumes || [];
+  if (!vols.length) {
+    document.getElementById("volumes").innerHTML = "<div class='note'>тома ещё не сняты</div>";
+    return;
+  }
+  document.getElementById("volumes").innerHTML = vols.map(v => {
+    const free = v.free_gb == null ? "—" : v.free_gb + " GiB свободно";
+    return `<div class="card">
+      <div class="k">${esc(v.label)}</div>
+      <div class="v">${v.files ?? 0} файлов · ${fmtBytes(v.bytes)}</div>
+      <div class="note">${esc(v.bench_dir)}<br>${free}</div>
+    </div>`;
+  }).join("");
+}
+
+function renderTransfer(s) {
+  const t = s.transfer;
+  const el = document.getElementById("transfer");
+  if (!t) { el.textContent = "текущий файл: —"; return; }
+  el.innerHTML =
+    `<b>${esc(t.step || "")}</b> · ${esc(t.name || "")} · ${fmtBytes(t.bytes_done)} / ${fmtBytes(t.bytes_total)}` +
+    (t.mb_s ? ` · ${fmtNum(t.mb_s,1)} MB/s` : "") +
+    `<br><span class="note">${esc(t.from_path || "")} → ${esc(t.to_path || "")}</span>`;
+}
+
+function renderHarvest(s) {
+  const runs = s.harvest_runs || [];
+  const live = s.harvest;
+  let html = "";
+  if (live && live.id) {
+    html += `<div class="note" style="margin-bottom:.4rem">сейчас ${esc(live.id)} ${esc(live.label || "")}` +
+      (live.paused ? ` · <b>SD пауза ${esc(live.pause_reason)}</b>` : "") +
+      ` · буфер ${fmtBytes((live.buffer||{}).bytes)} · drain lag ${fmtBytes((live.drain||{}).lag_bytes)}</div>`;
+  }
+  if (!runs.length) {
+    html += "ещё нет завершённых прогонов";
+    document.getElementById("harvest-table").innerHTML = html;
+    return;
+  }
+  html += `<table><thead><tr>
+    <th>Run</th><th class="num">eject, с</th><th class="num">wall, с</th>
+    <th class="num">SD MB/s</th><th class="num">pause</th><th class="num">drain</th>
+    <th>куда</th><th>узкое место</th></tr></thead><tbody>`;
+  html += runs.map(r => `<tr>
+    <td>${esc(r.id)} ${esc(r.label)}</td>
+    <td class="num">${fmtNum(r.time_to_eject_s,1)}</td>
+    <td class="num">${fmtNum(r.wall_s,1)}</td>
+    <td class="num">${fmtNum(r.mb_s,1)}</td>
+    <td class="num">${fmtNum(r.pause_s,1)}</td>
+    <td class="num">${fmtNum(r.drain_wall_s,1)}</td>
+    <td class="path" title="${esc(r.dest)}">${esc(r.dest_key || r.dest)}</td>
+    <td>${esc(bnRu(r.bottleneck))}</td>
+  </tr>`).join("");
+  html += "</tbody></table>";
+  document.getElementById("harvest-table").innerHTML = html;
+}
+
+function renderClips(s) {
+  const files = s.clips || [];
+  const inv = s.inventory || {};
+  const cur = (s.transfer && s.transfer.name) || (s.harvest && s.harvest.sd && s.harvest.sd.file);
+  const byLoc = {sd:0, buffer:0, data:0, kingston:0};
+  files.forEach(c => { byLoc[c.location] = (byLoc[c.location] || 0) + 1; });
+  document.getElementById("clips-summary").textContent =
+    `${files.length} клипов · ${fmtBytes(inv.bytes)} · ` +
+    `sd ${byLoc.sd||0} · буфер ${byLoc.buffer||0} · Data ${byLoc.data||0} · Kingston ${byLoc.kingston||0}`;
+  if (!files.length) {
+    document.getElementById("clips-wrap").innerHTML = "<div class='note' style='padding:.5rem'>инвентарь появится после плана поездки</div>";
+    return;
+  }
+  const rows = files.map((c, i) => {
+    const cls = [c.name === cur ? "cur" : "", (c.location && c.location !== "sd") ? "copied" : ""].filter(Boolean).join(" ");
+    return `<tr class="${cls}">
+      <td class="num">${i+1}</td>
+      <td class="name" title="${esc(c.name)}">${esc(c.name)}</td>
+      <td>${esc(c.camera)}</td>
+      <td class="num">${c.duration_s != null ? fmtNum(c.duration_s,0)+" с" : "—"}</td>
+      <td class="num">${fmtBytes(c.bytes)}</td>
+      <td class="${locClass(c.location)}">${esc(c.location || "sd")}</td>
+      <td class="num">${c.copy_mb_s != null ? fmtNum(c.copy_mb_s,1) : "—"}</td>
+      <td class="num">${c.drain_mb_s != null ? fmtNum(c.drain_mb_s,1) : "—"}</td>
+      <td class="path" title="${esc(c.sd_path)}">${esc(c.sd_path || "")}</td>
+      <td class="path" title="${esc(c.dest_path)}">${esc(c.dest_path || "")}</td>
+    </tr>`;
+  }).join("");
+  document.getElementById("clips-wrap").innerHTML =
+    `<table class="clips"><thead><tr>
+      <th class="num">#</th><th>Файл</th><th>Камера</th><th class="num">длит.</th>
+      <th class="num">размер</th><th>где</th><th class="num">copy MB/s</th>
+      <th class="num">drain MB/s</th><th>SD</th><th>копия</th>
+    </tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function renderSegs(s) {
+  const segs = s.segments || [];
+  if (!segs.length) {
+    document.getElementById("seg-table").textContent = "ещё нет";
+    return;
+  }
+  const rows = segs.map(g => `<tr>
+    <td>${esc(g.id)}</td>
+    <td class="num">${fmtNum(g.duration_s,0)}</td>
+    <td class="num">${g.input_count ?? "—"}</td>
+    <td class="num">${fmtBytes(g.input_bytes)}</td>
+    <td class="num">${fmtBytes(g.output_bytes)}</td>
+    <td class="num">${fmtNum(g.realtime_factor,2)}</td>
+    <td class="path" title="${esc(g.path)}">${esc(g.path)}</td>
+  </tr>`).join("");
+  document.getElementById("seg-table").innerHTML =
+    `<table><thead><tr>
+      <th>сегмент</th><th class="num">с</th><th class="num">входов</th>
+      <th class="num">вход</th><th class="num">выход</th><th class="num">rt×</th><th>путь</th>
+    </tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function renderDuo(s) {
+  const d = s.duo;
+  const inv = s.inventory || {};
+  const segs = s.segments || [];
+  const segSum = segs.reduce((a, g) => a + (Number(g.output_bytes) || 0), 0);
+  const items = [
+    ["Оригиналы trip", fmtBytes(inv.bytes)],
+    ["Сумма сегментов", segs.length ? fmtBytes(segSum) : "—"],
+    ["Дуо", d ? fmtBytes(d.bytes) : "—"],
+    ["Сжатие", d && d.compression != null ? d.compression : "—"],
+    ["Concat", d && d.wall_s != null ? d.wall_s + " с" : "—"],
+  ];
+  document.getElementById("shrink").innerHTML = items.map(([k,v]) =>
+    `<div class="card"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`
+  ).join("");
+  if (!d) { document.getElementById("duo").textContent = "ещё нет"; return; }
+  document.getElementById("duo").innerHTML =
+    `<div>${fmtBytes(d.bytes)} · concat ${fmtNum(d.wall_s,1)} с · сжатие ${esc(d.compression)}</div>` +
+    `<div class="note">${esc(d.path)}</div>` +
+    (s.recommendation ? `<div class="note" style="margin-top:.4rem">${esc(s.recommendation)}</div>` : "");
+}
+
+function renderHost(s) {
+  const h = s.host_live || {};
+  const items = [
+    ["CPU", h.cpu_busy_pct != null ? fmtNum(h.cpu_busy_pct,0) + "%" : "—"],
+    ["RAM", h.mem_used_gb != null ? fmtNum(h.mem_used_gb,1) + " GB" : "—"],
+    ["SD iostat", h.sd_mb_s != null ? fmtNum(h.sd_mb_s,1) + " MB/s" : "—"],
+    ["Data iostat", h.data_mb_s != null ? fmtNum(h.data_mb_s,1) + " MB/s" : "—"],
+    ["Kingston iostat", h.kingston_mb_s != null ? fmtNum(h.kingston_mb_s,1) + " MB/s" : (h.ssd_mb_s != null ? fmtNum(h.ssd_mb_s,1) + " MB/s" : "—")],
+  ];
+  document.getElementById("host").innerHTML = items.map(([k,v]) =>
+    `<div class="card"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`
+  ).join("");
+}
+
+function renderEvents(s) {
+  const ev = s.events || [];
+  document.getElementById("events").textContent = ev.length
+    ? ev.map(e => (e.t || "") + "  " + (e.msg || "")).join("\n")
+    : "—";
+}
+
+function pctOf(s) {
+  if (s.phase === "done") return 100;
+  if (s.encode && s.encode.state === "running") return s.encode.pct || 0;
+  if (s.harvest && s.harvest.pct != null) return s.harvest.pct;
+  if (s.transfer && s.transfer.bytes_total) {
+    return Math.min(99, Math.round(100 * (s.transfer.bytes_done || 0) / s.transfer.bytes_total));
+  }
+  return 0;
+}
+
+async function poll() {
+  try {
+    const r = await fetch("status.json?_=" + Date.now());
+    if (!r.ok) throw new Error("status.json " + r.status);
+    const s = await r.json();
+    document.getElementById("phase").textContent =
+      (s.phase === "harvest_D" ? "тест D · spill с потолком 4 GiB" :
+       s.phase === "harvest_C" ? "тест C · spill без потолка" :
+       s.phase === "harvest_B" ? "тест B · сразу на Kingston" :
+       s.phase === "harvest_A" ? "тест A · сразу на Data" :
+       s.phase === "encode" ? "encode дуо с Kingston" :
+       s.phase === "concat" ? "concat сегментов" :
+       s.phase === "done" ? "готово" :
+       "фаза: " + (s.phase || "—")) +
+      (s.trip_index != null ? " · trip " + s.trip_index + " · 51 мин · 15.3 GiB" : "");
+    const nowEl = document.getElementById("now");
+    if (nowEl) nowEl.innerHTML = nowText(s);
+    document.getElementById("bar").style.width = pctOf(s) + "%";
+    const ej = document.getElementById("eject");
+    if (s.card_ejectable && s.phase && !String(s.phase).startsWith("harvest_")) {
+      ej.className = "eject";
+      ej.textContent = "карту можно вынуть — encode идёт с Kingston";
+    } else if (s.phase === "harvest_D" && s.card_ejectable) {
+      ej.className = "eject";
+      ej.textContent = "SD этого прогона D дочитана; drain ещё может идти. После D encode — карту можно вернуть.";
+    } else if (["harvest_A","harvest_B","harvest_C","harvest_D"].includes(s.phase)) {
+      ej.className = "eject wait";
+      ej.textContent = "карту не вынимать: ещё один из четырёх съёмов (A–D) читает SD";
+    } else if (s.card_ejectable) {
+      ej.className = "eject";
+      ej.textContent = "карту можно вынуть — оригиналы уже не только на SD";
+    } else {
+      ej.className = "eject wait";
+      ej.textContent = "карта: ещё читаем SD";
+    }
+    let detail = "";
+    if (s.encode && s.encode.state === "running") {
+      detail = "encode " + (s.encode.segment_id || "") + " src=" + (s.encode.input_source || "") +
+        " " + (s.encode.pct || 0) + "%";
+    } else if (s.harvest) {
+      detail = (s.harvest.label || s.harvest.id || "") +
+        (s.harvest.paused ? " · SD pause " + (s.harvest.pause_reason || "") : "");
+    }
+    document.getElementById("detail").textContent = detail;
+    const chips = ["init","probes","harvest_A","harvest_B","harvest_C","harvest_D","encode","concat","done"];
+    const ph = s.phase || "init";
+    document.getElementById("chips").innerHTML = chips.map(c => {
+      const cls = c === ph ? "active" : "";
+      return `<span class="chip ${cls}">${c}</span>`;
+    }).join("");
+    renderTests(s);
+    renderFlow(s);
+    renderInventory(s);
+    renderVolumes(s);
+    renderTransfer(s);
+    renderHarvest(s);
+    renderClips(s);
+    renderSegs(s);
+    renderDuo(s);
+    renderHost(s);
+    renderEvents(s);
+  } catch (e) {
+    document.getElementById("detail").textContent = String(e);
+  }
+}
+setInterval(poll, 1000);
+poll();
+</script>
+</body>
+</html>

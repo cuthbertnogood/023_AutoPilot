@@ -53,11 +53,15 @@
     <button class="seg" data-strategy="matrix">matrix</button>
   </div>
   <div style="margin-top:.5rem">
-    <span class="step-meta">batch_size:</span>
+    <span class="step-meta">клипов (0 = весь run):</span>
+    <button class="seg" data-limit="30">30</button>
+    <button class="seg" data-limit="0">все</button>
+  </div>
+  <div style="margin-top:.5rem">
+    <span class="step-meta">batch_size (tiered):</span>
     <button class="seg" data-batch="5">5</button>
     <button class="seg" data-batch="10">10</button>
-    <button class="seg" data-batch="20">20</button>
-    <button class="seg" data-batch="50">50</button>
+    <button class="seg" data-batch="15">15</button>
   </div>
   <div style="margin-top:.5rem">
     <span class="step-meta">final_read:</span>
@@ -116,6 +120,10 @@ function phasePct(st) {
 }
 
 function renderLaunch() {
+  const lim = Number(launch.limit ?? 30);
+  document.querySelectorAll("[data-limit]").forEach(b => {
+    b.classList.toggle("active", Number(b.dataset.limit) === lim);
+  });
   document.querySelectorAll("[data-strategy]").forEach(b => {
     b.classList.toggle("active", b.dataset.strategy === (launch.strategy || "one-shot"));
   });
@@ -146,6 +154,12 @@ function bindSettings() {
   document.querySelectorAll("[data-strategy]").forEach(btn => {
     btn.onclick = async () => {
       launch = (await post("/api/bench2/settings", { strategy: btn.dataset.strategy })).launch;
+      renderLaunch();
+    };
+  });
+  document.querySelectorAll("[data-limit]").forEach(btn => {
+    btn.onclick = async () => {
+      launch = (await post("/api/bench2/settings", { limit: Number(btn.dataset.limit) })).launch;
       renderLaunch();
     };
   });
@@ -214,8 +228,10 @@ async function tick() {
     "runner PID " + (live.runner_pid ?? "—") + " · "
     + (live.runner_alive ? "работает" : "нет") + " · status "
     + (live.status_age_s ?? "—") + " с";
+  const clipN = st.input && st.input.clips != null ? st.input.clips : launch.limit;
+  const clipLabel = clipN === 0 || clipN == null ? "все" : String(clipN);
   document.getElementById("meta-phase").textContent =
-    `фаза: ${st.phase || "—"} · strategy ${st.strategy || launch.strategy || "—"}`;
+    `фаза: ${st.phase || "—"} · strategy ${st.strategy || launch.strategy || "—"} · клипов ${clipLabel}`;
   document.getElementById("bar-main").style.width = phasePct(st).toFixed(1) + "%";
   const b = st.batch;
   document.getElementById("meta-batch").textContent = b

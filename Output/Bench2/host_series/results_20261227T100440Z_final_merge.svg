@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="282" viewBox="0 0 820 282" style="background:#0f1419;font-family:system-ui,sans-serif">
+<text x="48" y="18" fill="#8b9bb4" font-size="13">final_merge · host load</text>
+<text x="4" y="68.0" fill="#8b9bb4" font-size="11">CPU %</text>
+<rect x="48" y="28" width="760" height="72" fill="#1a2332" rx="4"/>
+<polyline fill="none" stroke="#f5b041" stroke-width="1.5" points="48.0,71.1 92.1,61.1 137.2,62.8 188.9,70.2 233.0,71.3 276.8,74.2 320.9,76.2 364.5,77.8 408.0,70.0 451.8,62.8 497.2,75.0 541.9,65.0 586.7,66.3 632.1,63.0 676.8,66.0 720.7,69.7 764.2,66.3 808.0,72.7"/>
+<text x="4" y="150.0" fill="#8b9bb4" font-size="11">RAM GB</text>
+<rect x="48" y="110" width="760" height="72" fill="#1a2332" rx="4"/>
+<polyline fill="none" stroke="#5dade2" stroke-width="1.5" points="48.0,119.8 92.1,118.2 137.2,117.2 188.9,116.5 233.0,117.6 276.8,116.7 320.9,118.1 364.5,118.0 408.0,116.6 451.8,118.2 497.2,117.8 541.9,117.5 586.7,117.9 632.1,116.8 676.8,117.7 720.7,119.4 764.2,119.0 808.0,118.7"/>
+<text x="4" y="232.0" fill="#8b9bb4" font-size="11">Disk MB/s</text>
+<rect x="48" y="192" width="760" height="72" fill="#1a2332" rx="4"/>
+<polyline fill="none" stroke="#58d68d" stroke-width="1.5" points="48.0,264.0 92.1,198.5 137.2,198.5 188.9,217.8 233.0,217.8 276.8,225.9 320.9,225.9 364.5,230.0 408.0,230.0 451.8,230.0 497.2,249.2 541.9,249.2 586.7,204.7 632.1,204.7 676.8,213.6 720.7,213.6 764.2,216.2 808.0,216.2"/>
+</svg>

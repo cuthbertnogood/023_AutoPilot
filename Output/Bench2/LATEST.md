@@ -1,28 +1,17 @@
-# Bench2 — one-shot (run 1 Front, 104 клипа)
+# Bench2 wall time (30 clips, staged (--skip-stage))
 
-**Статус:** merge измерен; полный архив на SSD — вручную, когда хост свободен (см. ниже).
+| strategy | batch | wall_s | merge/final_s |
+|----------|-------|--------|---------------|
+| one-shot | — | 25.794 | 25.187 |
+| tiered | 5 | 200.039 | 18.554 (mini 16.558, pub chunks 164.926) |
+| tiered | 10 | 200.284 | 19.107 (mini 16.543, pub chunks 164.634) |
+| tiered | 15 | 205.268 | 14.791 (mini 18.578, pub chunks 171.899) |
 
-| Фаза | сек | MB/s (eff.) |
-|------|-----|-------------|
-| final_merge (ffmpeg −c copy) | **138.1** | 171.8 |
-| publish → kingston (22 GB copy) | **477.2** | ~50 |
-| **wall one-shot** | **616.0** | |
+## Выводы
 
-Артефакт merge (целый): `~/Library/Caches/023_AutoPilot/bench2/work/out/bench2_run1_104.mp4`
+- **Минимум wall time:** one-shot **25.8 с** — один ffmpeg concat с внутреннего staged.
+- **Tiered (чанки на Kingston):** **200–205 с** (~×8 медленнее one-shot при тех же 30 клипах).
+- Узкое место tiered — не ffmpeg (~15–19 с финальный merge), а **перенос чанков на USB** (~165 с, порядка 80% wall). Размер батча 5/10/15 почти не влияет.
+- Для продакшена при уже staged данных выгоднее **одна склейка во внутренний кэш**, затем **один** publish на внешний диск; tiered имеет смысл только если нужны промежуточные куски на SSD до конца поездки.
 
-JSON: `results_one_shot.json`, `results_latest.json` (после прогона).
-
-**Tiered/matrix:** не запускались после подвисания хоста (двойное копирование 22 GB). Когда машина в норме:
-
-```bash
-# только тайминги, без финального publish 22 GB на USB
-nice -n 10 python3 scripts/bench2_tiered_merge.py --run 1 --strategy matrix \
-  --batch-sizes 5,10,20,50 --skip-stage --no-delete-staged --no-keep-outputs
-```
-
-Один раз залить на SSD (не параллельно с бенчом):
-
-```bash
-cp ~/Library/Caches/023_AutoPilot/bench2/work/out/bench2_run1_104.mp4 \
-  /Volumes/kingston-cuthbert/AutoPilot/bench2/work/out/
-```
+См. `results_latest.json`; архив 104 клипа: `results_one_shot.json`; matrix: `results_20261227T094924Z.json`; one-shot 30: `results_20261227T100440Z.json`.

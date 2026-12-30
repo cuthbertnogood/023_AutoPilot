@@ -1,23 +1,23 @@
 {
-  "collected_at": "20261221T230444Z",
   "bench": "bench2",
-  "strategy": "one-shot",
+  "collected_at": "20261227T094924Z",
   "input": {
-    "clips": 104,
-    "bytes": 26493391024
+    "clips": 30,
+    "bytes": 7553781116
   },
   "stage": {
     "skipped": true,
-    "reused": 104
+    "reused": 30
   },
+  "strategy": "combined",
   "runs": [
     {
       "strategy": "one-shot",
       "write_out": "internal",
       "merge": {
-        "seconds": 138.099,
-        "MB_s": 171.76,
-        "out_bytes": 23720135135,
+        "seconds": 25.187,
+        "MB_s": 268.49,
+        "out_bytes": 6762424909,
         "cmd": [
           "ffmpeg",
           "-hide_banner",
@@ -29,65 +29,195 @@
           "-safe",
           "0",
           "-i",
-          "/var/folders/s1/zm4yglx54vj7310ysjqjm7zw0000gn/T/tmpkr11stmg.ffconcat",
+          "/var/folders/s1/zm4yglx54vj7310ysjqjm7zw0000gn/T/tmpkz4krs8f.ffconcat",
           "-c",
           "copy",
           "-movflags",
           "+faststart",
-          "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out/bench2_run1_104.mp4"
+          "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out/bench2_run1_30.mp4"
         ],
-        "path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out/bench2_run1_104.mp4",
-        "duration_sec": 6120.063874,
-        "archive_path": "/Volumes/kingston-cuthbert/AutoPilot/bench2/work/out/bench2_run1_104.mp4"
+        "path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out/bench2_run1_30.mp4",
+        "duration_sec": 1744.76
       },
       "publish": {
         "state": "done",
-        "seconds": 477.24,
-        "path": "/Volumes/kingston-cuthbert/AutoPilot/bench2/work/out/bench2_run1_104.mp4"
+        "skipped": true
       },
-      "wall_s": 616.006,
-      "final_merge_s": 138.099
+      "wall_s": 25.794,
+      "final_merge_s": 25.187
+    },
+    {
+      "strategy": "tiered",
+      "batch_size": 5,
+      "final_read": "external",
+      "chunks": 6,
+      "merge": {
+        "seconds": 18.554,
+        "MB_s": 364.46,
+        "out_bytes": 6762424909,
+        "cmd": [
+          "ffmpeg",
+          "-hide_banner",
+          "-loglevel",
+          "error",
+          "-y",
+          "-f",
+          "concat",
+          "-safe",
+          "0",
+          "-i",
+          "/var/folders/s1/zm4yglx54vj7310ysjqjm7zw0000gn/T/tmpc4z038ov.ffconcat",
+          "-c",
+          "copy",
+          "-movflags",
+          "+faststart",
+          "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out/bench2_run1_30_tiered.mp4"
+        ],
+        "path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out/bench2_run1_30_tiered.mp4",
+        "duration_sec": 1744.76
+      },
+      "publish": {
+        "state": "done",
+        "skipped": true
+      },
+      "phases_s": {
+        "mini_merge_s": 16.558,
+        "chunk_publish_s": 164.926,
+        "final_merge_s": 18.554,
+        "publish_s": 0.0
+      },
+      "wall_s": 200.039
+    },
+    {
+      "strategy": "tiered",
+      "batch_size": 10,
+      "final_read": "external",
+      "chunks": 3,
+      "merge": {
+        "seconds": 19.107,
+        "MB_s": 353.92,
+        "out_bytes": 6762424909,
+        "cmd": [
+          "ffmpeg",
+          "-hide_banner",
+          "-loglevel",
+          "error",
+          "-y",
+          "-f",
+          "concat",
+          "-safe",
+          "0",
+          "-i",
+          "/var/folders/s1/zm4yglx54vj7310ysjqjm7zw0000gn/T/tmpqnca_w4q.ffconcat",
+          "-c",
+          "copy",
+          "-movflags",
+          "+faststart",
+          "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out/bench2_run1_30_tiered.mp4"
+        ],
+        "path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out/bench2_run1_30_tiered.mp4",
+        "duration_sec": 1744.76
+      },
+      "publish": {
+        "state": "done",
+        "skipped": true
+      },
+      "phases_s": {
+        "mini_merge_s": 16.543,
+        "chunk_publish_s": 164.634,
+        "final_merge_s": 19.107,
+        "publish_s": 0.0
+      },
+      "wall_s": 200.284
+    },
+    {
+      "strategy": "tiered",
+      "batch_size": 15,
+      "final_read": "external",
+      "chunks": 2,
+      "merge": {
+        "seconds": 14.791,
+        "MB_s": 457.21,
+        "out_bytes": 6762424909,
+        "cmd": [
+          "ffmpeg",
+          "-hide_banner",
+          "-loglevel",
+          "error",
+          "-y",
+          "-f",
+          "concat",
+          "-safe",
+          "0",
+          "-i",
+          "/var/folders/s1/zm4yglx54vj7310ysjqjm7zw0000gn/T/tmpinl_xs5h.ffconcat",
+          "-c",
+          "copy",
+          "-movflags",
+          "+faststart",
+          "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out/bench2_run1_30_tiered.mp4"
+        ],
+        "path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out/bench2_run1_30_tiered.mp4",
+        "duration_sec": 1744.76
+      },
+      "publish": {
+        "state": "done",
+        "skipped": true
+      },
+      "phases_s": {
+        "mini_merge_s": 18.578,
+        "chunk_publish_s": 171.899,
+        "final_merge_s": 14.791,
+        "publish_s": 0.0
+      },
+      "wall_s": 205.268
     }
   ],
-  "host_load": {
-    "final_merge": {
-      "samples": 102,
+  "dirs": {
+    "stage_dir": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work/staged",
+    "merge_dir": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out",
+    "chunks_dir": "/Volumes/kingston-cuthbert/AutoPilot/bench2/work/chunks",
+    "publish_dir": "/Volumes/kingston-cuthbert/AutoPilot/bench2/work/out"
+  },
+  "host_load_matrix": {
+    "mini_merge_01": {
+      "samples": 7,
       "cpu_busy_pct": {
-        "avg": 30.75,
-        "max": 57.67,
-        "min": 21.56
+        "avg": 30.17,
+        "max": 38.07,
+        "min": 22.21
       },
       "mem_used_gb": {
-        "avg": 6.21,
-        "max": 6.48,
-        "min": 5.8
+        "avg": 5.98,
+        "max": 6.38,
+        "min": 5.45
       },
       "mem_used_pct": {
-        "avg": 72.3,
-        "max": 75.39,
-        "min": 67.53
+        "avg": 69.67,
+        "max": 74.29,
+        "min": 63.39
       },
       "mem_compressed_gb": {
-        "avg": 2.39,
-        "max": 2.89,
-        "min": 1.96
+        "avg": 2.77,
+        "max": 3.09,
+        "min": 2.61
       },
       "disk_mb_s": {
-        "avg": 683.93,
-        "max": 1831.72,
+        "avg": 1247.58,
+        "max": 1765.46,
         "min": 0.0
       },
       "sd_mb_s": {},
       "ssd_mb_s": {},
       "volume_used_pct": {
-        "avg": 88.92,
-        "max": 90.3,
-        "min": 80.61
+        "avg": 79.62,
+        "max": 80.04,
+        "min": 78.7
       },
       "volume_free_gb": {
-        "avg": 25.3,
-        "max": 44.27,
-        "min": 22.14
+        "avg": 46.51,
+        "max": 48.61,
+        "min": 45.56
       },
       "volume_total_gb": {
         "avg": 228.27,
@@ -97,46 +227,46 @@
       "disk": "disk0",
       "disk_iostat": "disk0",
       "watch_path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out",
-      "duration_s": 138.38
+      "duration_s": 8.08
     },
-    "publish": {
-      "samples": 354,
+    "chunk_publish_01": {
+      "samples": 63,
       "cpu_busy_pct": {
-        "avg": 27.82,
-        "max": 90.76,
-        "min": 13.86
+        "avg": 21.97,
+        "max": 36.0,
+        "min": 16.97
       },
       "mem_used_gb": {
-        "avg": 6.27,
-        "max": 6.68,
-        "min": 5.77
+        "avg": 5.93,
+        "max": 6.01,
+        "min": 5.65
       },
       "mem_used_pct": {
-        "avg": 73.02,
-        "max": 77.83,
-        "min": 67.16
+        "avg": 69.05,
+        "max": 69.92,
+        "min": 65.79
       },
       "mem_compressed_gb": {
         "avg": 2.31,
-        "max": 2.54,
-        "min": 2.07
+        "max": 2.67,
+        "min": 2.25
       },
       "disk_mb_s": {
-        "avg": 35.38,
-        "max": 128.4,
+        "avg": 39.72,
+        "max": 82.79,
         "min": 0.0
       },
       "sd_mb_s": {},
       "ssd_mb_s": {},
       "volume_used_pct": {
-        "avg": 19.64,
-        "max": 19.65,
-        "min": 15.53
+        "avg": 15.65,
+        "max": 15.66,
+        "min": 15.02
       },
       "volume_free_gb": {
-        "avg": 383.11,
-        "max": 402.71,
-        "min": 383.05
+        "avg": 402.16,
+        "max": 405.16,
+        "min": 402.11
       },
       "volume_total_gb": {
         "avg": 476.74,
@@ -145,19 +275,608 @@
       },
       "disk": "disk0",
       "disk_iostat": "disk0",
-      "watch_path": "/Volumes/kingston-cuthbert/AutoPilot/bench2/work/out",
-      "duration_s": 1417.2
+      "watch_path": "/Volumes/kingston-cuthbert/AutoPilot/bench2/work/chunks",
+      "duration_s": 80.68
+    },
+    "mini_merge_02": {
+      "samples": 8,
+      "cpu_busy_pct": {
+        "avg": 31.83,
+        "max": 43.28,
+        "min": 19.63
+      },
+      "mem_used_gb": {
+        "avg": 5.84,
+        "max": 6.34,
+        "min": 5.24
+      },
+      "mem_used_pct": {
+        "avg": 67.97,
+        "max": 73.83,
+        "min": 61.03
+      },
+      "mem_compressed_gb": {
+        "avg": 2.54,
+        "max": 2.97,
+        "min": 2.27
+      },
+      "disk_mb_s": {
+        "avg": 1304.06,
+        "max": 1761.32,
+        "min": 0.0
+      },
+      "sd_mb_s": {},
+      "ssd_mb_s": {},
+      "volume_used_pct": {
+        "avg": 79.75,
+        "max": 80.13,
+        "min": 78.7
+      },
+      "volume_free_gb": {
+        "avg": 46.23,
+        "max": 48.61,
+        "min": 45.35
+      },
+      "volume_total_gb": {
+        "avg": 228.27,
+        "max": 228.27,
+        "min": 228.27
+      },
+      "disk": "disk0",
+      "disk_iostat": "disk0",
+      "watch_path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out",
+      "duration_s": 9.41
+    },
+    "chunk_publish_02": {
+      "samples": 68,
+      "cpu_busy_pct": {
+        "avg": 30.84,
+        "max": 86.38,
+        "min": 19.71
+      },
+      "mem_used_gb": {
+        "avg": 5.64,
+        "max": 6.05,
+        "min": 5.32
+      },
+      "mem_used_pct": {
+        "avg": 65.68,
+        "max": 70.47,
+        "min": 61.87
+      },
+      "mem_compressed_gb": {
+        "avg": 1.7,
+        "max": 2.34,
+        "min": 1.49
+      },
+      "disk_mb_s": {
+        "avg": 65.14,
+        "max": 439.31,
+        "min": 0.0
+      },
+      "sd_mb_s": {},
+      "ssd_mb_s": {},
+      "volume_used_pct": {
+        "avg": 16.33,
+        "max": 16.34,
+        "min": 15.66
+      },
+      "volume_free_gb": {
+        "avg": 398.91,
+        "max": 402.11,
+        "min": 398.86
+      },
+      "volume_total_gb": {
+        "avg": 476.74,
+        "max": 476.74,
+        "min": 476.74
+      },
+      "disk": "disk0",
+      "disk_iostat": "disk0",
+      "watch_path": "/Volumes/kingston-cuthbert/AutoPilot/bench2/work/chunks",
+      "duration_s": 88.6
+    },
+    "mini_merge_03": {
+      "samples": 5,
+      "cpu_busy_pct": {
+        "avg": 31.96,
+        "max": 41.55,
+        "min": 25.89
+      },
+      "mem_used_gb": {
+        "avg": 5.97,
+        "max": 6.47,
+        "min": 5.26
+      },
+      "mem_used_pct": {
+        "avg": 69.48,
+        "max": 75.28,
+        "min": 61.21
+      },
+      "mem_compressed_gb": {
+        "avg": 3.03,
+        "max": 3.45,
+        "min": 2.76
+      },
+      "disk_mb_s": {
+        "avg": 1366.16,
+        "max": 2103.76,
+        "min": 0.0
+      },
+      "sd_mb_s": {},
+      "ssd_mb_s": {},
+      "volume_used_pct": {
+        "avg": 79.04,
+        "max": 79.68,
+        "min": 78.29
+      },
+      "volume_free_gb": {
+        "avg": 47.85,
+        "max": 49.56,
+        "min": 46.38
+      },
+      "volume_total_gb": {
+        "avg": 228.27,
+        "max": 228.27,
+        "min": 228.27
+      },
+      "disk": "disk0",
+      "disk_iostat": "disk0",
+      "watch_path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out",
+      "duration_s": 5.34
+    },
+    "chunk_publish_03": {
+      "samples": 39,
+      "cpu_busy_pct": {
+        "avg": 23.61,
+        "max": 36.71,
+        "min": 16.35
+      },
+      "mem_used_gb": {
+        "avg": 6.03,
+        "max": 6.16,
+        "min": 5.52
+      },
+      "mem_used_pct": {
+        "avg": 70.15,
+        "max": 71.66,
+        "min": 64.26
+      },
+      "mem_compressed_gb": {
+        "avg": 2.54,
+        "max": 2.83,
+        "min": 2.47
+      },
+      "disk_mb_s": {
+        "avg": 45.58,
+        "max": 89.38,
+        "min": 0.0
+      },
+      "sd_mb_s": {},
+      "ssd_mb_s": {},
+      "volume_used_pct": {
+        "avg": 16.33,
+        "max": 16.34,
+        "min": 15.88
+      },
+      "volume_free_gb": {
+        "avg": 398.92,
+        "max": 401.02,
+        "min": 398.86
+      },
+      "volume_total_gb": {
+        "avg": 476.74,
+        "max": 476.74,
+        "min": 476.74
+      },
+      "disk": "disk0",
+      "disk_iostat": "disk0",
+      "watch_path": "/Volumes/kingston-cuthbert/AutoPilot/bench2/work/chunks",
+      "duration_s": 49.72
+    },
+    "mini_merge_04": {
+      "samples": 3,
+      "cpu_busy_pct": {
+        "avg": 42.89,
+        "max": 66.72,
+        "min": 27.11
+      },
+      "mem_used_gb": {
+        "avg": 6.41,
+        "max": 6.53,
+        "min": 6.2
+      },
+      "mem_used_pct": {
+        "avg": 74.68,
+        "max": 75.97,
+        "min": 72.21
+      },
+      "mem_compressed_gb": {
+        "avg": 3.36,
+        "max": 3.44,
+        "min": 3.24
+      },
+      "disk_mb_s": {
+        "avg": 990.11,
+        "max": 1485.17,
+        "min": 0.0
+      },
+      "sd_mb_s": {},
+      "ssd_mb_s": {},
+      "volume_used_pct": {
+        "avg": 78.51,
+        "max": 78.7,
+        "min": 78.22
+      },
+      "volume_free_gb": {
+        "avg": 49.06,
+        "max": 49.71,
+        "min": 48.63
+      },
+      "volume_total_gb": {
+        "avg": 228.27,
+        "max": 228.27,
+        "min": 228.27
+      },
+      "disk": "disk0",
+      "disk_iostat": "disk0",
+      "watch_path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out",
+      "duration_s": 2.72
+    },
+    "chunk_publish_04": {
+      "samples": 19,
+      "cpu_busy_pct": {
+        "avg": 30.25,
+        "max": 41.99,
+        "min": 23.99
+      },
+      "mem_used_gb": {
+        "avg": 6.44,
+        "max": 6.65,
+        "min": 6.36
+      },
+      "mem_used_pct": {
+        "avg": 74.94,
+        "max": 77.41,
+        "min": 74.05
+      },
+      "mem_compressed_gb": {
+        "avg": 3.22,
+        "max": 3.36,
+        "min": 3.12
+      },
+      "disk_mb_s": {
+        "avg": 57.18,
+        "max": 128.59,
+        "min": 0.0
+      },
+      "sd_mb_s": {},
+      "ssd_mb_s": {},
+      "volume_used_pct": {
+        "avg": 15.87,
+        "max": 15.88,
+        "min": 15.66
+      },
+      "volume_free_gb": {
+        "avg": 401.08,
+        "max": 402.11,
+        "min": 401.02
+      },
+      "volume_total_gb": {
+        "avg": 476.74,
+        "max": 476.74,
+        "min": 476.74
+      },
+      "disk": "disk0",
+      "disk_iostat": "disk0",
+      "watch_path": "/Volumes/kingston-cuthbert/AutoPilot/bench2/work/chunks",
+      "duration_s": 23.98
+    },
+    "mini_merge_05": {
+      "samples": 2,
+      "cpu_busy_pct": {
+        "avg": 31.35,
+        "max": 31.46,
+        "min": 31.24
+      },
+      "mem_used_gb": {
+        "avg": 6.32,
+        "max": 6.37,
+        "min": 6.27
+      },
+      "mem_used_pct": {
+        "avg": 73.61,
+        "max": 74.19,
+        "min": 73.03
+      },
+      "mem_compressed_gb": {
+        "avg": 3.23,
+        "max": 3.38,
+        "min": 3.08
+      },
+      "disk_mb_s": {
+        "avg": 900.61,
+        "max": 1801.21,
+        "min": 0.0
+      },
+      "sd_mb_s": {},
+      "ssd_mb_s": {},
+      "volume_used_pct": {
+        "avg": 78.45,
+        "max": 78.68,
+        "min": 78.22
+      },
+      "volume_free_gb": {
+        "avg": 49.19,
+        "max": 49.71,
+        "min": 48.67
+      },
+      "volume_total_gb": {
+        "avg": 228.27,
+        "max": 228.27,
+        "min": 228.27
+      },
+      "disk": "disk0",
+      "disk_iostat": "disk0",
+      "watch_path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out",
+      "duration_s": 1.36
+    },
+    "chunk_publish_05": {
+      "samples": 22,
+      "cpu_busy_pct": {
+        "avg": 22.61,
+        "max": 38.14,
+        "min": 17.04
+      },
+      "mem_used_gb": {
+        "avg": 6.38,
+        "max": 6.56,
+        "min": 6.28
+      },
+      "mem_used_pct": {
+        "avg": 74.23,
+        "max": 76.37,
+        "min": 73.1
+      },
+      "mem_compressed_gb": {
+        "avg": 3.25,
+        "max": 3.47,
+        "min": 3.17
+      },
+      "disk_mb_s": {
+        "avg": 51.19,
+        "max": 95.62,
+        "min": 0.0
+      },
+      "sd_mb_s": {},
+      "ssd_mb_s": {},
+      "volume_used_pct": {
+        "avg": 16.1,
+        "max": 16.11,
+        "min": 15.88
+      },
+      "volume_free_gb": {
+        "avg": 399.99,
+        "max": 401.02,
+        "min": 399.94
+      },
+      "volume_total_gb": {
+        "avg": 476.74,
+        "max": 476.74,
+        "min": 476.74
+      },
+      "disk": "disk0",
+      "disk_iostat": "disk0",
+      "watch_path": "/Volumes/kingston-cuthbert/AutoPilot/bench2/work/chunks",
+      "duration_s": 27.57
+    },
+    "mini_merge_06": {
+      "samples": 3,
+      "cpu_busy_pct": {
+        "avg": 30.9,
+        "max": 35.62,
+        "min": 24.89
+      },
+      "mem_used_gb": {
+        "avg": 6.26,
+        "max": 6.48,
+        "min": 5.92
+      },
+      "mem_used_pct": {
+        "avg": 72.87,
+        "max": 75.47,
+        "min": 68.89
+      },
+      "mem_compressed_gb": {
+        "avg": 3.32,
+        "max": 3.38,
+        "min": 3.27
+      },
+      "disk_mb_s": {
+        "avg": 1240.25,
+        "max": 1860.37,
+        "min": 0.0
+      },
+      "sd_mb_s": {},
+      "ssd_mb_s": {},
+      "volume_used_pct": {
+        "avg": 78.52,
+        "max": 78.7,
+        "min": 78.22
+      },
+      "volume_free_gb": {
+        "avg": 49.02,
+        "max": 49.71,
+        "min": 48.62
+      },
+      "volume_total_gb": {
+        "avg": 228.27,
+        "max": 228.27,
+        "min": 228.27
+      },
+      "disk": "disk0",
+      "disk_iostat": "disk0",
+      "watch_path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out",
+      "duration_s": 2.73
+    },
+    "chunk_publish_06": {
+      "samples": 25,
+      "cpu_busy_pct": {
+        "avg": 26.41,
+        "max": 34.32,
+        "min": 16.66
+      },
+      "mem_used_gb": {
+        "avg": 6.4,
+        "max": 6.47,
+        "min": 6.29
+      },
+      "mem_used_pct": {
+        "avg": 74.56,
+        "max": 75.38,
+        "min": 73.19
+      },
+      "mem_compressed_gb": {
+        "avg": 3.22,
+        "max": 3.29,
+        "min": 3.17
+      },
+      "disk_mb_s": {
+        "avg": 40.41,
+        "max": 82.29,
+        "min": 0.0
+      },
+      "sd_mb_s": {},
+      "ssd_mb_s": {},
+      "volume_used_pct": {
+        "avg": 16.33,
+        "max": 16.34,
+        "min": 16.11
+      },
+      "volume_free_gb": {
+        "avg": 398.9,
+        "max": 399.94,
+        "min": 398.86
+      },
+      "volume_total_gb": {
+        "avg": 476.74,
+        "max": 476.74,
+        "min": 476.74
+      },
+      "disk": "disk0",
+      "disk_iostat": "disk0",
+      "watch_path": "/Volumes/kingston-cuthbert/AutoPilot/bench2/work/chunks",
+      "duration_s": 31.48
+    },
+    "final_merge": {
+      "samples": 12,
+      "cpu_busy_pct": {
+        "avg": 30.0,
+        "max": 37.11,
+        "min": 22.76
+      },
+      "mem_used_gb": {
+        "avg": 5.64,
+        "max": 5.81,
+        "min": 5.05
+      },
+      "mem_used_pct": {
+        "avg": 65.62,
+        "max": 67.59,
+        "min": 58.84
+      },
+      "mem_compressed_gb": {
+        "avg": 1.9,
+        "max": 2.14,
+        "min": 1.6
+      },
+      "disk_mb_s": {
+        "avg": 1120.39,
+        "max": 1994.74,
+        "min": 0.0
+      },
+      "sd_mb_s": {},
+      "ssd_mb_s": {},
+      "volume_used_pct": {
+        "avg": 80.97,
+        "max": 81.76,
+        "min": 79.0
+      },
+      "volume_free_gb": {
+        "avg": 43.43,
+        "max": 47.94,
+        "min": 41.63
+      },
+      "volume_total_gb": {
+        "avg": 228.27,
+        "max": 228.27,
+        "min": 228.27
+      },
+      "disk": "disk0",
+      "disk_iostat": "disk0",
+      "watch_path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out",
+      "duration_s": 14.63
     },
     "_meta": {
-      "series_bundle": "host_series/results_20261221T230444Z.json",
+      "series_bundle": "host_series/results_20261227T094924Z.json",
       "series_latest": "host_series/series_latest.json",
       "web_series": "host/series_latest.json"
     }
   },
-  "dirs": {
-    "stage_dir": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench/work/staged",
-    "merge_dir": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out",
-    "chunks_dir": "/Volumes/kingston-cuthbert/AutoPilot/bench2/work/chunks",
-    "publish_dir": "/Volumes/kingston-cuthbert/AutoPilot/bench2/work/out"
+  "host_load_one_shot": {
+    "final_merge": {
+      "samples": 18,
+      "cpu_busy_pct": {
+        "avg": 43.1,
+        "max": 54.05,
+        "min": 30.82
+      },
+      "mem_used_gb": {
+        "avg": 6.25,
+        "max": 6.38,
+        "min": 6.06
+      },
+      "mem_used_pct": {
+        "avg": 72.73,
+        "max": 74.25,
+        "min": 70.52
+      },
+      "mem_compressed_gb": {
+        "avg": 2.8,
+        "max": 3.15,
+        "min": 2.27
+      },
+      "disk_mb_s": {
+        "avg": 1120.89,
+        "max": 1770.19,
+        "min": 0.0
+      },
+      "sd_mb_s": {},
+      "ssd_mb_s": {},
+      "volume_used_pct": {
+        "avg": 81.37,
+        "max": 82.12,
+        "min": 79.35
+      },
+      "volume_free_gb": {
+        "avg": 42.52,
+        "max": 47.15,
+        "min": 40.82
+      },
+      "volume_total_gb": {
+        "avg": 228.27,
+        "max": 228.27,
+        "min": 228.27
+      },
+      "disk": "disk0",
+      "disk_iostat": "disk0",
+      "watch_path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench2/work/out",
+      "duration_s": 24.28
+    },
+    "_meta": {
+      "series_bundle": "host_series/results_20261227T100440Z.json",
+      "series_latest": "host_series/series_latest.json",
+      "web_series": "host/series_latest.json"
+    }
   }
 }

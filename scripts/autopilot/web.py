@@ -10,7 +10,6 @@ import secrets
 import signal
 import subprocess
 import sys
-import time
 import webbrowser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -29,8 +28,7 @@ from autopilot.runner import (  # noqa: E402
     request_stop,
     spawn_worker,
 )
-from autopilot.planner import load_manifest, manifest_from_dict  # noqa: E402
-from autopilot.io_util import read_json  # noqa: E402
+from autopilot.status_snapshot import build_snapshot, load_pass_manifest  # noqa: E402
 from autopilot_paths import autopilot_web_port, configured_passes_dir  # noqa: E402
 
 STATIC = SCRIPTS / "static"
@@ -48,46 +46,11 @@ def _latest_pass_dir() -> Path | None:
     return manifests[-1].parent if manifests else None
 
 
-def _load_pass_view(pass_dir: Path):
-    status_path = pass_dir / "status.json"
-    if status_path.is_file():
-        return manifest_from_dict(read_json(status_path))
-    return load_manifest(pass_dir)
-
-
 def _snapshot() -> dict[str, Any]:
     env = check_environment()
     pass_dir = _latest_pass_dir()
-    manifest = None
-    worker: dict[str, Any] = {}
-    if pass_dir and (pass_dir / "manifest.json").is_file():
-        if (pass_dir / "status.json").is_file():
-            raw = read_json(pass_dir / "status.json")
-            worker = dict(raw.get("worker") or {})
-            manifest = manifest_from_dict(raw)
-        else:
-            manifest = load_manifest(pass_dir)
-    return {
-        "env": env,
-        "pass_id": manifest.pass_id if manifest else None,
-        "phase": manifest.phase if manifest else None,
-        "worker": worker,
-        "publications": [
-            {
-                "index": p.index,
-                "mode": p.mode,
-                "title": p.title,
-                "duration_s": p.duration_s,
-                "upload_status": p.upload_status,
-                "video_id": p.video_id,
-                "segments_total": len(p.segments),
-                "segments_done": sum(1 for s in p.segments if s.status == "done"),
-            }
-            for p in (manifest.publications if manifest else [])
-        ],
-        "bad_clips": manifest.bad_clips if manifest else [],
-        "ts": time.time(),
-    }
+    manifest = load_pass_manifest(pass_dir) if pass_dir else None
+    return build_snapshot(pass_dir, manifest, env)
 
 
 def _load_token() -> str:
@@ -142,7 +105,7 @@ class Handler(SimpleHTTPRequestHandler):
             try:
                 manifest = prepare_plan(
                     pass_id=data.get("pass_id"),
-                    profile=data.get("profile") or "quality",
+                    profile=data.get("profile") or "fast",
                     privacy=data.get("privacy") or "private",
                     skip_disk_check=bool(data.get("skip_disk_check")),
                 )
@@ -150,7 +113,7 @@ class Handler(SimpleHTTPRequestHandler):
             except Exception as exc:
                 self._json({"error": str(exc)}, status=400)
             return
-        if path == "/api/run":
+        if path in ("/api/run", "/api/resume"):
             pass_id = data.get("pass_id")
             if not pass_id:
                 pd = _latest_pass_dir()
@@ -158,12 +121,13 @@ class Handler(SimpleHTTPRequestHandler):
             if not pass_id:
                 self._json({"error": "no pass"}, status=400)
                 return
+            resume = True if path == "/api/resume" else data.get("resume", True)
             try:
-                pid = spawn_worker(pass_id)
+                pid = spawn_worker(pass_id, resume=bool(resume))
             except PassRunnerError as exc:
                 self._json({"error": str(exc)}, status=400)
                 return
-            self._json({"pid": pid, "pass_id": pass_id})
+            self._json({"pid": pid, "pass_id": pass_id, "resume": bool(resume)})
             return
         if path == "/api/stop":
             pass_id = data.get("pass_id")

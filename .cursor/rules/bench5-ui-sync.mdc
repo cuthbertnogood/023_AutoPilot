@@ -1,0 +1,25 @@
+---
+description: Bench5 dashboard must match bench5_pipeline status fields
+globs: scripts/bench5*.py, Output/Bench5/bench5.html
+alwaysApply: false
+---
+
+# Bench5 UI sync
+
+Runner: [`scripts/bench5_pipeline.py`](scripts/bench5_pipeline.py) → `status.json`.
+
+Dashboard: [`Output/Bench5/bench5.html`](Output/Bench5/bench5.html) polls `status.json` on port **8796**.
+
+## Contract
+
+| Source | Fields the UI relies on |
+|--------|-------------------------|
+| `status.json` | `phase`, `trip_index`, `duration_s`, `inventory`, `clips[]` (`name`, `camera`, `seq`, `duration_s`, `bytes`, `sd_path`, `location`, `dest_path`, `copy_s`, `copy_mb_s`, `drain_s`, `drain_mb_s`), `volumes[]`, `transfer`, `harvest`, `harvest_runs[]`, `segments[]`, `duo`, `card_ejectable`, `host_live`, `events[]`, `recommendation` |
+| `results_latest.json` | harvest per-file logs, encode metrics, probes |
+
+## Rules
+
+- New status field in bench5 scripts → update `bench5.html` in the **same** change.
+- Progress: `pending` 0%, `done` 100%, `running` → `pct` or `bytes_done/bytes_total` (cap 99%).
+- Paths: [`paths.json`](paths.json) media root + `~/Library/Caches/023_AutoPilot/bench5`.
+- Show where each clip lives (`sd` / `buffer` / `data` / `kingston`) and the current `transfer` from→to path.

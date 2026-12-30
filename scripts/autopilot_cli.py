@@ -15,6 +15,7 @@ from autopilot.legacy import preview_legacy_import, run_legacy_import  # noqa: E
 from autopilot.registry import RegistryError, is_initialized, pull_ff_only  # noqa: E402
 from autopilot.runner import (  # noqa: E402
     PassRunnerError,
+    _parse_modes,
     check_environment,
     pass_dir_for,
     prepare_plan,
@@ -79,17 +80,21 @@ def cmd_import_legacy(args: argparse.Namespace) -> int:
 
 def cmd_plan(args: argparse.Namespace) -> int:
     try:
+        modes = _parse_modes(getattr(args, "modes", None))
         manifest = prepare_plan(
             pass_id=args.pass_id,
             profile=args.profile,
             privacy=args.privacy,
             skip_disk_check=args.skip_disk_check,
+            modes=modes,
+            max_trips=max(0, int(getattr(args, "max_trips", 0) or 0)),
         )
         print(f"pass_id={manifest.pass_id} publications={len(manifest.publications)}")
         for p in manifest.publications:
+            ch = len(p.chapters)
             print(
                 f"  [{p.index}] {p.mode} {p.duration_s/3600:.2f}h "
-                f"segs={len(p.segments)} -> {p.output_rel}"
+                f"segs={len(p.segments)} chapters={ch} -> {p.output_rel}"
             )
         return 0
     except (PassRunnerError, OSError) as exc:
@@ -188,9 +193,19 @@ def main(argv: list[str] | None = None) -> int:
 
     p_plan = sub.add_parser("plan")
     p_plan.add_argument("--pass-id")
-    p_plan.add_argument("--profile", choices=("fast", "quality"), default="quality")
+    p_plan.add_argument("--profile", choices=("fast", "quality"), default="fast")
     p_plan.add_argument("--privacy", choices=("private", "unlisted", "public"), default="private")
     p_plan.add_argument("--skip-disk-check", action="store_true")
+    p_plan.add_argument(
+        "--modes",
+        help="Comma-separated modes to plan (default: Normal,Event,Parking)",
+    )
+    p_plan.add_argument(
+        "--max-trips",
+        type=int,
+        default=0,
+        help="Normal only: include first N trips after registry filter (0=all)",
+    )
     p_plan.set_defaults(func=cmd_plan)
 
     p_run = sub.add_parser("run")

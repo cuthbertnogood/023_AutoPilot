@@ -16,6 +16,7 @@ from autopilot.constants import (
     ENCODE_SEGMENT_TARGET_SEC,
     MAX_PUBLICATION_SEC,
     MIN_CHAPTERS,
+    MODES,
 )
 from autopilot.io_util import atomic_write_json
 from autopilot.timeline import (
@@ -74,7 +75,7 @@ class PassManifest:
     pass_id: str = ""
     created_at: str = ""
     card_root: str = ""
-    profile: str = "quality"
+    profile: str = "fast"
     privacy: str = "private"
     bitrate: str = BITRATE_QUALITY
     fps_by_mode: dict[str, int] = field(default_factory=dict)
@@ -125,6 +126,17 @@ def _trips_for_filtered_slots(
             )
         )
     return trips
+
+
+def _limit_normal_trips(
+    slots: list[Slot], trips: list[Trip], max_trips: int
+) -> tuple[list[Slot], list[Trip]]:
+    if max_trips <= 0 or not trips:
+        return slots, trips
+    keep = {t.index for t in sorted(trips, key=lambda t: t.index)[:max_trips]}
+    lim_slots = [s for s in slots if s.trip_index in keep]
+    lim_trips = [t for t in trips if t.index in keep]
+    return lim_slots, lim_trips
 
 
 def _filter_slots(slots: list[Slot], published: set[str]) -> list[Slot]:
@@ -320,9 +332,11 @@ def plan_pass(
     published: set[str],
     *,
     pass_id: str | None = None,
-    profile: str = "quality",
+    profile: str = "fast",
     privacy: str = "private",
     probe: bool = True,
+    modes: tuple[str, ...] | None = None,
+    max_trips: int = 0,
 ) -> PassManifest:
     pid = pass_id or time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
     manifest = PassManifest(
@@ -333,7 +347,10 @@ def plan_pass(
         privacy=privacy,
         bitrate=_bitrate_for_profile(profile),
     )
-    for mode in ("Normal", "Event", "Parking"):
+    mode_list = modes if modes is not None else ("Normal", "Event", "Parking")
+    for mode in mode_list:
+        if mode not in MODES:
+            continue
         manifest.fps_by_mode[mode] = mode_fps(mode)
         clips = list_mode_clips(card_root, mode)
         if probe and clips:
@@ -351,6 +368,10 @@ def plan_pass(
         if not slots:
             continue
         trips = _trips_for_filtered_slots(slots, mode, trips_all)
+        if mode == "Normal" and max_trips > 0:
+            slots, trips = _limit_normal_trips(slots, trips, max_trips)
+            if not slots:
+                continue
         pubs = _split_publications(mode, slots, trips, profile=profile, pass_id=pid)
         manifest.publications.extend(pubs)
     return manifest
@@ -432,7 +453,7 @@ def manifest_from_dict(raw: dict[str, Any]) -> PassManifest:
         pass_id=str(raw.get("pass_id") or ""),
         created_at=str(raw.get("created_at") or ""),
         card_root=str(raw.get("card_root") or ""),
-        profile=str(raw.get("profile") or "quality"),
+        profile=str(raw.get("profile") or "fast"),
         privacy=str(raw.get("privacy") or "private"),
         bitrate=str(raw.get("bitrate") or BITRATE_QUALITY),
         fps_by_mode=dict(raw.get("fps_by_mode") or {}),

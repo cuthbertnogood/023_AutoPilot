@@ -5,35 +5,103 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>AutoPilot</title>
   <style>
-    :root { font-family: system-ui, sans-serif; color: #e8e8e8; background: #111; }
-    body { margin: 1rem 1.5rem; max-width: 960px; }
-  h1 { font-size: 1.25rem; font-weight: 600; }
-    .row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.75rem 0; }
-    button, select { font: inherit; padding: 0.35rem 0.75rem; border-radius: 6px; border: 1px solid #444; background: #222; color: inherit; }
-    button.primary { background: #2a5; border-color: #3b6; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid #333; }
-    #log { white-space: pre-wrap; font-size: 0.8rem; background: #1a1a1a; padding: 0.75rem; border-radius: 8px; max-height: 40vh; overflow: auto; }
-    a { color: #8cf; }
+    :root {
+      --bg: #0f1419; --panel: #1a2332; --muted: #8b9bb4; --text: #e7ecf3;
+      --line: #243044; --accent: #5dade2; --ok: #58d68d; --warn: #f5b041; --err: #e74c3c;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 1.2rem 1.4rem 2.5rem; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); max-width: 1100px; }
+    h1 { margin: 0; font-size: 1.35rem; }
+  h2 { margin: 0 0 .55rem; font-size: 1rem; }
+    .sub { color: var(--muted); font-size: .82rem; margin: .35rem 0 1rem; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .6rem; margin-bottom: 1rem; }
+    .card { background: var(--panel); border-radius: 8px; padding: .55rem .75rem; }
+    .card .k { color: var(--muted); font-size: .72rem; }
+    .card .v { font-size: 1.05rem; font-weight: 650; margin-top: .12rem; }
+    .panel { background: var(--panel); border-radius: 10px; padding: .85rem 1rem; margin-bottom: 1rem; overflow-x: auto; }
+    .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .5rem 0; }
+    button, select { font: inherit; padding: .35rem .75rem; border-radius: 6px; border: 1px solid #444; background: #243044; color: inherit; cursor: pointer; }
+    button.primary { background: #1e5a3a; border-color: var(--ok); }
+    button:disabled { opacity: .5; cursor: wait; }
+    table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+    th, td { text-align: left; padding: .32rem .45rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    a { color: var(--accent); }
     .bad { color: #f88; }
+    .live { border: 1px solid var(--line); border-radius: 8px; padding: .65rem .85rem; margin-bottom: 1rem; font-size: .88rem; }
+    .live.stale { border-color: var(--err); background: #2a1515; }
+    .bar { height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; margin: .35rem 0; }
+    .bar>i { display: block; height: 100%; width: 0%; background: var(--accent); transition: width .25s; }
+    .pipeline { display: flex; gap: .35rem; flex-wrap: wrap; margin: .5rem 0; }
+    .pl-node { flex: 1 1 6rem; background: #243044; border-radius: 6px; padding: .45rem .55rem; font-size: .78rem; border: 2px solid transparent; }
+    .pl-node.active { border-color: var(--accent); }
+    .pl-node.done { border-color: var(--ok); opacity: .9; }
+    .pl-node .st::before { margin-right: .25rem; }
+    .pl-node.active .st::before { content: "►"; color: var(--warn); }
+    .pl-node.done .st::before { content: "✓"; color: var(--ok); }
+    .pl-node:not(.active):not(.done) .st::before { content: "·"; color: var(--muted); }
+    .seg-grid { display: flex; flex-wrap: wrap; gap: 3px; margin-top: .4rem; }
+    .seg { width: 10px; height: 10px; border-radius: 2px; background: #3d5166; }
+    .seg.done { background: var(--ok); }
+    .seg.enc { background: var(--warn); box-shadow: 0 0 0 1px var(--warn); }
+    #log { white-space: pre-wrap; font-size: .78rem; background: #121820; padding: .65rem .75rem; border-radius: 8px; max-height: 28vh; overflow: auto; color: #b8c5d6; }
+    .step-meta { color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+    details summary { cursor: pointer; color: var(--muted); font-size: .8rem; margin-top: .5rem; }
+    .note { color: var(--muted); font-size: .8rem; margin: 0 0 .55rem; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.enc td { color: var(--warn); }
+    tr.done td { color: #b7e4c7; }
   </style>
 </head>
 <body>
   <h1>AutoPilot — проход YouTube</h1>
-  <div id="env"></div>
+  <p class="sub" id="subtitle">опрос 1 с · профиль селектов — для следующего плана</p>
+  <div class="cards" id="cards"></div>
+  <div class="live" id="live-box"><strong id="live-title">—</strong>
+    <div class="step-meta" id="live-detail"></div>
+    <div class="bar"><i id="bar-main"></i></div>
+    <div class="step-meta" id="live-meta"></div>
+  </div>
+  <div class="panel">
+    <h2>Скорость</h2>
+    <p class="note">С карты на внешний SSD — encode и concat. Потом заливка готового файла на YouTube. «1 час ролика» — сколько wall-времени уходит на час записи.</p>
+    <div class="cards" id="stats-cards"></div>
+  </div>
+  <div class="panel">
+    <h2>Сейчас</h2>
+    <div class="pipeline" id="pipeline"></div>
+    <div class="seg-grid" id="seg-grid"></div>
+  </div>
   <div class="row">
-    <label>Профиль <select id="profile"><option value="quality">quality (16 Mbit/s)</option><option value="fast">fast (8 Mbit/s)</option></select></label>
+    <label>Профиль <select id="profile"><option value="fast">fast (8 Mbit/s)</option><option value="quality">quality (16 Mbit/s)</option></select></label>
     <label>Доступ <select id="privacy"><option value="private">private</option><option value="unlisted">unlisted</option><option value="public">public</option></select></label>
     <button type="button" id="btnPlan">План</button>
     <button type="button" class="primary" id="btnRun">Запуск</button>
+    <button type="button" id="btnResume">Продолжить</button>
     <button type="button" id="btnStop">Стоп</button>
   </div>
-  <table>
-    <thead><tr><th>#</th><th>Режим</th><th>Длительность</th><th>Сегменты</th><th>Upload</th><th>YouTube</th></tr></thead>
-    <tbody id="pubs"></tbody>
-  </table>
-  <p class="bad" id="bad"></p>
-  <div id="log"></div>
+  <div class="panel">
+    <h2>Сегменты encode</h2>
+    <p class="note" id="seg-note">Куски — сегменты encode, не отдельные ролики. Режутся по границе поездки и потолку ~10 мин; потом concat в одно видео.</p>
+    <p class="step-meta" id="seg-summary"></p>
+    <table>
+      <thead><tr><th>Сегмент</th><th class="num">Поездка</th><th class="num">Длина</th><th>Почему такой</th><th>Статус</th></tr></thead>
+      <tbody id="segs"></tbody>
+    </table>
+  </div>
+  <div class="panel">
+    <h2>Публикации</h2>
+    <table>
+      <thead><tr><th>#</th><th>Режим</th><th>Название</th><th>Длит.</th><th>Размер</th><th>Главы</th><th>Сегменты</th><th>Upload</th><th>YouTube</th></tr></thead>
+      <tbody id="pubs"></tbody>
+    </table>
+    <p class="bad" id="bad"></p>
+  </div>
+  <div class="panel">
+    <h2>Сейчас (лог)</h2>
+    <div id="log"></div>
+    <details><summary>JSON</summary><pre id="json-dump" style="font-size:.72rem;overflow:auto;max-height:20vh"></pre></details>
+  </div>
   <script>
     const params = new URLSearchParams(location.search);
     let token = params.get('token') || '';
@@ -51,59 +119,191 @@
     }
 
     function fmtSec(s) {
+      s = Number(s) || 0;
       const h = Math.floor(s / 3600);
       const m = Math.floor((s % 3600) / 60);
       return h ? `${h}h ${m}m` : `${m}m`;
     }
+    function fmtDur(s) {
+      if (s == null || s === '' || Number.isNaN(Number(s))) return '—';
+      s = Math.max(0, Math.round(Number(s)));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      if (h) return `${h} ч ${m} мин`;
+      if (m) return `${m} мин ${sec} с`;
+      return `${sec} с`;
+    }
+    function fmtClock(s) {
+      s = Math.max(0, Math.round(Number(s) || 0));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      const mm = String(m).padStart(h ? 2 : 1, '0');
+      const ss = String(sec).padStart(2, '0');
+      return h ? `${h}:${mm}:${ss}` : `${m}:${ss}`;
+    }
+    function segWhy(segs, i) {
+      const s = segs[i];
+      const dur = Number(s.duration_s) || 0;
+      const trip = s.trip_index;
+      const next = segs[i + 1];
+      const lastOfTrip = !next || next.trip_index !== trip;
+      if (dur >= 599.5) return 'упёрся в 10 мин';
+      if (lastOfTrip) return 'хвост поездки ' + trip;
+      return 'следующий слот уже >10 мин';
+    }
+    function fmtGiB(b) {
+      b = Number(b) || 0;
+      if (!b) return '—';
+      return (b / (1024 ** 3)).toFixed(1) + ' GiB';
+    }
+    const STAGE_RU = { encode: 'encode', concat: 'concat', upload: 'upload', registry: 'реестр' };
 
-    async function refresh() {
-      let d;
-      try {
-        const r = await fetch('/api/status');
-        d = await r.json();
-      } catch (e) {
-        document.getElementById('env').innerHTML = `<p class="bad">Панель недоступна: ${e}</p>`;
-        return;
+    function activePub(d) {
+      for (const p of d.publications || []) {
+        if (p.upload_status !== 'done' || !p.video_id) return p;
       }
+      return (d.publications || [])[0];
+    }
+
+    function render(d) {
       const e = d.env || {};
-      document.getElementById('env').innerHTML =
-        `<p>SD: ${e.sd_card || '<span class="bad">' + (e.sd_error || '?') + '</span>'} · ` +
-        `Media: ${e.media_root || e.media_error || '?'} (${(e.media_free_gb||0).toFixed(0)} GiB free) · ` +
-        `Registry: ${e.registry_initialized ? 'ok' : 'init?'} · YouTube: ${e.youtube_ready ? 'ok' : e.youtube_detail || 'no'}</p>` +
-        (d.pass_id ? `<p>Pass <code>${d.pass_id}</code> · phase <strong>${d.phase}</strong>` +
-          (d.worker && d.worker.pid ? ` · worker pid ${d.worker.pid}` : '') + `</p>` : '');
+      const cards = [
+        ['SD', e.sd_card || e.sd_error || '?'],
+        ['Media', e.media_free_gb != null ? Math.round(e.media_free_gb) + ' GiB' : (e.media_error || '?')],
+        ['Registry', e.registry_initialized ? 'ok' : 'init?'],
+        ['YouTube', e.youtube_ready ? 'ok' : (e.youtube_detail || 'no')],
+        ['Phase', d.phase || '—'],
+        ['Worker', d.worker && d.worker.pid ? d.worker.pid : '—'],
+      ];
+      if (d.pass_id && d.profile) cards.push(['Проход', d.profile + ' / ' + d.privacy]);
+      document.getElementById('cards').innerHTML = cards.map(([k,v]) =>
+        `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+
+      const pr = d.progress || {};
+      const live = document.getElementById('live-box');
+      live.classList.toggle('stale', !!d.stale_warning);
+      const stage = pr.stage || (d.phase === 'running' ? 'encode' : '');
+      const title = pr.title || (pr.mode ? `${pr.mode} · ${STAGE_RU[stage] || stage}` : (d.phase || 'ожидание'));
+      document.getElementById('live-title').textContent = d.pass_id ? `Pass ${d.pass_id} · ${title}` : 'Нет прохода';
+      let det = '';
+      if (pr.segment_id) det += `сегмент ${pr.segment_index || '?'}/${pr.segments_total || '?'} · ${pr.segment_id}`;
+      if (pr.detail) det += (det ? ' · ' : '') + pr.detail;
+      document.getElementById('live-detail').textContent = det;
+      const pct = pr.pct != null ? Number(pr.pct) : 0;
+      document.getElementById('bar-main').style.width = Math.min(100, Math.max(0, pct)) + '%';
+      const meta = [];
+      if (pct) meta.push(pct + '%');
+      if (pr.elapsed_s != null) meta.push('прошло ' + pr.elapsed_s + ' с');
+      if (pr.eta_s != null) meta.push('ETA ~' + pr.eta_s + ' с');
+      if (pr.mbps) meta.push(pr.mbps + ' MB/s');
+      if (pr.bytes_done != null && pr.bytes_total) meta.push(Math.round(pr.bytes_done/1e6) + '/' + Math.round(pr.bytes_total/1e6) + ' MB');
+      if (d.manifest_updated_at) meta.push('обновлено ' + Math.round(d.ts - d.manifest_updated_at) + ' с назад');
+      document.getElementById('live-meta').textContent = meta.join(' · ');
+
+      const st = d.stats || {};
+      const ssd = st.ssd || {};
+      const yt = st.youtube || {};
+      const statsCards = [
+        ['С старта', fmtDur(st.elapsed_s)],
+        ['Ролик', st.content_s != null ? fmtClock(st.content_s) : '—'],
+        ['На SSD', ssd.wall_s != null ? fmtDur(ssd.wall_s) + (ssd.ready ? '' : ' · ещё идёт') : '—'],
+        ['1 ч ролика → SSD', ssd.per_hour_s != null ? fmtDur(ssd.per_hour_s) : '—'],
+        ['На YouTube', yt.wall_s != null ? fmtDur(yt.wall_s) + (yt.done ? '' : (yt.eta_s != null ? ' · ETA ' + fmtDur(yt.eta_s) : ' · ещё идёт')) : '—'],
+        ['1 ч ролика → YouTube', yt.per_hour_s != null ? fmtDur(yt.per_hour_s) + (yt.done ? '' : ' · оценка') : '—'],
+      ];
+      document.getElementById('stats-cards').innerHTML = statsCards.map(([k,v]) =>
+        `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+
+      const pipe = document.getElementById('pipeline');
+      pipe.innerHTML = '';
+      for (const n of (d.pipeline && d.pipeline.nodes) || []) {
+        const el = document.createElement('div');
+        el.className = 'pl-node ' + (n.state === 'active' ? 'active' : n.state === 'done' ? 'done' : '');
+        el.innerHTML = `<span class="st">${STAGE_RU[n.id] || n.id}</span>`;
+        pipe.appendChild(el);
+      }
+
+      const ap = activePub(d);
+      const grid = document.getElementById('seg-grid');
+      grid.innerHTML = '';
+      if (ap && ap.segments) {
+        for (const s of ap.segments) {
+          const b = document.createElement('span');
+          b.className = 'seg' + (s.status === 'done' ? ' done' : s.status === 'encoding' ? ' enc' : '');
+          b.title = s.id;
+          grid.appendChild(b);
+        }
+      }
+
+      const segsBody = document.getElementById('segs');
+      segsBody.innerHTML = '';
+      const segs = (ap && ap.segments) || [];
+      const trips = [...new Set(segs.map(s => s.trip_index).filter(Boolean))];
+      const totalDur = segs.reduce((a, s) => a + (Number(s.duration_s) || 0), 0);
+      const tripWord = trips.length === 1 ? 'поездка' : (trips.length < 5 ? 'поездки' : 'поездок');
+      const segWord = segs.length === 1 ? 'сегмент' : (segs.length < 5 ? 'сегмента' : 'сегментов');
+      document.getElementById('seg-summary').textContent = segs.length
+        ? `${trips.length} ${tripWord} (~${fmtClock(totalDur)}) дали ${segs.length} ${segWord}`
+        : '';
+      segs.forEach((s, i) => {
+        const tr = document.createElement('tr');
+        tr.className = s.status === 'done' ? 'done' : s.status === 'encoding' ? 'enc' : '';
+        const st = s.status === 'encoding' ? 'кодируется' : s.status === 'done' ? 'готов' : 'очередь';
+        tr.innerHTML = `<td>${s.id}</td><td class="num">${s.trip_index ?? '—'}</td>` +
+          `<td class="num">${fmtClock(s.duration_s)}</td><td>${segWhy(segs, i)}</td><td>${st}</td>`;
+        segsBody.appendChild(tr);
+      });
+
       const tbody = document.getElementById('pubs');
       tbody.innerHTML = '';
       for (const p of d.publications || []) {
         const tr = document.createElement('tr');
         const yt = p.video_id ? `<a href="https://youtu.be/${p.video_id}" target="_blank">${p.video_id}</a>` : '—';
-        tr.innerHTML = `<td>${p.index}</td><td>${p.mode}</td><td>${fmtSec(p.duration_s)}</td>` +
+        tr.innerHTML = `<td>${p.index}</td><td>${p.mode}</td><td>${p.title}</td><td>${fmtSec(p.duration_s)}</td>` +
+          `<td>${fmtGiB(p.estimated_bytes)}</td><td>${p.chapters_count ?? 0}</td>` +
           `<td>${p.segments_done}/${p.segments_total}</td><td>${p.upload_status}</td><td>${yt}</td>`;
         tbody.appendChild(tr);
       }
       document.getElementById('bad').textContent = (d.bad_clips || []).length ? 'Битые клипы: ' + d.bad_clips.join(', ') : '';
-      document.getElementById('log').textContent = JSON.stringify(d, null, 2);
+      const logLines = d.log_tail || [];
+      document.getElementById('log').textContent = logLines.length ? logLines.join('\n') : '(пусто — новые строки появятся после перезапуска worker с обновлённым кодом)';
+      document.getElementById('json-dump').textContent = JSON.stringify(d, null, 2);
+    }
+
+    async function refresh() {
+      try {
+        const r = await fetch('/api/status');
+        render(await r.json());
+      } catch (err) {
+        document.getElementById('live-title').textContent = 'Панель недоступна';
+        document.getElementById('live-detail').textContent = String(err);
+      }
     }
 
     document.getElementById('btnPlan').onclick = async () => {
       try {
-        await apiPost('/api/plan', {
-          profile: document.getElementById('profile').value,
-          privacy: document.getElementById('privacy').value,
-        });
+        await apiPost('/api/plan', { profile: profile.value, privacy: privacy.value });
       } catch (e) { alert(e.message || e); }
       refresh();
     };
     document.getElementById('btnRun').onclick = async () => {
-      try { await apiPost('/api/run', {}); } catch (e) { alert(e.message || e); }
+      try { await apiPost('/api/run', { resume: true }); } catch (e) { alert(e.message || e); }
+      refresh();
+    };
+    document.getElementById('btnResume').onclick = async () => {
+      try { await apiPost('/api/resume', {}); } catch (e) { alert(e.message || e); }
       refresh();
     };
     document.getElementById('btnStop').onclick = async () => {
       try { await apiPost('/api/stop', {}); } catch (e) { alert(e.message || e); }
       refresh();
     };
+    const profile = document.getElementById('profile');
+    const privacy = document.getElementById('privacy');
     refresh();
-    setInterval(refresh, 5000);
+    setInterval(refresh, 1000);
   </script>
 </body>
 </html>

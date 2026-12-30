@@ -180,6 +180,7 @@ def make_handler(web_dir: Path) -> type[SimpleHTTPRequestHandler]:
                     final_read=body.get("final_read"),
                     write_out=body.get("write_out"),
                     delete_staged_batches=body.get("delete_staged_batches"),
+                    limit=body.get("limit"),
                 )
                 self._json(200, json.dumps({"ok": True, "launch": launch}).encode("utf-8"))
                 return

@@ -2,8 +2,8 @@
   "mount": "/Volumes/NO NAME",
   "camera": "Front",
   "run": 1,
-  "limit": 0,
-  "strategy": "matrix",
+  "limit": 30,
+  "strategy": "one-shot",
   "batch_size": 10,
   "final_read": "external",
   "write_out": "internal",
@@ -20,8 +20,7 @@
   "batch_sizes": [
     5,
     10,
-    20,
-    50
+    15
   ],
-  "keep_outputs": true
+  "keep_outputs": false
 }

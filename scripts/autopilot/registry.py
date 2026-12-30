@@ -70,7 +70,7 @@ def pull_ff_only(repo: Path) -> None:
     upstream = _run_git(repo, "rev-parse", "--abbrev-ref", "@{u}", check=False)
     if upstream.returncode != 0:
         raise RegistryError("Registry clone has no upstream; git pull not possible")
-    pull = _run_git(repo, "pull", "--ff-only", check=False)
+    pull = _run_git(repo, "pull", "--ff-only", "origin", "main", check=False)
     if pull.returncode != 0:
         raise RegistryError(
             f"Registry pull failed: {pull.stderr.strip() or pull.stdout.strip()}"

@@ -40,7 +40,7 @@ LAUNCH_FILE = "bench2_launch.json"
 RUN_LOG = "bench2_run.log"
 CONTROL_FILE = "bench2_control.json"
 DEFAULT_MOUNT = sd_card_mount()
-DEFAULT_BATCH_SIZES = [5, 10, 20, 50]
+DEFAULT_BATCH_SIZES = [5, 10, 15]
 
 BENCH2_ACTIVE_PHASES = frozenset(
     {
@@ -365,9 +365,9 @@ def enrich_launch_config(launch: dict[str, Any]) -> dict[str, Any]:
     merged.setdefault("mount", DEFAULT_MOUNT)
     merged.setdefault("camera", "Front")
     merged.setdefault("run", 1)
-    merged.setdefault("limit", 0)
+    merged.setdefault("limit", 30)
     merged.setdefault("skip_stage", False)
-    merged.setdefault("keep_outputs", True)
+    merged.setdefault("keep_outputs", False)
     return merged
 
 
@@ -422,10 +422,13 @@ def update_launch_settings(
     share_stage_with_bench1: bool | None = None,
     delete_staged_batches: bool | None = None,
     batch_sizes: list[int] | None = None,
+    limit: int | None = None,
 ) -> dict[str, Any]:
     launch = load_launch_config(web_dir)
     if strategy is not None:
         launch["strategy"] = normalize_strategy(strategy)
+    if limit is not None:
+        launch["limit"] = max(0, int(limit))
     if batch_size is not None:
         launch["batch_size"] = max(1, int(batch_size))
     if final_read is not None:

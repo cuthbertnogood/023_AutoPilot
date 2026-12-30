@@ -1,0 +1,2053 @@
+{
+  "phase": "done",
+  "pass_id": "bench5",
+  "clips": [
+    {
+      "name": "NO20261205-171106-085309F.MP4",
+      "camera": "Front",
+      "seq": 85309,
+      "duration_s": 60.0,
+      "bytes": 259681166,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-171106-085309F.MP4",
+      "location": "kingston",
+      "copy_s": 2.044,
+      "copy_mb_s": 121.14,
+      "drain_s": 6.769,
+      "drain_mb_s": 36.59,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-171106-085309F.MP4"
+    },
+    {
+      "name": "NO20261205-171106-085309B.MP4",
+      "camera": "Back",
+      "seq": 85309,
+      "duration_s": 60.0,
+      "bytes": 64530153,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-171106-085309B.MP4",
+      "location": "kingston",
+      "copy_s": 0.531,
+      "copy_mb_s": 115.83,
+      "drain_s": 1.047,
+      "drain_mb_s": 58.76,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-171106-085309B.MP4"
+    },
+    {
+      "name": "NO20261205-171206-085310F.MP4",
+      "camera": "Front",
+      "seq": 85310,
+      "duration_s": 60.0,
+      "bytes": 259696582,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-171206-085310F.MP4",
+      "location": "kingston",
+      "copy_s": 2.053,
+      "copy_mb_s": 120.66,
+      "drain_s": 6.555,
+      "drain_mb_s": 37.78,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-171206-085310F.MP4"
+    },
+    {
+      "name": "NO20261205-171206-085310B.MP4",
+      "camera": "Back",
+      "seq": 85310,
+      "duration_s": 60.0,
+      "bytes": 64526097,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-171206-085310B.MP4",
+      "location": "kingston",
+      "copy_s": 0.543,
+      "copy_mb_s": 113.24,
+      "drain_s": 1.015,
+      "drain_mb_s": 60.6,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-171206-085310B.MP4"
+    },
+    {
+      "name": "NO20261205-171306-085311F.MP4",
+      "camera": "Front",
+      "seq": 85311,
+      "duration_s": 60.0,
+      "bytes": 259702302,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-171306-085311F.MP4",
+      "location": "kingston",
+      "copy_s": 2.058,
+      "copy_mb_s": 120.37,
+      "drain_s": 9.123,
+      "drain_mb_s": 27.15,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-171306-085311F.MP4"
+    },
+    {
+      "name": "NO20261205-171306-085311B.MP4",
+      "camera": "Back",
+      "seq": 85311,
+      "duration_s": 60.0,
+      "bytes": 64535225,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-171306-085311B.MP4",
+      "location": "kingston",
+      "copy_s": 0.542,
+      "copy_mb_s": 113.65,
+      "drain_s": 1.035,
+      "drain_mb_s": 59.45,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-171306-085311B.MP4"
+    },
+    {
+      "name": "NO20261205-171406-085312F.MP4",
+      "camera": "Front",
+      "seq": 85312,
+      "duration_s": 60.0,
+      "bytes": 259684758,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-171406-085312F.MP4",
+      "location": "kingston",
+      "copy_s": 2.835,
+      "copy_mb_s": 87.34,
+      "drain_s": 6.727,
+      "drain_mb_s": 36.82,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-171406-085312F.MP4"
+    },
+    {
+      "name": "NO20261205-171406-085312B.MP4",
+      "camera": "Back",
+      "seq": 85312,
+      "duration_s": 60.0,
+      "bytes": 64524597,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-171406-085312B.MP4",
+      "location": "kingston",
+      "copy_s": 0.535,
+      "copy_mb_s": 114.99,
+      "drain_s": 1.031,
+      "drain_mb_s": 59.69,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-171406-085312B.MP4"
+    },
+    {
+      "name": "NO20261205-171506-085313F.MP4",
+      "camera": "Front",
+      "seq": 85313,
+      "duration_s": 60.0,
+      "bytes": 259698018,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-171506-085313F.MP4",
+      "location": "kingston",
+      "copy_s": 2.057,
+      "copy_mb_s": 120.43,
+      "drain_s": 9.53,
+      "drain_mb_s": 25.99,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-171506-085313F.MP4"
+    },
+    {
+      "name": "NO20261205-171506-085313B.MP4",
+      "camera": "Back",
+      "seq": 85313,
+      "duration_s": 60.0,
+      "bytes": 64532713,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-171506-085313B.MP4",
+      "location": "kingston",
+      "copy_s": 0.535,
+      "copy_mb_s": 114.94,
+      "drain_s": 1.139,
+      "drain_mb_s": 54.05,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-171506-085313B.MP4"
+    },
+    {
+      "name": "NO20261205-171606-085314F.MP4",
+      "camera": "Front",
+      "seq": 85314,
+      "duration_s": 60.0,
+      "bytes": 259713478,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-171606-085314F.MP4",
+      "location": "kingston",
+      "copy_s": 2.049,
+      "copy_mb_s": 120.89,
+      "drain_s": 7.049,
+      "drain_mb_s": 35.14,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-171606-085314F.MP4"
+    },
+    {
+      "name": "NO20261205-171606-085314B.MP4",
+      "camera": "Back",
+      "seq": 85314,
+      "duration_s": 60.0,
+      "bytes": 64527309,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-171606-085314B.MP4",
+      "location": "kingston",
+      "copy_s": 0.534,
+      "copy_mb_s": 115.29,
+      "drain_s": 1.168,
+      "drain_mb_s": 52.7,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-171606-085314B.MP4"
+    },
+    {
+      "name": "NO20261205-171706-085315F.MP4",
+      "camera": "Front",
+      "seq": 85315,
+      "duration_s": 60.0,
+      "bytes": 259663934,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-171706-085315F.MP4",
+      "location": "kingston",
+      "copy_s": 2.04,
+      "copy_mb_s": 121.41,
+      "drain_s": 6.235,
+      "drain_mb_s": 39.72,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-171706-085315F.MP4"
+    },
+    {
+      "name": "NO20261205-171706-085315B.MP4",
+      "camera": "Back",
+      "seq": 85315,
+      "duration_s": 60.0,
+      "bytes": 64534533,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-171706-085315B.MP4",
+      "location": "kingston",
+      "copy_s": 0.532,
+      "copy_mb_s": 115.78,
+      "drain_s": 2.837,
+      "drain_mb_s": 21.69,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-171706-085315B.MP4"
+    },
+    {
+      "name": "NO20261205-171806-085316F.MP4",
+      "camera": "Front",
+      "seq": 85316,
+      "duration_s": 60.0,
+      "bytes": 259700886,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-171806-085316F.MP4",
+      "location": "kingston",
+      "copy_s": 2.049,
+      "copy_mb_s": 120.88,
+      "drain_s": 11.782,
+      "drain_mb_s": 21.02,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-171806-085316F.MP4"
+    },
+    {
+      "name": "NO20261205-171806-085316B.MP4",
+      "camera": "Back",
+      "seq": 85316,
+      "duration_s": 60.0,
+      "bytes": 64523533,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-171806-085316B.MP4",
+      "location": "kingston",
+      "copy_s": 0.536,
+      "copy_mb_s": 114.89,
+      "drain_s": 1.136,
+      "drain_mb_s": 54.19,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-171806-085316B.MP4"
+    },
+    {
+      "name": "NO20261205-171906-085317F.MP4",
+      "camera": "Front",
+      "seq": 85317,
+      "duration_s": 60.0,
+      "bytes": 259700674,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-171906-085317F.MP4",
+      "location": "kingston",
+      "copy_s": 2.043,
+      "copy_mb_s": 121.25,
+      "drain_s": 8.965,
+      "drain_mb_s": 27.63,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-171906-085317F.MP4"
+    },
+    {
+      "name": "NO20261205-171906-085317B.MP4",
+      "camera": "Back",
+      "seq": 85317,
+      "duration_s": 60.0,
+      "bytes": 64533825,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-171906-085317B.MP4",
+      "location": "kingston",
+      "copy_s": 0.538,
+      "copy_mb_s": 114.38,
+      "drain_s": 1.007,
+      "drain_mb_s": 61.12,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-171906-085317B.MP4"
+    },
+    {
+      "name": "NO20261205-172006-085318F.MP4",
+      "camera": "Front",
+      "seq": 85318,
+      "duration_s": 60.0,
+      "bytes": 259685210,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-172006-085318F.MP4",
+      "location": "kingston",
+      "copy_s": 2.042,
+      "copy_mb_s": 121.31,
+      "drain_s": 5.782,
+      "drain_mb_s": 42.83,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-172006-085318F.MP4"
+    },
+    {
+      "name": "NO20261205-172006-085318B.MP4",
+      "camera": "Back",
+      "seq": 85318,
+      "duration_s": 60.0,
+      "bytes": 64532697,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-172006-085318B.MP4",
+      "location": "kingston",
+      "copy_s": 0.531,
+      "copy_mb_s": 115.98,
+      "drain_s": 1.034,
+      "drain_mb_s": 59.52,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-172006-085318B.MP4"
+    },
+    {
+      "name": "NO20261205-172106-085319F.MP4",
+      "camera": "Front",
+      "seq": 85319,
+      "duration_s": 60.0,
+      "bytes": 259697414,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-172106-085319F.MP4",
+      "location": "kingston",
+      "copy_s": 2.038,
+      "copy_mb_s": 121.53,
+      "drain_s": 9.57,
+      "drain_mb_s": 25.88,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-172106-085319F.MP4"
+    },
+    {
+      "name": "NO20261205-172106-085319B.MP4",
+      "camera": "Back",
+      "seq": 85319,
+      "duration_s": 60.0,
+      "bytes": 64525177,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-172106-085319B.MP4",
+      "location": "kingston",
+      "copy_s": 0.534,
+      "copy_mb_s": 115.31,
+      "drain_s": 1.167,
+      "drain_mb_s": 52.75,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-172106-085319B.MP4"
+    },
+    {
+      "name": "NO20261205-172206-085320F.MP4",
+      "camera": "Front",
+      "seq": 85320,
+      "duration_s": 60.0,
+      "bytes": 259687934,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-172206-085320F.MP4",
+      "location": "kingston",
+      "copy_s": 2.033,
+      "copy_mb_s": 121.84,
+      "drain_s": 6.637,
+      "drain_mb_s": 37.32,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-172206-085320F.MP4"
+    },
+    {
+      "name": "NO20261205-172206-085320B.MP4",
+      "camera": "Back",
+      "seq": 85320,
+      "duration_s": 60.0,
+      "bytes": 64532629,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-172206-085320B.MP4",
+      "location": "kingston",
+      "copy_s": 0.528,
+      "copy_mb_s": 116.54,
+      "drain_s": 1.024,
+      "drain_mb_s": 60.11,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-172206-085320B.MP4"
+    },
+    {
+      "name": "NO20261205-172306-085321F.MP4",
+      "camera": "Front",
+      "seq": 85321,
+      "duration_s": 60.0,
+      "bytes": 259704074,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-172306-085321F.MP4",
+      "location": "kingston",
+      "copy_s": 2.05,
+      "copy_mb_s": 120.84,
+      "drain_s": 9.608,
+      "drain_mb_s": 25.78,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-172306-085321F.MP4"
+    },
+    {
+      "name": "NO20261205-172306-085321B.MP4",
+      "camera": "Back",
+      "seq": 85321,
+      "duration_s": 60.0,
+      "bytes": 64526837,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-172306-085321B.MP4",
+      "location": "kingston",
+      "copy_s": 0.531,
+      "copy_mb_s": 115.87,
+      "drain_s": 1.189,
+      "drain_mb_s": 51.74,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-172306-085321B.MP4"
+    },
+    {
+      "name": "NO20261205-172406-085322F.MP4",
+      "camera": "Front",
+      "seq": 85322,
+      "duration_s": 60.0,
+      "bytes": 259701014,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-172406-085322F.MP4",
+      "location": "kingston",
+      "copy_s": 2.034,
+      "copy_mb_s": 121.77,
+      "drain_s": 9.277,
+      "drain_mb_s": 26.7,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-172406-085322F.MP4"
+    },
+    {
+      "name": "NO20261205-172406-085322B.MP4",
+      "camera": "Back",
+      "seq": 85322,
+      "duration_s": 60.0,
+      "bytes": 64532305,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-172406-085322B.MP4",
+      "location": "kingston",
+      "copy_s": 0.53,
+      "copy_mb_s": 116.1,
+      "drain_s": 4.586,
+      "drain_mb_s": 13.42,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-172406-085322B.MP4"
+    },
+    {
+      "name": "NO20261205-172506-085323F.MP4",
+      "camera": "Front",
+      "seq": 85323,
+      "duration_s": 60.0,
+      "bytes": 259683886,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-172506-085323F.MP4",
+      "location": "kingston",
+      "copy_s": 2.032,
+      "copy_mb_s": 121.88,
+      "drain_s": 12.557,
+      "drain_mb_s": 19.72,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-172506-085323F.MP4"
+    },
+    {
+      "name": "NO20261205-172506-085323B.MP4",
+      "camera": "Back",
+      "seq": 85323,
+      "duration_s": 60.0,
+      "bytes": 64527285,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-172506-085323B.MP4",
+      "location": "kingston",
+      "copy_s": 0.534,
+      "copy_mb_s": 115.19,
+      "drain_s": 1.065,
+      "drain_mb_s": 57.8,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-172506-085323B.MP4"
+    },
+    {
+      "name": "NO20261205-172606-085324F.MP4",
+      "camera": "Front",
+      "seq": 85324,
+      "duration_s": 60.0,
+      "bytes": 259707770,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-172606-085324F.MP4",
+      "location": "kingston",
+      "copy_s": 2.036,
+      "copy_mb_s": 121.63,
+      "drain_s": 11.436,
+      "drain_mb_s": 21.66,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-172606-085324F.MP4"
+    },
+    {
+      "name": "NO20261205-172606-085324B.MP4",
+      "camera": "Back",
+      "seq": 85324,
+      "duration_s": 60.0,
+      "bytes": 64531421,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-172606-085324B.MP4",
+      "location": "kingston",
+      "copy_s": 0.532,
+      "copy_mb_s": 115.78,
+      "drain_s": 1.061,
+      "drain_mb_s": 58.03,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-172606-085324B.MP4"
+    },
+    {
+      "name": "NO20261205-172706-085325F.MP4",
+      "camera": "Front",
+      "seq": 85325,
+      "duration_s": 60.0,
+      "bytes": 259684670,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-172706-085325F.MP4",
+      "location": "kingston",
+      "copy_s": 2.034,
+      "copy_mb_s": 121.76,
+      "drain_s": 6.134,
+      "drain_mb_s": 40.37,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-172706-085325F.MP4"
+    },
+    {
+      "name": "NO20261205-172706-085325B.MP4",
+      "camera": "Back",
+      "seq": 85325,
+      "duration_s": 60.0,
+      "bytes": 64532289,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-172706-085325B.MP4",
+      "location": "kingston",
+      "copy_s": 0.533,
+      "copy_mb_s": 115.53,
+      "drain_s": 2.296,
+      "drain_mb_s": 26.81,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-172706-085325B.MP4"
+    },
+    {
+      "name": "NO20261205-172806-085326F.MP4",
+      "camera": "Front",
+      "seq": 85326,
+      "duration_s": 60.0,
+      "bytes": 259677934,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-172806-085326F.MP4",
+      "location": "kingston",
+      "copy_s": 2.035,
+      "copy_mb_s": 121.71,
+      "drain_s": 9.935,
+      "drain_mb_s": 24.93,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-172806-085326F.MP4"
+    },
+    {
+      "name": "NO20261205-172806-085326B.MP4",
+      "camera": "Back",
+      "seq": 85326,
+      "duration_s": 60.0,
+      "bytes": 64528081,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-172806-085326B.MP4",
+      "location": "kingston",
+      "copy_s": 0.536,
+      "copy_mb_s": 114.84,
+      "drain_s": 2.152,
+      "drain_mb_s": 28.6,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-172806-085326B.MP4"
+    },
+    {
+      "name": "NO20261205-172906-085327F.MP4",
+      "camera": "Front",
+      "seq": 85327,
+      "duration_s": 60.0,
+      "bytes": 259715702,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-172906-085327F.MP4",
+      "location": "kingston",
+      "copy_s": 2.047,
+      "copy_mb_s": 121.01,
+      "drain_s": 13.513,
+      "drain_mb_s": 18.33,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-172906-085327F.MP4"
+    },
+    {
+      "name": "NO20261205-172906-085327B.MP4",
+      "camera": "Back",
+      "seq": 85327,
+      "duration_s": 60.0,
+      "bytes": 64531017,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-172906-085327B.MP4",
+      "location": "kingston",
+      "copy_s": 0.537,
+      "copy_mb_s": 114.67,
+      "drain_s": 1.114,
+      "drain_mb_s": 55.23,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-172906-085327B.MP4"
+    },
+    {
+      "name": "NO20261205-173006-085328F.MP4",
+      "camera": "Front",
+      "seq": 85328,
+      "duration_s": 60.0,
+      "bytes": 259684042,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-173006-085328F.MP4",
+      "location": "kingston",
+      "copy_s": 2.034,
+      "copy_mb_s": 121.74,
+      "drain_s": 5.19,
+      "drain_mb_s": 47.72,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-173006-085328F.MP4"
+    },
+    {
+      "name": "NO20261205-173006-085328B.MP4",
+      "camera": "Back",
+      "seq": 85328,
+      "duration_s": 60.0,
+      "bytes": 64531061,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-173006-085328B.MP4",
+      "location": "kingston",
+      "copy_s": 0.533,
+      "copy_mb_s": 115.41,
+      "drain_s": 2.204,
+      "drain_mb_s": 27.93,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-173006-085328B.MP4"
+    },
+    {
+      "name": "NO20261205-173106-085329F.MP4",
+      "camera": "Front",
+      "seq": 85329,
+      "duration_s": 60.0,
+      "bytes": 259692526,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-173106-085329F.MP4",
+      "location": "kingston",
+      "copy_s": 2.038,
+      "copy_mb_s": 121.5,
+      "drain_s": 9.491,
+      "drain_mb_s": 26.09,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-173106-085329F.MP4"
+    },
+    {
+      "name": "NO20261205-173106-085329B.MP4",
+      "camera": "Back",
+      "seq": 85329,
+      "duration_s": 60.0,
+      "bytes": 64531789,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-173106-085329B.MP4",
+      "location": "kingston",
+      "copy_s": 0.533,
+      "copy_mb_s": 115.56,
+      "drain_s": 1.741,
+      "drain_mb_s": 35.35,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-173106-085329B.MP4"
+    },
+    {
+      "name": "NO20261205-173206-085330F.MP4",
+      "camera": "Front",
+      "seq": 85330,
+      "duration_s": 60.0,
+      "bytes": 259713462,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-173206-085330F.MP4",
+      "location": "kingston",
+      "copy_s": 2.047,
+      "copy_mb_s": 121.02,
+      "drain_s": 4.848,
+      "drain_mb_s": 51.09,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-173206-085330F.MP4"
+    },
+    {
+      "name": "NO20261205-173206-085330B.MP4",
+      "camera": "Back",
+      "seq": 85330,
+      "duration_s": 60.0,
+      "bytes": 64525769,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-173206-085330B.MP4",
+      "location": "kingston",
+      "copy_s": 0.534,
+      "copy_mb_s": 115.29,
+      "drain_s": 1.715,
+      "drain_mb_s": 35.89,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-173206-085330B.MP4"
+    },
+    {
+      "name": "NO20261205-173306-085331F.MP4",
+      "camera": "Front",
+      "seq": 85331,
+      "duration_s": 60.0,
+      "bytes": 259677578,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-173306-085331F.MP4",
+      "location": "kingston",
+      "copy_s": 2.03,
+      "copy_mb_s": 122.02,
+      "drain_s": 7.937,
+      "drain_mb_s": 31.2,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-173306-085331F.MP4"
+    },
+    {
+      "name": "NO20261205-173306-085331B.MP4",
+      "camera": "Back",
+      "seq": 85331,
+      "duration_s": 60.0,
+      "bytes": 64530809,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-173306-085331B.MP4",
+      "location": "kingston",
+      "copy_s": 0.529,
+      "copy_mb_s": 116.24,
+      "drain_s": 1.693,
+      "drain_mb_s": 36.36,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-173306-085331B.MP4"
+    },
+    {
+      "name": "NO20261205-173406-085332F.MP4",
+      "camera": "Front",
+      "seq": 85332,
+      "duration_s": 60.0,
+      "bytes": 259702074,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-173406-085332F.MP4",
+      "location": "kingston",
+      "copy_s": 2.045,
+      "copy_mb_s": 121.12,
+      "drain_s": 4.791,
+      "drain_mb_s": 51.7,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-173406-085332F.MP4"
+    },
+    {
+      "name": "NO20261205-173406-085332B.MP4",
+      "camera": "Back",
+      "seq": 85332,
+      "duration_s": 60.0,
+      "bytes": 64530009,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-173406-085332B.MP4",
+      "location": "kingston",
+      "copy_s": 0.532,
+      "copy_mb_s": 115.64,
+      "drain_s": 1.99,
+      "drain_mb_s": 30.93,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-173406-085332B.MP4"
+    },
+    {
+      "name": "NO20261205-173506-085333F.MP4",
+      "camera": "Front",
+      "seq": 85333,
+      "duration_s": 60.0,
+      "bytes": 259683866,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-173506-085333F.MP4",
+      "location": "kingston",
+      "copy_s": 2.028,
+      "copy_mb_s": 122.14,
+      "drain_s": 7.701,
+      "drain_mb_s": 32.16,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-173506-085333F.MP4"
+    },
+    {
+      "name": "NO20261205-173506-085333B.MP4",
+      "camera": "Back",
+      "seq": 85333,
+      "duration_s": 60.0,
+      "bytes": 64529717,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-173506-085333B.MP4",
+      "location": "kingston",
+      "copy_s": 0.529,
+      "copy_mb_s": 116.33,
+      "drain_s": 1.176,
+      "drain_mb_s": 52.33,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-173506-085333B.MP4"
+    },
+    {
+      "name": "NO20261205-173606-085334F.MP4",
+      "camera": "Front",
+      "seq": 85334,
+      "duration_s": 60.0,
+      "bytes": 259721462,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-173606-085334F.MP4",
+      "location": "kingston",
+      "copy_s": 2.038,
+      "copy_mb_s": 121.51,
+      "drain_s": 5.123,
+      "drain_mb_s": 48.35,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-173606-085334F.MP4"
+    },
+    {
+      "name": "NO20261205-173606-085334B.MP4",
+      "camera": "Back",
+      "seq": 85334,
+      "duration_s": 60.0,
+      "bytes": 64534133,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-173606-085334B.MP4",
+      "location": "kingston",
+      "copy_s": 0.53,
+      "copy_mb_s": 116.02,
+      "drain_s": 1.198,
+      "drain_mb_s": 51.38,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-173606-085334B.MP4"
+    },
+    {
+      "name": "NO20261205-173706-085335F.MP4",
+      "camera": "Front",
+      "seq": 85335,
+      "duration_s": 60.0,
+      "bytes": 259656426,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-173706-085335F.MP4",
+      "location": "kingston",
+      "copy_s": 2.04,
+      "copy_mb_s": 121.37,
+      "drain_s": 6.363,
+      "drain_mb_s": 38.91,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-173706-085335F.MP4"
+    },
+    {
+      "name": "NO20261205-173706-085335B.MP4",
+      "camera": "Back",
+      "seq": 85335,
+      "duration_s": 60.0,
+      "bytes": 64529473,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-173706-085335B.MP4",
+      "location": "kingston",
+      "copy_s": 0.534,
+      "copy_mb_s": 115.23,
+      "drain_s": 1.341,
+      "drain_mb_s": 45.89,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-173706-085335B.MP4"
+    },
+    {
+      "name": "NO20261205-173806-085336F.MP4",
+      "camera": "Front",
+      "seq": 85336,
+      "duration_s": 60.0,
+      "bytes": 259699966,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-173806-085336F.MP4",
+      "location": "kingston",
+      "copy_s": 2.041,
+      "copy_mb_s": 121.32,
+      "drain_s": 6.578,
+      "drain_mb_s": 37.65,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-173806-085336F.MP4"
+    },
+    {
+      "name": "NO20261205-173806-085336B.MP4",
+      "camera": "Back",
+      "seq": 85336,
+      "duration_s": 60.0,
+      "bytes": 64527833,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-173806-085336B.MP4",
+      "location": "kingston",
+      "copy_s": 0.532,
+      "copy_mb_s": 115.59,
+      "drain_s": 1.034,
+      "drain_mb_s": 59.54,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-173806-085336B.MP4"
+    },
+    {
+      "name": "NO20261205-173906-085337F.MP4",
+      "camera": "Front",
+      "seq": 85337,
+      "duration_s": 60.0,
+      "bytes": 259692014,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-173906-085337F.MP4",
+      "location": "kingston",
+      "copy_s": 2.034,
+      "copy_mb_s": 121.75,
+      "drain_s": 7.37,
+      "drain_mb_s": 33.61,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-173906-085337F.MP4"
+    },
+    {
+      "name": "NO20261205-173906-085337B.MP4",
+      "camera": "Back",
+      "seq": 85337,
+      "duration_s": 60.0,
+      "bytes": 64535033,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-173906-085337B.MP4",
+      "location": "kingston",
+      "copy_s": 0.534,
+      "copy_mb_s": 115.15,
+      "drain_s": 1.382,
+      "drain_mb_s": 44.54,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-173906-085337B.MP4"
+    },
+    {
+      "name": "NO20261205-174006-085338F.MP4",
+      "camera": "Front",
+      "seq": 85338,
+      "duration_s": 60.0,
+      "bytes": 259708878,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-174006-085338F.MP4",
+      "location": "kingston",
+      "copy_s": 2.036,
+      "copy_mb_s": 121.64,
+      "drain_s": 7.012,
+      "drain_mb_s": 35.32,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-174006-085338F.MP4"
+    },
+    {
+      "name": "NO20261205-174006-085338B.MP4",
+      "camera": "Back",
+      "seq": 85338,
+      "duration_s": 60.031938,
+      "bytes": 64538753,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-174006-085338B.MP4",
+      "location": "kingston",
+      "copy_s": 0.533,
+      "copy_mb_s": 115.46,
+      "drain_s": 1.173,
+      "drain_mb_s": 52.46,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-174006-085338B.MP4"
+    },
+    {
+      "name": "NO20261205-174106-085339F.MP4",
+      "camera": "Front",
+      "seq": 85339,
+      "duration_s": 60.0,
+      "bytes": 259686166,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-174106-085339F.MP4",
+      "location": "kingston",
+      "copy_s": 2.036,
+      "copy_mb_s": 121.63,
+      "drain_s": 6.174,
+      "drain_mb_s": 40.11,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-174106-085339F.MP4"
+    },
+    {
+      "name": "NO20261205-174106-085339B.MP4",
+      "camera": "Back",
+      "seq": 85339,
+      "duration_s": 60.0,
+      "bytes": 64527001,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-174106-085339B.MP4",
+      "location": "kingston",
+      "copy_s": 0.534,
+      "copy_mb_s": 115.24,
+      "drain_s": 1.448,
+      "drain_mb_s": 42.49,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-174106-085339B.MP4"
+    },
+    {
+      "name": "NO20261205-174206-085340F.MP4",
+      "camera": "Front",
+      "seq": 85340,
+      "duration_s": 60.0,
+      "bytes": 259691314,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-174206-085340F.MP4",
+      "location": "kingston",
+      "copy_s": 2.026,
+      "copy_mb_s": 122.22,
+      "drain_s": 10.881,
+      "drain_mb_s": 22.76,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-174206-085340F.MP4"
+    },
+    {
+      "name": "NO20261205-174206-085340B.MP4",
+      "camera": "Back",
+      "seq": 85340,
+      "duration_s": 60.0,
+      "bytes": 64516249,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-174206-085340B.MP4",
+      "location": "kingston",
+      "copy_s": 0.531,
+      "copy_mb_s": 115.79,
+      "drain_s": 1.167,
+      "drain_mb_s": 52.74,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-174206-085340B.MP4"
+    },
+    {
+      "name": "NO20261205-174306-085341F.MP4",
+      "camera": "Front",
+      "seq": 85341,
+      "duration_s": 60.0,
+      "bytes": 259700090,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-174306-085341F.MP4",
+      "location": "kingston",
+      "copy_s": 2.044,
+      "copy_mb_s": 121.18,
+      "drain_s": 11.548,
+      "drain_mb_s": 21.45,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-174306-085341F.MP4"
+    },
+    {
+      "name": "NO20261205-174306-085341B.MP4",
+      "camera": "Back",
+      "seq": 85341,
+      "duration_s": 60.0,
+      "bytes": 64551657,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-174306-085341B.MP4",
+      "location": "kingston",
+      "copy_s": 0.711,
+      "copy_mb_s": 86.57,
+      "drain_s": 1.064,
+      "drain_mb_s": 57.86,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-174306-085341B.MP4"
+    },
+    {
+      "name": "NO20261205-174406-085342F.MP4",
+      "camera": "Front",
+      "seq": 85342,
+      "duration_s": 60.0,
+      "bytes": 259689990,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-174406-085342F.MP4",
+      "location": "kingston",
+      "copy_s": 2.023,
+      "copy_mb_s": 122.41,
+      "drain_s": 9.644,
+      "drain_mb_s": 25.68,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-174406-085342F.MP4"
+    },
+    {
+      "name": "NO20261205-174406-085342B.MP4",
+      "camera": "Back",
+      "seq": 85342,
+      "duration_s": 60.0,
+      "bytes": 64520429,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-174406-085342B.MP4",
+      "location": "kingston",
+      "copy_s": 0.526,
+      "copy_mb_s": 116.94,
+      "drain_s": 1.05,
+      "drain_mb_s": 58.62,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-174406-085342B.MP4"
+    },
+    {
+      "name": "NO20261205-174506-085343F.MP4",
+      "camera": "Front",
+      "seq": 85343,
+      "duration_s": 60.0,
+      "bytes": 259686422,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-174506-085343F.MP4",
+      "location": "kingston",
+      "copy_s": 2.038,
+      "copy_mb_s": 121.53,
+      "drain_s": 11.957,
+      "drain_mb_s": 20.71,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-174506-085343F.MP4"
+    },
+    {
+      "name": "NO20261205-174506-085343B.MP4",
+      "camera": "Back",
+      "seq": 85343,
+      "duration_s": 60.0,
+      "bytes": 64528821,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-174506-085343B.MP4",
+      "location": "kingston",
+      "copy_s": 0.534,
+      "copy_mb_s": 115.24,
+      "drain_s": 1.183,
+      "drain_mb_s": 52.0,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-174506-085343B.MP4"
+    },
+    {
+      "name": "NO20261205-174606-085344F.MP4",
+      "camera": "Front",
+      "seq": 85344,
+      "duration_s": 60.0,
+      "bytes": 259699238,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-174606-085344F.MP4",
+      "location": "kingston",
+      "copy_s": 2.034,
+      "copy_mb_s": 121.79,
+      "drain_s": 9.974,
+      "drain_mb_s": 24.83,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-174606-085344F.MP4"
+    },
+    {
+      "name": "NO20261205-174606-085344B.MP4",
+      "camera": "Back",
+      "seq": 85344,
+      "duration_s": 60.0,
+      "bytes": 64523361,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-174606-085344B.MP4",
+      "location": "kingston",
+      "copy_s": 0.531,
+      "copy_mb_s": 115.79,
+      "drain_s": 0.893,
+      "drain_mb_s": 68.91,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-174606-085344B.MP4"
+    },
+    {
+      "name": "NO20261205-174706-085345F.MP4",
+      "camera": "Front",
+      "seq": 85345,
+      "duration_s": 60.0,
+      "bytes": 259699762,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-174706-085345F.MP4",
+      "location": "kingston",
+      "copy_s": 2.035,
+      "copy_mb_s": 121.73,
+      "drain_s": 7.862,
+      "drain_mb_s": 31.5,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-174706-085345F.MP4"
+    },
+    {
+      "name": "NO20261205-174706-085345B.MP4",
+      "camera": "Back",
+      "seq": 85345,
+      "duration_s": 60.0,
+      "bytes": 64529413,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-174706-085345B.MP4",
+      "location": "kingston",
+      "copy_s": 0.533,
+      "copy_mb_s": 115.54,
+      "drain_s": 2.295,
+      "drain_mb_s": 26.81,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-174706-085345B.MP4"
+    },
+    {
+      "name": "NO20261205-174806-085346F.MP4",
+      "camera": "Front",
+      "seq": 85346,
+      "duration_s": 60.0,
+      "bytes": 259696782,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-174806-085346F.MP4",
+      "location": "kingston",
+      "copy_s": 2.037,
+      "copy_mb_s": 121.6,
+      "drain_s": 18.101,
+      "drain_mb_s": 13.68,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-174806-085346F.MP4"
+    },
+    {
+      "name": "NO20261205-174806-085346B.MP4",
+      "camera": "Back",
+      "seq": 85346,
+      "duration_s": 60.0,
+      "bytes": 64530325,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-174806-085346B.MP4",
+      "location": "kingston",
+      "copy_s": 0.537,
+      "copy_mb_s": 114.7,
+      "drain_s": 1.123,
+      "drain_mb_s": 54.78,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-174806-085346B.MP4"
+    },
+    {
+      "name": "NO20261205-174906-085347F.MP4",
+      "camera": "Front",
+      "seq": 85347,
+      "duration_s": 60.0,
+      "bytes": 259687066,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-174906-085347F.MP4",
+      "location": "kingston",
+      "copy_s": 2.04,
+      "copy_mb_s": 121.42,
+      "drain_s": 6.146,
+      "drain_mb_s": 40.3,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-174906-085347F.MP4"
+    },
+    {
+      "name": "NO20261205-174906-085347B.MP4",
+      "camera": "Back",
+      "seq": 85347,
+      "duration_s": 60.0,
+      "bytes": 64535953,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-174906-085347B.MP4",
+      "location": "kingston",
+      "copy_s": 0.534,
+      "copy_mb_s": 115.23,
+      "drain_s": 2.879,
+      "drain_mb_s": 21.38,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-174906-085347B.MP4"
+    },
+    {
+      "name": "NO20261205-175006-085348F.MP4",
+      "camera": "Front",
+      "seq": 85348,
+      "duration_s": 60.0,
+      "bytes": 259698702,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-175006-085348F.MP4",
+      "location": "kingston",
+      "copy_s": 2.039,
+      "copy_mb_s": 121.44,
+      "drain_s": 14.109,
+      "drain_mb_s": 17.55,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-175006-085348F.MP4"
+    },
+    {
+      "name": "NO20261205-175006-085348B.MP4",
+      "camera": "Back",
+      "seq": 85348,
+      "duration_s": 60.0,
+      "bytes": 64530745,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-175006-085348B.MP4",
+      "location": "kingston",
+      "copy_s": 0.536,
+      "copy_mb_s": 114.71,
+      "drain_s": 1.046,
+      "drain_mb_s": 58.82,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-175006-085348B.MP4"
+    },
+    {
+      "name": "NO20261205-175106-085349F.MP4",
+      "camera": "Front",
+      "seq": 85349,
+      "duration_s": 60.0,
+      "bytes": 259687942,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-175106-085349F.MP4",
+      "location": "kingston",
+      "copy_s": 2.038,
+      "copy_mb_s": 121.55,
+      "drain_s": 7.247,
+      "drain_mb_s": 34.17,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-175106-085349F.MP4"
+    },
+    {
+      "name": "NO20261205-175106-085349B.MP4",
+      "camera": "Back",
+      "seq": 85349,
+      "duration_s": 60.0,
+      "bytes": 64526433,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-175106-085349B.MP4",
+      "location": "kingston",
+      "copy_s": 0.529,
+      "copy_mb_s": 116.39,
+      "drain_s": 1.053,
+      "drain_mb_s": 58.42,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-175106-085349B.MP4"
+    },
+    {
+      "name": "NO20261205-175206-085350F.MP4",
+      "camera": "Front",
+      "seq": 85350,
+      "duration_s": 60.0,
+      "bytes": 259694898,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-175206-085350F.MP4",
+      "location": "kingston",
+      "copy_s": 2.032,
+      "copy_mb_s": 121.88,
+      "drain_s": 5.001,
+      "drain_mb_s": 49.53,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-175206-085350F.MP4"
+    },
+    {
+      "name": "NO20261205-175206-085350B.MP4",
+      "camera": "Back",
+      "seq": 85350,
+      "duration_s": 60.0,
+      "bytes": 64535469,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-175206-085350B.MP4",
+      "location": "kingston",
+      "copy_s": 0.53,
+      "copy_mb_s": 116.18,
+      "drain_s": 2.242,
+      "drain_mb_s": 27.46,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-175206-085350B.MP4"
+    },
+    {
+      "name": "NO20261205-175306-085351F.MP4",
+      "camera": "Front",
+      "seq": 85351,
+      "duration_s": 60.0,
+      "bytes": 259691078,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-175306-085351F.MP4",
+      "location": "kingston",
+      "copy_s": 2.031,
+      "copy_mb_s": 121.94,
+      "drain_s": 13.925,
+      "drain_mb_s": 17.78,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-175306-085351F.MP4"
+    },
+    {
+      "name": "NO20261205-175306-085351B.MP4",
+      "camera": "Back",
+      "seq": 85351,
+      "duration_s": 60.031938,
+      "bytes": 64532989,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-175306-085351B.MP4",
+      "location": "kingston",
+      "copy_s": 0.539,
+      "copy_mb_s": 114.21,
+      "drain_s": 1.063,
+      "drain_mb_s": 57.91,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-175306-085351B.MP4"
+    },
+    {
+      "name": "NO20261205-175406-085352F.MP4",
+      "camera": "Front",
+      "seq": 85352,
+      "duration_s": 60.0,
+      "bytes": 259693542,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-175406-085352F.MP4",
+      "location": "kingston",
+      "copy_s": 2.033,
+      "copy_mb_s": 121.81,
+      "drain_s": 5.952,
+      "drain_mb_s": 41.61,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-175406-085352F.MP4"
+    },
+    {
+      "name": "NO20261205-175406-085352B.MP4",
+      "camera": "Back",
+      "seq": 85352,
+      "duration_s": 60.0,
+      "bytes": 64525537,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-175406-085352B.MP4",
+      "location": "kingston",
+      "copy_s": 0.534,
+      "copy_mb_s": 115.25,
+      "drain_s": 1.812,
+      "drain_mb_s": 33.97,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-175406-085352B.MP4"
+    },
+    {
+      "name": "NO20261205-175506-085353F.MP4",
+      "camera": "Front",
+      "seq": 85353,
+      "duration_s": 60.0,
+      "bytes": 259695978,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-175506-085353F.MP4",
+      "location": "kingston",
+      "copy_s": 2.04,
+      "copy_mb_s": 121.41,
+      "drain_s": 11.141,
+      "drain_mb_s": 22.23,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-175506-085353F.MP4"
+    },
+    {
+      "name": "NO20261205-175506-085353B.MP4",
+      "camera": "Back",
+      "seq": 85353,
+      "duration_s": 60.031938,
+      "bytes": 64528465,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-175506-085353B.MP4",
+      "location": "kingston",
+      "copy_s": 0.531,
+      "copy_mb_s": 115.8,
+      "drain_s": 1.053,
+      "drain_mb_s": 58.42,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-175506-085353B.MP4"
+    },
+    {
+      "name": "NO20261205-175606-085354F.MP4",
+      "camera": "Front",
+      "seq": 85354,
+      "duration_s": 60.0,
+      "bytes": 259693878,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-175606-085354F.MP4",
+      "location": "kingston",
+      "copy_s": 2.045,
+      "copy_mb_s": 121.08,
+      "drain_s": 5.019,
+      "drain_mb_s": 49.35,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-175606-085354F.MP4"
+    },
+    {
+      "name": "NO20261205-175606-085354B.MP4",
+      "camera": "Back",
+      "seq": 85354,
+      "duration_s": 60.0,
+      "bytes": 64536225,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-175606-085354B.MP4",
+      "location": "kingston",
+      "copy_s": 0.537,
+      "copy_mb_s": 114.55,
+      "drain_s": 2.108,
+      "drain_mb_s": 29.19,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-175606-085354B.MP4"
+    },
+    {
+      "name": "NO20261205-175706-085355F.MP4",
+      "camera": "Front",
+      "seq": 85355,
+      "duration_s": 60.0,
+      "bytes": 259697702,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-175706-085355F.MP4",
+      "location": "kingston",
+      "copy_s": 2.036,
+      "copy_mb_s": 121.65,
+      "drain_s": 11.229,
+      "drain_mb_s": 22.06,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-175706-085355F.MP4"
+    },
+    {
+      "name": "NO20261205-175706-085355B.MP4",
+      "camera": "Back",
+      "seq": 85355,
+      "duration_s": 60.0,
+      "bytes": 64529609,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-175706-085355B.MP4",
+      "location": "kingston",
+      "copy_s": 0.534,
+      "copy_mb_s": 115.3,
+      "drain_s": 4.129,
+      "drain_mb_s": 14.9,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-175706-085355B.MP4"
+    },
+    {
+      "name": "NO20261205-175806-085356F.MP4",
+      "camera": "Front",
+      "seq": 85356,
+      "duration_s": 60.0,
+      "bytes": 259692478,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-175806-085356F.MP4",
+      "location": "kingston",
+      "copy_s": 2.033,
+      "copy_mb_s": 121.85,
+      "drain_s": 4.407,
+      "drain_mb_s": 56.2,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-175806-085356F.MP4"
+    },
+    {
+      "name": "NO20261205-175806-085356B.MP4",
+      "camera": "Back",
+      "seq": 85356,
+      "duration_s": 60.031938,
+      "bytes": 64525005,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-175806-085356B.MP4",
+      "location": "kingston",
+      "copy_s": 0.532,
+      "copy_mb_s": 115.59,
+      "drain_s": 1.537,
+      "drain_mb_s": 40.03,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-175806-085356B.MP4"
+    },
+    {
+      "name": "NO20261205-175906-085357F.MP4",
+      "camera": "Front",
+      "seq": 85357,
+      "duration_s": 60.0,
+      "bytes": 259689302,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-175906-085357F.MP4",
+      "location": "kingston",
+      "copy_s": 2.062,
+      "copy_mb_s": 120.09,
+      "drain_s": 11.536,
+      "drain_mb_s": 21.47,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-175906-085357F.MP4"
+    },
+    {
+      "name": "NO20261205-175906-085357B.MP4",
+      "camera": "Back",
+      "seq": 85357,
+      "duration_s": 60.0,
+      "bytes": 64532297,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-175906-085357B.MP4",
+      "location": "kingston",
+      "copy_s": 1.069,
+      "copy_mb_s": 57.58,
+      "drain_s": 1.332,
+      "drain_mb_s": 46.22,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-175906-085357B.MP4"
+    },
+    {
+      "name": "NO20261205-180006-085358F.MP4",
+      "camera": "Front",
+      "seq": 85358,
+      "duration_s": 60.0,
+      "bytes": 259680466,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-180006-085358F.MP4",
+      "location": "kingston",
+      "copy_s": 2.049,
+      "copy_mb_s": 120.87,
+      "drain_s": 14.119,
+      "drain_mb_s": 17.54,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-180006-085358F.MP4"
+    },
+    {
+      "name": "NO20261205-180006-085358B.MP4",
+      "camera": "Back",
+      "seq": 85358,
+      "duration_s": 60.0,
+      "bytes": 64530553,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-180006-085358B.MP4",
+      "location": "kingston",
+      "copy_s": 0.54,
+      "copy_mb_s": 113.99,
+      "drain_s": 10.584,
+      "drain_mb_s": 5.81,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-180006-085358B.MP4"
+    },
+    {
+      "name": "NO20261205-180106-085359F.MP4",
+      "camera": "Front",
+      "seq": 85359,
+      "duration_s": 38.271938,
+      "bytes": 166612518,
+      "sd_path": "/Volumes/NO NAME/Normal/Front/NO20261205-180106-085359F.MP4",
+      "location": "kingston",
+      "copy_s": 1.493,
+      "copy_mb_s": 106.44,
+      "drain_s": 15.399,
+      "drain_mb_s": 10.32,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-180106-085359F.MP4"
+    },
+    {
+      "name": "NO20261205-180106-085359B.MP4",
+      "camera": "Back",
+      "seq": 85359,
+      "duration_s": 38.04,
+      "bytes": 41840541,
+      "sd_path": "/Volumes/NO NAME/Normal/Back/NO20261205-180106-085359B.MP4",
+      "location": "kingston",
+      "copy_s": 0.352,
+      "copy_mb_s": 113.46,
+      "drain_s": 0.694,
+      "drain_mb_s": 57.51,
+      "dest_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals/NO20261205-180106-085359B.MP4"
+    }
+  ],
+  "volumes": [
+    {
+      "key": "sd",
+      "label": "Оригиналы на SD",
+      "mount": "/Volumes/NO NAME",
+      "bench_dir": "/Volumes/NO NAME",
+      "files": 102,
+      "bytes": 16419634193,
+      "path": "/Volumes/NO NAME",
+      "mounted": true,
+      "free_gb": 20.41,
+      "total_gb": 238.69,
+      "used_gb": 218.27,
+      "used_pct": 91.4,
+      "free_bytes": 21917925376
+    },
+    {
+      "key": "data_spill",
+      "label": "Буфер Data (spill)",
+      "mount": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench5",
+      "bench_dir": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench5/spill",
+      "files": 0,
+      "bytes": 0,
+      "path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench5",
+      "mounted": false,
+      "free_gb": null,
+      "total_gb": null,
+      "used_gb": null,
+      "used_pct": null,
+      "free_bytes": 0
+    },
+    {
+      "key": "data_staged",
+      "label": "Stage Data (harvest A)",
+      "mount": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench5",
+      "bench_dir": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench5/staged",
+      "files": 0,
+      "bytes": 0,
+      "path": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench5",
+      "mounted": false,
+      "free_gb": null,
+      "total_gb": null,
+      "used_gb": null,
+      "used_pct": null,
+      "free_bytes": 0
+    },
+    {
+      "key": "kingston_originals",
+      "label": "Оригиналы на Kingston",
+      "mount": "/Volumes/kingston-cuthbert/AutoPilot/bench5",
+      "bench_dir": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals",
+      "files": 0,
+      "bytes": 0,
+      "path": "/Volumes/kingston-cuthbert/AutoPilot/bench5",
+      "mounted": true,
+      "free_gb": 393.78,
+      "total_gb": 476.74,
+      "used_gb": 82.97,
+      "used_pct": 17.4,
+      "free_bytes": 422813519872
+    },
+    {
+      "key": "kingston_work",
+      "label": "Сегменты / дуо Kingston",
+      "mount": "/Volumes/kingston-cuthbert/AutoPilot/bench5",
+      "bench_dir": "/Volumes/kingston-cuthbert/AutoPilot/bench5/work",
+      "files": 14,
+      "bytes": 6200248674,
+      "path": "/Volumes/kingston-cuthbert/AutoPilot/bench5",
+      "mounted": true,
+      "free_gb": 393.78,
+      "total_gb": 476.74,
+      "used_gb": 82.97,
+      "used_pct": 17.4,
+      "free_bytes": 422813519872
+    }
+  ],
+  "harvest_runs": [
+    {
+      "id": "A",
+      "label": "SD → Data",
+      "state": "done",
+      "files": 102,
+      "bytes": 16419634193,
+      "wall_s": 142.1,
+      "time_to_eject_s": 142.1,
+      "mb_s": 110.2,
+      "min_mb_s": 65.19,
+      "avg_mb_s": 113.8,
+      "max_mb_s": 121.77,
+      "pause_s": 0,
+      "drain_wall_s": 0,
+      "dest": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench5/staged",
+      "dest_key": "data",
+      "bottleneck": "sd_read"
+    },
+    {
+      "id": "B",
+      "label": "SD → Kingston",
+      "state": "done",
+      "files": 102,
+      "bytes": 16419634193,
+      "wall_s": 490.515,
+      "time_to_eject_s": 490.515,
+      "mb_s": 31.92,
+      "min_mb_s": 9.4,
+      "avg_mb_s": 36.37,
+      "max_mb_s": 76.67,
+      "pause_s": 0,
+      "drain_wall_s": 0,
+      "dest": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals",
+      "dest_key": "kingston",
+      "bottleneck": "kingston_write"
+    },
+    {
+      "id": "C",
+      "label": "spill (без потолка)",
+      "state": "done",
+      "files": 102,
+      "bytes": 16419634193,
+      "wall_s": 392.339,
+      "time_to_eject_s": 131.278,
+      "mb_s": 119.28,
+      "min_mb_s": 109.64,
+      "avg_mb_s": 118.3,
+      "max_mb_s": 122.3,
+      "pause_s": 0.0,
+      "overlap_s": 127.835,
+      "drain_wall_s": 392.337,
+      "drain_mb_s": 39.91,
+      "cap_bytes": null,
+      "dest": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals",
+      "dest_key": "kingston",
+      "bottleneck": "card_free_kingston_drain_tail"
+    },
+    {
+      "id": "D",
+      "label": "spill (буфер 4 GiB)",
+      "state": "done",
+      "files": 102,
+      "bytes": 16419634193,
+      "wall_s": 541.83,
+      "time_to_eject_s": 384.125,
+      "mb_s": 40.77,
+      "min_mb_s": 57.58,
+      "avg_mb_s": 117.05,
+      "max_mb_s": 122.41,
+      "pause_s": 247.781,
+      "overlap_s": 383.713,
+      "drain_wall_s": 541.826,
+      "drain_mb_s": 28.9,
+      "cap_bytes": 4294967296,
+      "dest": "/Volumes/kingston-cuthbert/AutoPilot/bench5/originals",
+      "dest_key": "kingston",
+      "bottleneck": "buffer_cap_stalls_sd"
+    }
+  ],
+  "segments": [
+    {
+      "id": "normal_01_seg_001",
+      "duration_s": 600.0,
+      "input_count": 20,
+      "input_bytes": 3242227690,
+      "output_bytes": 611065120,
+      "realtime_factor": 1.918,
+      "speed": "1.92x",
+      "path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/work/segments/normal_01_seg_001.mp4"
+    },
+    {
+      "id": "normal_01_seg_002",
+      "duration_s": 600.0,
+      "input_count": 20,
+      "input_bytes": 3242242542,
+      "output_bytes": 611264879,
+      "realtime_factor": 1.786,
+      "speed": "1.79x",
+      "path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/work/segments/normal_01_seg_002.mp4"
+    },
+    {
+      "id": "normal_01_seg_003",
+      "duration_s": 540.0,
+      "input_count": 18,
+      "input_bytes": 2918013939,
+      "output_bytes": 550854221,
+      "realtime_factor": 2.149,
+      "speed": "0.286x",
+      "path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/work/segments/normal_01_seg_003.mp4"
+    },
+    {
+      "id": "normal_01_seg_004",
+      "duration_s": 540.031938,
+      "input_count": 18,
+      "input_bytes": 2918024651,
+      "output_bytes": 551771298,
+      "realtime_factor": 2.896,
+      "speed": "2.9x",
+      "path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/work/segments/normal_01_seg_004.mp4"
+    },
+    {
+      "id": "normal_01_seg_005",
+      "duration_s": 540.0638759999999,
+      "input_count": 18,
+      "input_bytes": 2918022211,
+      "output_bytes": 551404056,
+      "realtime_factor": 1.989,
+      "speed": "1.99x",
+      "path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/work/segments/normal_01_seg_005.mp4"
+    },
+    {
+      "id": "normal_01_seg_006",
+      "duration_s": 218.303876,
+      "input_count": 8,
+      "input_bytes": 1181103160,
+      "output_bytes": 223640208,
+      "realtime_factor": 1.922,
+      "speed": "1.92x",
+      "path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/work/segments/normal_01_seg_006.mp4"
+    }
+  ],
+  "events": [
+    {
+      "t": "2026-12-30 16:52:36",
+      "msg": "harvest D copy NO20261205-175506-085353F.MP4 259695978B 2.04s 121.41 MB/s dest=spill"
+    },
+    {
+      "t": "2026-12-30 16:52:36",
+      "msg": "harvest D sd_pause reason=buffer_cap buffer=4474600185"
+    },
+    {
+      "t": "2026-12-30 16:52:46",
+      "msg": "harvest D drain NO20261205-174206-085340F.MP4 259691314B 10.881s 22.76 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:52:46",
+      "msg": "harvest D sd_resume after 187.7s"
+    },
+    {
+      "t": "2026-12-30 16:52:46",
+      "msg": "harvest D copy NO20261205-175506-085353B.MP4 64528465B 0.531s 115.8 MB/s dest=spill"
+    },
+    {
+      "t": "2026-12-30 16:52:47",
+      "msg": "harvest D drain NO20261205-174206-085340B.MP4 64516249B 1.167s 52.74 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:52:48",
+      "msg": "harvest D copy NO20261205-175606-085354F.MP4 259693878B 2.045s 121.08 MB/s dest=spill"
+    },
+    {
+      "t": "2026-12-30 16:52:48",
+      "msg": "harvest D sd_pause reason=buffer_cap buffer=4474614965"
+    },
+    {
+      "t": "2026-12-30 16:52:58",
+      "msg": "harvest D drain NO20261205-174306-085341F.MP4 259700090B 11.548s 21.45 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:52:58",
+      "msg": "harvest D sd_resume after 197.7s"
+    },
+    {
+      "t": "2026-12-30 16:52:59",
+      "msg": "harvest D copy NO20261205-175606-085354B.MP4 64536225B 0.537s 114.55 MB/s dest=spill"
+    },
+    {
+      "t": "2026-12-30 16:52:59",
+      "msg": "harvest D drain NO20261205-174306-085341B.MP4 64551657B 1.064s 57.86 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:53:01",
+      "msg": "harvest D copy NO20261205-175706-085355F.MP4 259697702B 2.036s 121.65 MB/s dest=spill"
+    },
+    {
+      "t": "2026-12-30 16:53:01",
+      "msg": "harvest D sd_pause reason=buffer_cap buffer=4474597145"
+    },
+    {
+      "t": "2026-12-30 16:53:09",
+      "msg": "harvest D drain NO20261205-174406-085342F.MP4 259689990B 9.644s 25.68 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:53:09",
+      "msg": "harvest D sd_resume after 205.8s"
+    },
+    {
+      "t": "2026-12-30 16:53:10",
+      "msg": "harvest D copy NO20261205-175706-085355B.MP4 64529609B 0.534s 115.3 MB/s dest=spill"
+    },
+    {
+      "t": "2026-12-30 16:53:10",
+      "msg": "harvest D drain NO20261205-174406-085342B.MP4 64520429B 1.05s 58.62 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:53:12",
+      "msg": "harvest D copy NO20261205-175806-085356F.MP4 259692478B 2.033s 121.85 MB/s dest=spill"
+    },
+    {
+      "t": "2026-12-30 16:53:12",
+      "msg": "harvest D sd_pause reason=buffer_cap buffer=4474608813"
+    },
+    {
+      "t": "2026-12-30 16:53:22",
+      "msg": "harvest D drain NO20261205-174506-085343F.MP4 259686422B 11.957s 20.71 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:53:22",
+      "msg": "harvest D sd_resume after 216.2s"
+    },
+    {
+      "t": "2026-12-30 16:53:23",
+      "msg": "harvest D copy NO20261205-175806-085356B.MP4 64525005B 0.532s 115.59 MB/s dest=spill"
+    },
+    {
+      "t": "2026-12-30 16:53:23",
+      "msg": "harvest D drain NO20261205-174506-085343B.MP4 64528821B 1.183s 52.0 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:53:25",
+      "msg": "harvest D copy NO20261205-175906-085357F.MP4 259689302B 2.062s 120.09 MB/s dest=spill"
+    },
+    {
+      "t": "2026-12-30 16:53:25",
+      "msg": "harvest D sd_pause reason=buffer_cap buffer=4474607877"
+    },
+    {
+      "t": "2026-12-30 16:53:33",
+      "msg": "harvest D drain NO20261205-174606-085344F.MP4 259699238B 9.974s 24.83 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:53:33",
+      "msg": "harvest D sd_resume after 224.7s"
+    },
+    {
+      "t": "2026-12-30 16:53:34",
+      "msg": "harvest D drain NO20261205-174606-085344B.MP4 64523361B 0.893s 68.91 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:53:34",
+      "msg": "harvest D copy NO20261205-175906-085357B.MP4 64532297B 1.069s 57.58 MB/s dest=spill"
+    },
+    {
+      "t": "2026-12-30 16:53:36",
+      "msg": "harvest D copy NO20261205-180006-085358F.MP4 259680466B 2.049s 120.87 MB/s dest=spill"
+    },
+    {
+      "t": "2026-12-30 16:53:36",
+      "msg": "harvest D sd_pause reason=buffer_cap buffer=4474598041"
+    },
+    {
+      "t": "2026-12-30 16:53:42",
+      "msg": "harvest D drain NO20261205-174706-085345F.MP4 259699762B 7.862s 31.5 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:53:42",
+      "msg": "harvest D sd_resume after 230.1s"
+    },
+    {
+      "t": "2026-12-30 16:53:43",
+      "msg": "harvest D copy NO20261205-180006-085358B.MP4 64530553B 0.54s 113.99 MB/s dest=spill"
+    },
+    {
+      "t": "2026-12-30 16:53:44",
+      "msg": "harvest D copy NO20261205-180106-085359F.MP4 166612518B 1.493s 106.44 MB/s dest=spill"
+    },
+    {
+      "t": "2026-12-30 16:53:44",
+      "msg": "harvest D sd_pause reason=buffer_cap buffer=4446041350"
+    },
+    {
+      "t": "2026-12-30 16:53:44",
+      "msg": "harvest D drain NO20261205-174706-085345B.MP4 64529413B 2.295s 26.81 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:54:02",
+      "msg": "harvest D drain NO20261205-174806-085346F.MP4 259696782B 18.101s 13.68 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:54:02",
+      "msg": "harvest D sd_resume after 247.8s"
+    },
+    {
+      "t": "2026-12-30 16:54:03",
+      "msg": "harvest D copy NO20261205-180106-085359B.MP4 41840541B 0.352s 113.46 MB/s dest=spill"
+    },
+    {
+      "t": "2026-12-30 16:54:03",
+      "msg": "harvest D card_ejectable wall=384.1s bytes=16419634193"
+    },
+    {
+      "t": "2026-12-30 16:54:04",
+      "msg": "harvest D drain NO20261205-174806-085346B.MP4 64530325B 1.123s 54.78 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:54:10",
+      "msg": "harvest D drain NO20261205-174906-085347F.MP4 259687066B 6.146s 40.3 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:54:13",
+      "msg": "harvest D drain NO20261205-174906-085347B.MP4 64535953B 2.879s 21.38 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:54:27",
+      "msg": "harvest D drain NO20261205-175006-085348F.MP4 259698702B 14.109s 17.55 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:54:28",
+      "msg": "harvest D drain NO20261205-175006-085348B.MP4 64530745B 1.046s 58.82 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:54:35",
+      "msg": "harvest D drain NO20261205-175106-085349F.MP4 259687942B 7.247s 34.17 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:54:36",
+      "msg": "harvest D drain NO20261205-175106-085349B.MP4 64526433B 1.053s 58.42 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:54:41",
+      "msg": "harvest D drain NO20261205-175206-085350F.MP4 259694898B 5.001s 49.53 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:54:43",
+      "msg": "harvest D drain NO20261205-175206-085350B.MP4 64535469B 2.242s 27.46 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:54:57",
+      "msg": "harvest D drain NO20261205-175306-085351F.MP4 259691078B 13.925s 17.78 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:54:58",
+      "msg": "harvest D drain NO20261205-175306-085351B.MP4 64532989B 1.063s 57.91 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:55:04",
+      "msg": "harvest D drain NO20261205-175406-085352F.MP4 259693542B 5.952s 41.61 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:55:06",
+      "msg": "harvest D drain NO20261205-175406-085352B.MP4 64525537B 1.812s 33.97 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:55:17",
+      "msg": "harvest D drain NO20261205-175506-085353F.MP4 259695978B 11.141s 22.23 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:55:18",
+      "msg": "harvest D drain NO20261205-175506-085353B.MP4 64528465B 1.053s 58.42 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:55:23",
+      "msg": "harvest D drain NO20261205-175606-085354F.MP4 259693878B 5.019s 49.35 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:55:25",
+      "msg": "harvest D drain NO20261205-175606-085354B.MP4 64536225B 2.108s 29.19 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:55:37",
+      "msg": "harvest D drain NO20261205-175706-085355F.MP4 259697702B 11.229s 22.06 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:55:41",
+      "msg": "harvest D drain NO20261205-175706-085355B.MP4 64529609B 4.129s 14.9 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:55:45",
+      "msg": "harvest D drain NO20261205-175806-085356F.MP4 259692478B 4.407s 56.2 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:55:47",
+      "msg": "harvest D drain NO20261205-175806-085356B.MP4 64525005B 1.537s 40.03 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:55:58",
+      "msg": "harvest D drain NO20261205-175906-085357F.MP4 259689302B 11.536s 21.47 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:56:00",
+      "msg": "harvest D drain NO20261205-175906-085357B.MP4 64532297B 1.332s 46.22 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:56:14",
+      "msg": "harvest D drain NO20261205-180006-085358F.MP4 259680466B 14.119s 17.54 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:56:24",
+      "msg": "harvest D drain NO20261205-180006-085358B.MP4 64530553B 10.584s 5.81 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:56:40",
+      "msg": "harvest D drain NO20261205-180106-085359F.MP4 166612518B 15.399s 10.32 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:56:41",
+      "msg": "harvest D drain NO20261205-180106-085359B.MP4 41840541B 0.694s 57.51 MB/s dest=kingston"
+    },
+    {
+      "t": "2026-12-30 16:56:41",
+      "msg": "harvest D drain_caught_up"
+    },
+    {
+      "t": "2026-12-30 16:56:41",
+      "msg": "harvest D done eject=384.1s drain=541.8s pause=247.8s sd=40.77 MB/s"
+    },
+    {
+      "t": "2026-12-30 17:01:54",
+      "msg": "encode normal_01_seg_001 kingston rt=1.918 speed=1.92x in=20 out=611065120"
+    },
+    {
+      "t": "2026-12-30 17:07:31",
+      "msg": "encode normal_01_seg_002 kingston rt=1.786 speed=1.79x in=20 out=611264879"
+    },
+    {
+      "t": "2026-12-30 17:38:58",
+      "msg": "encode normal_01_seg_003 kingston rt=2.149 speed=0.286x in=18 out=550854221"
+    },
+    {
+      "t": "2026-12-30 17:42:06",
+      "msg": "encode normal_01_seg_004 kingston rt=2.896 speed=2.9x in=18 out=551771298"
+    },
+    {
+      "t": "2026-12-30 17:46:38",
+      "msg": "encode normal_01_seg_005 kingston rt=1.989 speed=1.99x in=18 out=551404056"
+    },
+    {
+      "t": "2026-12-30 17:48:32",
+      "msg": "encode normal_01_seg_006 kingston rt=1.922 speed=1.92x in=8 out=223640208"
+    },
+    {
+      "t": "2026-12-30 17:50:35",
+      "msg": "concat done in 123.7s size=3100170269"
+    },
+    {
+      "t": "2026-12-30 17:50:36",
+      "msg": "bench5 done"
+    },
+    {
+      "t": "2026-12-30 17:50:36",
+      "msg": "published artifacts to /Volumes/kingston-cuthbert/AutoPilot/bench5"
+    }
+  ],
+  "card_ejectable": true,
+  "sd_mount": "/Volumes/NO NAME",
+  "cache_root": "/Users/cuthbert/Library/Caches/023_AutoPilot/bench5",
+  "media_root": "/Volumes/kingston-cuthbert/AutoPilot",
+  "updated_at": "2026-12-30T14:50:36Z",
+  "trip_index": 4,
+  "duration_s": 3038.39969,
+  "segments_plan": 6,
+  "inventory": {
+    "files": 102,
+    "front_bytes": 13151285014,
+    "back_bytes": 3268349179,
+    "bytes": 16419634193,
+    "duration_s": 3038.39969
+  },
+  "transfer": {
+    "step": "concat −c copy",
+    "name": "normal_pass_01.mp4",
+    "from_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/work/segments",
+    "to_path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/work/normal_pass_01.mp4"
+  },
+  "harvest": {
+    "id": "D",
+    "label": "spill (буфер 4 GiB)",
+    "paused": false,
+    "pause_reason": null,
+    "pause_s": 247.781,
+    "overlap_s": 383.713,
+    "files_done": 102,
+    "files_total": 102,
+    "bytes_done": 16419634193,
+    "bytes_total": 16419634193,
+    "pct": 100,
+    "sd": {
+      "bytes_done": 16419634193,
+      "mb_s": 28.91,
+      "file": null
+    },
+    "buffer": {
+      "files": 1,
+      "bytes": 41840541,
+      "cap_bytes": 4294967296,
+      "data_free_bytes": 101167325184
+    },
+    "drain": {
+      "bytes_done": 16377793652,
+      "files_done": 101,
+      "queue": 1,
+      "lag_bytes": 41840541,
+      "mb_s": 28.84
+    }
+  },
+  "host_live": {
+    "t": 1798642110.943469,
+    "cpu_busy_pct": 57.71,
+    "disk_mb_s": 188.71,
+    "volume_used_pct": 20.05,
+    "volume_free_gb": 381.14,
+    "volume_total_gb": 476.74,
+    "mem_used_gb": 6.851,
+    "mem_used_pct": 79.755,
+    "mem_compressed_gb": 3.232
+  },
+  "encode": {
+    "segment_id": "normal_01_seg_006",
+    "input_source": "kingston",
+    "state": "running",
+    "pct": 100,
+    "elapsed_s": 113.6
+  },
+  "duo": {
+    "wall_s": 123.673,
+    "bytes": 3100170269,
+    "path": "/Volumes/kingston-cuthbert/AutoPilot/bench5/work/normal_pass_01.mp4",
+    "compression": 0.1888
+  },
+  "recommendation": "Прямой copy на Kingston медленнее Data: узкое место — запись XS2000. Spill без потолка освобождает карту так же быстро, как stage на Data. С потолком 4 GiB SD ждёт drain; на полной карте time-to-eject вырастет. Encode с Kingston заметно ниже 3.82× — смотреть чтение Kingston, не harvest. Для прода: spill Data→Kingston, один worker, YouTube после съёма карты.",
+  "avg_rt": 2.11
+}

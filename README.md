@@ -21,7 +21,22 @@
 
 Структура на карте: `Normal` / `Event` / `Parking` / `Lapse` / `Photo` (пары Front+Back), плюс `GPSData*.txt` и маркер `.used.file.DR2810`.
 
-## Задачи
+## AutoPilot (YouTube)
+
+Проход карты: реестр → манифест → сегменты дуо → upload → push реестра. Нужны `.venv` с зависимостями из `requirements-dev.txt` и OAuth в `~/.config/023_AutoPilot/`.
+
+```bash
+.venv/bin/python scripts/autopilot_cli.py check
+.venv/bin/python scripts/autopilot_cli.py import-legacy      # один раз с карты (без --tolerant)
+.venv/bin/python scripts/autopilot_cli.py plan --profile fast
+.venv/bin/python scripts/autopilot_cli.py run                # worker в фоне
+.venv/bin/python scripts/autopilot_cli.py web --open         # :8794
+.venv/bin/python scripts/autopilot_cli.py selftest           # короткий private upload
+```
+
+Манифест и артефакты прохода: `{media_root}/passes/<pass_id>/` ([`paths.json`](paths.json)).
+
+## Задачи (временные / bench)
 
 1. **Импорт / склейка минут** — contiguous `Normal` клипы → один MP4 (`-c copy`).
 2. **Dual-cam** — Front сверху + Back снизу (перекодирование, отдельно).

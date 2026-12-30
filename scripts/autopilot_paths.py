@@ -271,3 +271,76 @@ def configured_bench2_work_dir() -> Path:
 
 def paths_config_paths() -> tuple[Path, Path]:
     return _PATHS_FILE, _PATHS_LOCAL
+
+
+def _autopilot_block() -> dict[str, Any]:
+    block = load_paths_config().get("autopilot")
+    return block if isinstance(block, dict) else {}
+
+
+def autopilot_registry_clone() -> Path:
+    env = os.environ.get("AUTOPILOT_REGISTRY_CLONE", "").strip()
+    if env:
+        return Path(env).expanduser()
+    cfg = _autopilot_block().get("registry_clone")
+    if isinstance(cfg, str) and cfg.strip():
+        return Path(cfg.strip()).expanduser()
+    return Path.home() / "work" / "cursor" / "autopilot-clip-registry"
+
+
+def autopilot_passes_subdir() -> str:
+    cfg = _autopilot_block().get("passes_subdir")
+    if isinstance(cfg, str) and cfg.strip():
+        return cfg.strip().strip("/")
+    return "passes"
+
+
+def configured_passes_dir() -> Path:
+    return configured_media_root() / Path(autopilot_passes_subdir())
+
+
+def autopilot_config_dir() -> Path:
+    env = os.environ.get("AUTOPILOT_CONFIG_DIR", "").strip()
+    if env:
+        return Path(env).expanduser()
+    cfg = _autopilot_block().get("config_dir")
+    if isinstance(cfg, str) and cfg.strip():
+        return Path(cfg.strip()).expanduser()
+    return Path.home() / ".config" / "023_AutoPilot"
+
+
+def autopilot_legacy_probe_cache() -> Path:
+    cfg = _autopilot_block().get("legacy_probe_cache")
+    if isinstance(cfg, str) and cfg.strip():
+        return Path(cfg.strip()).expanduser()
+    return (
+        Path.home()
+        / "work"
+        / "cursor"
+        / "70mai_project"
+        / "video"
+        / "Output"
+        / ".probe_cache.json"
+    )
+
+
+def autopilot_web_port() -> int:
+    env = os.environ.get("AUTOPILOT_WEB_PORT", "").strip()
+    if env.isdigit():
+        return int(env)
+    cfg = _autopilot_block().get("web_port")
+    if isinstance(cfg, int) and cfg > 0:
+        return cfg
+    if isinstance(cfg, str) and cfg.strip().isdigit():
+        return int(cfg.strip())
+    return 8794
+
+
+def require_media_root_mounted() -> Path:
+    """Media root with mounted volume check."""
+    mount = media_volume_mount()
+    if not mount.is_dir():
+        raise FileNotFoundError(f"Media volume not mounted: {mount}")
+    root = configured_media_root()
+    root.mkdir(parents=True, exist_ok=True)
+    return root

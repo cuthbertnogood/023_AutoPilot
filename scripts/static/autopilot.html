@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AutoPilot</title>
+  <style>
+    :root { font-family: system-ui, sans-serif; color: #e8e8e8; background: #111; }
+    body { margin: 1rem 1.5rem; max-width: 960px; }
+  h1 { font-size: 1.25rem; font-weight: 600; }
+    .row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.75rem 0; }
+    button, select { font: inherit; padding: 0.35rem 0.75rem; border-radius: 6px; border: 1px solid #444; background: #222; color: inherit; }
+    button.primary { background: #2a5; border-color: #3b6; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid #333; }
+    #log { white-space: pre-wrap; font-size: 0.8rem; background: #1a1a1a; padding: 0.75rem; border-radius: 8px; max-height: 40vh; overflow: auto; }
+    a { color: #8cf; }
+    .bad { color: #f88; }
+  </style>
+</head>
+<body>
+  <h1>AutoPilot — проход YouTube</h1>
+  <div id="env"></div>
+  <div class="row">
+    <label>Профиль <select id="profile"><option value="quality">quality (16 Mbit/s)</option><option value="fast">fast (8 Mbit/s)</option></select></label>
+    <label>Доступ <select id="privacy"><option value="private">private</option><option value="unlisted">unlisted</option><option value="public">public</option></select></label>
+    <button type="button" id="btnPlan">План</button>
+    <button type="button" class="primary" id="btnRun">Запуск</button>
+    <button type="button" id="btnStop">Стоп</button>
+  </div>
+  <table>
+    <thead><tr><th>#</th><th>Режим</th><th>Длительность</th><th>Сегменты</th><th>Upload</th><th>YouTube</th></tr></thead>
+    <tbody id="pubs"></tbody>
+  </table>
+  <p class="bad" id="bad"></p>
+  <div id="log"></div>
+  <script>
+    const params = new URLSearchParams(location.search);
+    let token = params.get('token') || '';
+    if (!token && location.hash.length > 1) token = location.hash.slice(1);
+    if (token) sessionStorage.setItem('autopilot_token', token);
+    token = token || sessionStorage.getItem('autopilot_token') || '';
+    const headers = () => ({ 'Content-Type': 'application/json', 'X-Autopilot-Token': token });
+
+    async function apiPost(path, body) {
+      const r = await fetch(path, { method: 'POST', headers: headers(), body: JSON.stringify(body || {}) });
+      let d;
+      try { d = await r.json(); } catch { throw new Error(`HTTP ${r.status}: not JSON`); }
+      if (!r.ok || d.error) throw new Error(d.error || `HTTP ${r.status}`);
+      return d;
+    }
+
+    function fmtSec(s) {
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      return h ? `${h}h ${m}m` : `${m}m`;
+    }
+
+    async function refresh() {
+      let d;
+      try {
+        const r = await fetch('/api/status');
+        d = await r.json();
+      } catch (e) {
+        document.getElementById('env').innerHTML = `<p class="bad">Панель недоступна: ${e}</p>`;
+        return;
+      }
+      const e = d.env || {};
+      document.getElementById('env').innerHTML =
+        `<p>SD: ${e.sd_card || '<span class="bad">' + (e.sd_error || '?') + '</span>'} · ` +
+        `Media: ${e.media_root || e.media_error || '?'} (${(e.media_free_gb||0).toFixed(0)} GiB free) · ` +
+        `Registry: ${e.registry_initialized ? 'ok' : 'init?'} · YouTube: ${e.youtube_ready ? 'ok' : e.youtube_detail || 'no'}</p>` +
+        (d.pass_id ? `<p>Pass <code>${d.pass_id}</code> · phase <strong>${d.phase}</strong>` +
+          (d.worker && d.worker.pid ? ` · worker pid ${d.worker.pid}` : '') + `</p>` : '');
+      const tbody = document.getElementById('pubs');
+      tbody.innerHTML = '';
+      for (const p of d.publications || []) {
+        const tr = document.createElement('tr');
+        const yt = p.video_id ? `<a href="https://youtu.be/${p.video_id}" target="_blank">${p.video_id}</a>` : '—';
+        tr.innerHTML = `<td>${p.index}</td><td>${p.mode}</td><td>${fmtSec(p.duration_s)}</td>` +
+          `<td>${p.segments_done}/${p.segments_total}</td><td>${p.upload_status}</td><td>${yt}</td>`;
+        tbody.appendChild(tr);
+      }
+      document.getElementById('bad').textContent = (d.bad_clips || []).length ? 'Битые клипы: ' + d.bad_clips.join(', ') : '';
+      document.getElementById('log').textContent = JSON.stringify(d, null, 2);
+    }
+
+    document.getElementById('btnPlan').onclick = async () => {
+      try {
+        await apiPost('/api/plan', {
+          profile: document.getElementById('profile').value,
+          privacy: document.getElementById('privacy').value,
+        });
+      } catch (e) { alert(e.message || e); }
+      refresh();
+    };
+    document.getElementById('btnRun').onclick = async () => {
+      try { await apiPost('/api/run', {}); } catch (e) { alert(e.message || e); }
+      refresh();
+    };
+    document.getElementById('btnStop').onclick = async () => {
+      try { await apiPost('/api/stop', {}); } catch (e) { alert(e.message || e); }
+      refresh();
+    };
+    refresh();
+    setInterval(refresh, 5000);
+  </script>
+</body>
+</html>

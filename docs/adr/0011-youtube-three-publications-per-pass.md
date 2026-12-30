@@ -16,4 +16,4 @@
 
 **Considered:** одно видео на каждую Normal-поездку; mezzanine + второй encode; реестр на SD; `unlisted` по умолчанию (выбран более закрытый `private`).
 
-**Consequences:** сборка — [`0013`](0013-aligned-segmented-dual.md); хранение — [`0014`](0014-media-root-from-paths-config.md). Upload в коде нет.
+**Consequences:** сборка — [`0013`](0013-aligned-segmented-dual.md); хранение — [`0014`](0014-media-root-from-paths-config.md). Upload — [`scripts/autopilot/youtube.py`](../../scripts/autopilot/youtube.py) + worker в [`runner.py`](../../scripts/autopilot/runner.py).

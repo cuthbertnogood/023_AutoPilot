@@ -14,4 +14,4 @@
 
 **Considered:** `.70mai/` на карте как источник правды (отвергнуто — стирается); коммит в публичный репо; [icloud-offload-status](0004-icloud-offload-status-repo.md) (другой домен).
 
-**Consequences:** имя репо и путь клона — [`docs/PROJECT_CONFIGURATION.md`](../PROJECT_CONFIGURATION.md), [`CONTEXT-MAP.md`](../../CONTEXT-MAP.md). Писателя нет.
+**Consequences:** имя репо и путь клона — [`docs/PROJECT_CONFIGURATION.md`](../PROJECT_CONFIGURATION.md), [`CONTEXT-MAP.md`](../../CONTEXT-MAP.md). Писатель — [`scripts/autopilot/registry.py`](../../scripts/autopilot/registry.py) + `autopilot_cli.py import-legacy`.

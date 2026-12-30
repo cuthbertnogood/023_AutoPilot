@@ -11,6 +11,13 @@
     "stage_subdir": "bench/work/staged",
     "merge_out_subdir": "bench/work/out"
   },
+  "autopilot": {
+    "registry_clone": "~/work/cursor/autopilot-clip-registry",
+    "passes_subdir": "passes",
+    "config_dir": "~/.config/023_AutoPilot",
+    "legacy_probe_cache": "~/work/cursor/70mai_project/video/Output/.probe_cache.json",
+    "web_port": 8794
+  },
   "bench2": {
     "share_stage_with_bench1": true,
     "cache_root": "~/Library/Caches/023_AutoPilot",

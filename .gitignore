@@ -23,3 +23,5 @@ Output/iCloudOffload/status.tmp
 Output/iCloudOffload/icloud_link.json
 Output/iCloudOffload/icloud_link.tmp
 Output/iCloudOffload/icloud_link.lock
+Output/AutoPilot/web_token.txt
+Output/AutoPilot/*.pid

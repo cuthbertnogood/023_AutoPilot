@@ -35,8 +35,6 @@ flowchart LR
 клип → поездка (логика режима) → сегмент дуо (encode, общий таймлайн) → публикация (concat −c copy + YouTube)
 ```
 
-В **коде сейчас** (временно): только `клип → поездка` по разрыву `seq` для Normal — см. ниже.
-
 Имена клипов: `^(NO|EV|PA|LA)YYYYMMDD-HHMMSS-<seq>(F|B).MP4$` (см. `scripts/concat_normal_run.py`).
 
 ### Правила поездки
@@ -141,7 +139,7 @@ flowchart LR
 - **Карта SD:** `scripts/sd_card_map.py` — runs по `seq` для визуализации.
 - **Bench / Bench2:** склейка и tiered vs one-shot; прод-выбор one-shot для staged бенча ([`0009`](docs/adr/0009-trip-merge-one-shot-staged.md)).
 
-Нет: проход YouTube, реестр, upload, сегментного encode, импорта `/.70mai/`.
+**AutoPilot (проход YouTube):** [`scripts/autopilot_cli.py`](scripts/autopilot_cli.py), пакет [`scripts/autopilot/`](scripts/autopilot/), панель `http://127.0.0.1:8794/autopilot.html`. Реестр — клон из [`paths.json`](paths.json) `autopilot.registry_clone`. Импорт `/.70mai/` — `import-legacy`.
 
 ## Сборка дуо (целевая, по сегментам)
 

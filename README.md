@@ -23,14 +23,14 @@
 
 ## AutoPilot (YouTube)
 
-Проход карты: реестр → манифест → сегменты дуо → upload → push реестра. Нужны `.venv` с зависимостями из `requirements-dev.txt` и OAuth в `~/.config/023_AutoPilot/`.
+Проход карты: реестр → манифест → съём с SD → сегменты дуо → upload → push реестра. Нужны `.venv` с зависимостями из `requirements-dev.txt` и OAuth в `~/.config/023_AutoPilot/`.
 
 ```bash
 .venv/bin/python scripts/autopilot_cli.py check
 .venv/bin/python scripts/autopilot_cli.py import-legacy      # один раз с карты (без --tolerant)
-.venv/bin/python scripts/autopilot_cli.py plan --profile fast
-.venv/bin/python scripts/autopilot_cli.py run                # worker в фоне
-.venv/bin/python scripts/autopilot_cli.py web --open         # :8794 — этапы encode/upload и прогресс сегментов
+.venv/bin/python scripts/autopilot_cli.py plan --profile fast --privacy private --modes Normal --max-trips 1
+.venv/bin/python scripts/autopilot_cli.py run                # worker в фоне; после съёма карту можно извлечь
+.venv/bin/python scripts/autopilot_cli.py web --open         # :8794 — статус, съём, encode/upload
 .venv/bin/python scripts/autopilot_cli.py selftest           # короткий private upload
 ```
 

@@ -42,3 +42,6 @@ def test_registry_roundtrip():
         commit_publication(repo, doc)
         names = load_published_clip_names(repo)
         assert "NO20260101-120000-000001F.MP4" in names
+        readme = (repo / "README.md").read_text(encoding="utf-8")
+        assert "https://youtu.be/abc" in readme
+        assert "`t1`" in readme

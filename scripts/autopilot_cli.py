@@ -102,6 +102,12 @@ def cmd_plan(args: argparse.Namespace) -> int:
         return 1
 
 
+def cmd_watch(args: argparse.Namespace) -> int:
+    from autopilot.runner import watch_pass
+
+    return watch_pass(args.pass_id)
+
+
 def cmd_run(args: argparse.Namespace) -> int:
     if args.pass_id:
         pass_id = args.pass_id
@@ -119,6 +125,12 @@ def cmd_run(args: argparse.Namespace) -> int:
             print(exc, file=sys.stderr)
             return 1
     pid = spawn_worker(pass_id, resume=not args.no_resume)
+    try:
+        from autopilot.supervise import ensure_web_agent
+
+        ensure_web_agent()
+    except Exception as exc:  # noqa: BLE001
+        print(f"web agent skipped: {exc}", file=sys.stderr)
     print(f"worker pid={pid} pass_id={pass_id}")
     return 0
 
@@ -226,6 +238,10 @@ def main(argv: list[str] | None = None) -> int:
     p_stop = sub.add_parser("stop")
     p_stop.add_argument("--pass-id", required=True)
     p_stop.set_defaults(func=cmd_stop)
+
+    p_watch = sub.add_parser("watch")
+    p_watch.add_argument("--pass-id", required=True)
+    p_watch.set_defaults(func=cmd_watch)
 
     p_web = sub.add_parser("web")
     p_web.add_argument("--port", type=int, default=8794)

@@ -51,8 +51,6 @@
 
 ### Дальше
 
-1. ADR/флаг: spill/stage Normal-клипов перед encode (резерв Data 25 GiB; потолок буфера на полной карте).
-2. Жёстко один `run-worker` на хост (уже в runner — не дублировать руками).
-3. Контрольный проход 1–2 поездок с spill в prod CLI; encode писать на Data или Kingston после drain, без конкуренции TLC.
+Съём spill в боевом CLI и статус `card_ejectable` — сделано (ADR 0015). Остаётся контрольный проход полной карты (Event/Parking тоже) и сверка encode realtime× vs bench4 3.82× / bench5 2.11×.
 
-Не входит: смена кодека, Event/Parking.
+Не входит: смена кодека.

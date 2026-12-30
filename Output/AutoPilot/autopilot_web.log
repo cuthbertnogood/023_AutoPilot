@@ -1,0 +1,16 @@
+127.0.0.1 - - [30/Dec/2026 18:03:47] "GET /autopilot.html HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 18:03:48] "GET /autopilot.html?token=WWNQdWxP4IvtW6VO50JzEfYJjRBzSWg4 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 18:03:48] code 404, message File not found
+127.0.0.1 - - [30/Dec/2026 18:03:48] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [30/Dec/2026 18:37:12] "GET /autopilot.html HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 18:37:16] "GET /autopilot.html HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 18:37:24] "GET /autopilot.html?token=WWNQdWxP4IvtW6VO50JzEfYJjRBzSWg4 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 18:37:42] "GET /autopilot.html HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 18:37:52] "GET /autopilot.html HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 19:54:42] "GET /autopilot.html HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 19:54:54] "GET /autopilot.html HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 23:05:14] "POST /api/run HTTP/1.1" 403 -
+127.0.0.1 - - [30/Dec/2026 23:05:24] "POST /api/run HTTP/1.1" 403 -
+127.0.0.1 - - [30/Dec/2026 23:05:30] "GET /autopilot.html HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 23:05:33] "POST /api/plan HTTP/1.1" 403 -
+127.0.0.1 - - [30/Dec/2026 23:05:39] "POST /api/stop HTTP/1.1" 403 -

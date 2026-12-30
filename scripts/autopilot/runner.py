@@ -7,6 +7,7 @@ import os
 import signal
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 from typing import Any
@@ -17,6 +18,12 @@ from autopilot.encode import (
     slots_for_segment,
     verify_publication,
     verify_segment,
+)
+from autopilot.harvest import (
+    HarvestController,
+    clips_from_slots,
+    input_source_for_slots,
+    remap_slots,
 )
 from autopilot.io_util import atomic_write_json
 from autopilot.planner import (
@@ -56,6 +63,8 @@ LOCK_NAME = ".pass.lock"
 STATUS_NAME = "status.json"
 STOP_NAME = ".stop"
 WORKER_PID = "worker.pid"
+_PERSIST_LOCK = threading.Lock()
+_live_harvest: HarvestController | None = None
 
 
 class PassRunnerError(RuntimeError):
@@ -70,16 +79,37 @@ def _status_path(pass_dir: Path) -> Path:
     return pass_dir / STATUS_NAME
 
 
+def _pass_status(manifest: PassManifest, harvest: HarvestController | None) -> str:
+    if manifest.phase in ("done", "stopped", "planned"):
+        return manifest.phase
+    stage = str((manifest.progress or {}).get("stage") or "")
+    if stage:
+        return stage
+    if harvest and harvest.index.card_ejectable and not harvest.index.drain_complete:
+        return "drain"
+    return "running"
+
+
 def write_status(pass_dir: Path, manifest: PassManifest, extra: dict[str, Any] | None = None) -> None:
     data = manifest_to_dict(manifest)
-    data["worker"] = extra or {}
+    extra = dict(extra or {})
+    pid = extra.pop("pid", None)
+    data["worker"] = {"pid": pid} if pid is not None else extra.pop("worker", {})
+    data.update(extra)
     atomic_write_json(_status_path(pass_dir), data)
 
 
 def persist_pass(pass_dir: Path, manifest: PassManifest, *, worker_pid: int | None = None) -> None:
-    write_manifest(manifest, pass_dir)
     pid = worker_pid if worker_pid is not None else os.getpid()
-    write_status(pass_dir, manifest, {"pid": pid})
+    extra: dict[str, Any] = {"pid": pid}
+    harvest = _live_harvest
+    extra["status"] = _pass_status(manifest, harvest)
+    extra["card_ejectable"] = bool(harvest and harvest.index.card_ejectable)
+    if harvest:
+        extra["harvest"] = harvest.snapshot()
+    with _PERSIST_LOCK:
+        write_manifest(manifest, pass_dir)
+        write_status(pass_dir, manifest, extra)
 
 
 def _log_worker(msg: str) -> None:
@@ -162,10 +192,12 @@ def prepare_plan(
     pass_dir = pass_dir_for(manifest.pass_id)
     if not skip_disk_check:
         from autopilot.planner import check_free_space
+        from autopilot.harvest import check_data_reserve, spill_dir
 
         check_free_space(pass_dir, manifest)
+        check_data_reserve(spill_dir(manifest.pass_id))
     write_manifest(manifest, pass_dir)
-    write_status(pass_dir, manifest)
+    write_status(pass_dir, manifest, {"status": "planned", "card_ejectable": False})
     return manifest
 
 
@@ -180,6 +212,18 @@ def _mask_published_clips(slots: list, published: set[str]) -> list:
         back = s.back if not (s.back and s.back.name in published) else None
         out.append(replace(s, front=front, back=back))
     return out
+
+
+def _slots_for_publications(slots: list, publications, mode: str) -> list:
+    wanted: set[int] = set()
+    for pub in publications:
+        if pub.mode != mode:
+            continue
+        for seg in pub.segments:
+            wanted.update(range(int(seg.slot_start), int(seg.slot_end) + 1))
+    if not wanted:
+        return []
+    return [s for s in slots if s.index in wanted]
 
 
 def _slots_by_mode(card_root: Path, mode: str, published: set[str]) -> list:
@@ -211,19 +255,24 @@ def _clip_names_from_slots(slots) -> list[tuple[str, str]]:
 
 
 def run_pass(pass_id: str, *, resume: bool = True) -> None:
+    global _live_harvest
     require_media_root_mounted()
     pass_dir = pass_dir_for(pass_id)
     if not (pass_dir / "manifest.json").is_file():
         raise PassRunnerError(f"No manifest for pass {pass_id}")
     manifest = load_manifest(pass_dir)
-    card = Path(manifest.card_root)
-    if not card.is_dir():
-        raise PassRunnerError(f"Card path missing: {card}")
     repo = autopilot_registry_clone()
     pull_ff_only(repo)
     published = load_published_clip_names(repo)
     acquire_lock(pass_dir)
     caffeinate: subprocess.Popen[Any] | None = None
+    harvest = HarvestController(
+        pass_id,
+        pass_dir,
+        on_progress=lambda: persist_pass(pass_dir, manifest),
+        on_event=_log_worker,
+    )
+    _live_harvest = harvest
     try:
         caffeinate = subprocess.Popen(
             ["caffeinate", "-dims", "-w", str(os.getpid())],
@@ -231,12 +280,51 @@ def run_pass(pass_id: str, *, resume: bool = True) -> None:
             stderr=subprocess.DEVNULL,
         )
         manifest.phase = "running"
+        _touch_progress(manifest, stage="harvest", pct=0)
         persist_pass(pass_dir, manifest, worker_pid=os.getpid())
         _log_worker(f"pass {pass_id} running pid={os.getpid()}")
         slots_cache: dict[str, list] = {}
-        for mode in ("Normal", "Event", "Parking"):
-            if any(p.mode == mode for p in manifest.publications):
-                slots_cache[mode] = _slots_by_mode(card, mode, published)
+        modes = [m for m in ("Normal", "Event", "Parking") if any(p.mode == m for p in manifest.publications)]
+        if harvest.index.copy_complete and harvest.index.slots_by_mode:
+            _log_worker("harvest resume without SD copy")
+            harvest.ensure()
+            for mode in modes:
+                slots_cache[mode] = harvest.slots_for_mode(mode)
+        else:
+            card = Path(manifest.card_root)
+            if not card.is_dir():
+                raise PassRunnerError(f"Card path missing: {card}")
+            for mode in modes:
+                slots_cache[mode] = _slots_for_publications(
+                    _slots_by_mode(card, mode, published),
+                    manifest.publications,
+                    mode,
+                )
+            harvest.remember_slots(slots_cache)
+            planned_clips = []
+            for slots in slots_cache.values():
+                planned_clips.extend(clips_from_slots(slots))
+            if not planned_clips:
+                raise PassRunnerError("Plan has no clips to harvest")
+            pub_slot_n = sum(
+                1 + int(seg.slot_end) - int(seg.slot_start)
+                for pub in manifest.publications
+                for seg in pub.segments
+            )
+            if len(slots_cache.get("Normal") or []) + len(slots_cache.get("Event") or []) + len(
+                slots_cache.get("Parking") or []
+            ) > pub_slot_n:
+                raise PassRunnerError(
+                    f"Harvest slots exceed plan ({sum(len(s) for s in slots_cache.values())} > {pub_slot_n})"
+                )
+            _log_worker(f"harvest start files={len(planned_clips)} slots={pub_slot_n}")
+            harvest.ensure(planned_clips)
+            for mode in modes:
+                slots_cache[mode] = remap_slots(slots_cache[mode], harvest.path_for)
+        _log_worker(
+            "harvest card_ejectable "
+            f"wall={harvest.index.time_to_eject_s}s files={len(harvest.index.files)}"
+        )
         for pub in manifest.publications:
             if stop_requested(pass_dir):
                 manifest.phase = "stopped"
@@ -288,6 +376,8 @@ def run_pass(pass_id: str, *, resume: bool = True) -> None:
                 )
                 _log_worker(f"encode {pub.mode} seg {seg_i}/{seg_total} {seg.id}")
                 persist_pass(pass_dir, manifest)
+                clip_names = [c.name for s in slots for c in (s.front, s.back) if c]
+                harvest.mark_in_use(clip_names)
                 try:
                     seg_metrics: dict[str, Any] = {}
                     encode_segment(
@@ -297,7 +387,7 @@ def run_pass(pass_id: str, *, resume: bool = True) -> None:
                         bitrate=manifest.bitrate,
                         on_progress=_encode_progress,
                         metrics=seg_metrics,
-                        input_source="sd",
+                        input_source=input_source_for_slots(slots, harvest.spill),
                     )
                     verify_segment(seg, pass_dir / seg.path, fps)
                     seg.status = "done"
@@ -306,11 +396,17 @@ def run_pass(pass_id: str, *, resume: bool = True) -> None:
                     if bad:
                         manifest.bad_clips.append(bad)
                         published.add(bad)
-                        slots_cache[pub.mode] = _slots_by_mode(card, pub.mode, published)
-                        manifest = _replan_pub(manifest, pub.mode, card, published, profile=manifest.profile)
+                        slots_cache[pub.mode] = _slots_from_harvest_or_card(
+                            harvest, pub.mode, published, Path(manifest.card_root)
+                        )
+                        manifest = _replan_pub(
+                            manifest, pub.mode, slots_cache[pub.mode], published, profile=manifest.profile
+                        )
                         persist_pass(pass_dir, manifest)
                         raise PassRunnerError(f"Bad clip {bad}, replan required") from exc
                     raise
+                finally:
+                    harvest.unmark_in_use(clip_names)
                 seg_paths.append(pass_dir / seg.path)
                 done_s = time.perf_counter() - t0
                 _log_worker(f"encode done {seg.id} in {done_s:.0f}s")
@@ -423,6 +519,8 @@ def run_pass(pass_id: str, *, resume: bool = True) -> None:
                 seg_path.unlink(missing_ok=True)
             if out_path.is_file():
                 out_path.unlink(missing_ok=True)
+        harvest.wait_drain()
+        harvest.cleanup_spill()
         push_pending(repo)
         manifest.phase = "done"
         _touch_progress(manifest, stage="registry", pct=100)
@@ -432,6 +530,7 @@ def run_pass(pass_id: str, *, resume: bool = True) -> None:
 
         shutil.rmtree(pass_dir, ignore_errors=True)
     finally:
+        _live_harvest = None
         release_lock(pass_dir)
         if caffeinate:
             caffeinate.terminate()
@@ -472,11 +571,19 @@ def _diagnose_bad_clip(slots, exc: Exception) -> str | None:
     return None
 
 
-def _replan_pub(manifest, mode, card, published, profile):
+def _slots_from_harvest_or_card(harvest: HarvestController, mode: str, published: set[str], card: Path):
+    if harvest.index.copy_complete and harvest.index.slots_by_mode.get(mode):
+        slots = harvest.slots_for_mode(mode)
+        from autopilot.planner import _filter_slots
+
+        return _mask_published_clips(_filter_slots(slots, published), published)
+    return _slots_by_mode(card, mode, published)
+
+
+def _replan_pub(manifest, mode, slots, published, profile):
     pubs_other = [p for p in manifest.publications if p.mode != mode]
     from autopilot.planner import _split_publications
 
-    slots = _slots_by_mode(card, mode, published)
     trips = trips_for_mode(slots, mode)
     new_pubs = _split_publications(mode, slots, trips, profile=profile, pass_id=manifest.pass_id)
     manifest.publications = sorted(pubs_other + new_pubs, key=lambda p: (p.mode, p.index))
@@ -514,7 +621,14 @@ def spawn_worker(pass_id: str, *, resume: bool = True) -> int:
     other = find_running_worker_pass()
     if other and other != pass_id:
         raise PassRunnerError(f"Another pass worker is running: {other}")
+    if other == pass_id:
+        pid = _running_pid_for(pass_id)
+        if pid:
+            _ensure_watch(pass_id)
+            return pid
     pass_dir = pass_dir_for(pass_id)
+    if not (pass_dir / "manifest.json").is_file():
+        raise PassRunnerError(f"No manifest for pass {pass_id}")
     log_path = pass_dir / "worker.log"
     cmd = [
         sys.executable,
@@ -528,12 +642,67 @@ def spawn_worker(pass_id: str, *, resume: bool = True) -> int:
     with open(log_path, "ab") as logf:
         proc = subprocess.Popen(
             cmd,
+            stdin=subprocess.DEVNULL,
             stdout=logf,
             stderr=subprocess.STDOUT,
             start_new_session=True,
+            close_fds=True,
         )
     (pass_dir / WORKER_PID).write_text(str(proc.pid), encoding="utf-8")
+    _ensure_watch(pass_id)
     return proc.pid
+
+
+def _running_pid_for(pass_id: str) -> int | None:
+    pass_dir = pass_dir_for(pass_id)
+    for name in (LOCK_NAME, WORKER_PID):
+        path = pass_dir / name
+        if not path.is_file():
+            continue
+        try:
+            pid = int(path.read_text(encoding="utf-8").strip())
+        except ValueError:
+            continue
+        if _worker_pid_alive(pid):
+            return pid
+    return None
+
+
+def _ensure_watch(pass_id: str) -> None:
+    if os.environ.get("AUTOPILOT_WATCHING") == "1":
+        return
+    try:
+        from autopilot.supervise import ensure_watch_agent
+
+        ensure_watch_agent(pass_id)
+    except Exception as exc:  # noqa: BLE001
+        _log_worker(f"watch agent skipped: {exc}")
+
+
+def watch_pass(pass_id: str, *, interval_s: float = 15.0) -> int:
+    """Stay up until the pass is done; respawn the worker if it dies."""
+    os.environ["AUTOPILOT_WATCHING"] = "1"
+    from autopilot.planner import load_manifest
+    from autopilot.supervise import bootout_watch_agent
+
+    pass_dir = pass_dir_for(pass_id)
+    while True:
+        if not (pass_dir / "manifest.json").is_file():
+            bootout_watch_agent()
+            return 0
+        if stop_requested(pass_dir):
+            return 0
+        try:
+            phase = load_manifest(pass_dir).phase
+        except (OSError, ValueError):
+            phase = ""
+        if phase in ("done", "stopped"):
+            bootout_watch_agent()
+            return 0
+        if not _running_pid_for(pass_id):
+            _log_worker(f"watch: worker dead, resume {pass_id}")
+            spawn_worker(pass_id, resume=True)
+        time.sleep(interval_s)
 
 
 def check_environment() -> dict[str, Any]:

@@ -1,0 +1,13 @@
+---
+description: AutoPilot web and pass worker must survive the agent shell
+globs: scripts/autopilot/*.py, scripts/open_autopilot_web.sh, scripts/autopilot_cli.py
+alwaysApply: false
+---
+
+# AutoPilot processes
+
+- Never start web or `run-worker` with shell `&` — the agent shell kills that process group (exit 137) when the turn ends.
+- Web: `./scripts/open_autopilot_web.sh` or LaunchAgent `su.ffg.autopilot.web` (`KeepAlive`).
+- Pass: `autopilot_cli.py run` (Popen `start_new_session` + stdin DEVNULL) and LaunchAgent `su.ffg.autopilot.pass-watch` which resumes the worker if it dies.
+- Do not start a second worker while `.pass.lock` is live.
+- Before saying the panel is up: port 8794 listens and `curl http://127.0.0.1:8794/autopilot.html` is HTTP 200.

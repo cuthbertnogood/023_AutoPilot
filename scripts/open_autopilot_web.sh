@@ -1,5 +1,6 @@
 #!/bin/bash
-# AutoPilot dashboard — survives after the launching terminal closes.
+# AutoPilot dashboard. Prefer LaunchAgent (survives agent shell / exit 137).
+# Usage: ./scripts/open_autopilot_web.sh [--supervise]
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
@@ -8,9 +9,22 @@ OUT="${ROOT}/Output/AutoPilot"
 PORT="${AUTOPILOT_WEB_PORT:-8794}"
 LOG="${OUT}/autopilot_web.log"
 mkdir -p "$OUT"
-if lsof -nP -iTCP:"${PORT}" -sTCP:LISTEN -t >/dev/null 2>&1; then
-  echo "already listening on ${PORT}"
-else
+
+port_up() {
+  lsof -nP -iTCP:"${PORT}" -sTCP:LISTEN -t >/dev/null 2>&1
+}
+
+if [[ "${1:-}" == "--supervise" ]]; then
+  while true; do
+    if port_up; then
+      sleep 10
+    else
+      exec "$PY" "$ROOT/scripts/autopilot/web.py" --port "${PORT}"
+    fi
+  done
+fi
+
+if ! port_up; then
   nohup "$PY" "$ROOT/scripts/autopilot/web.py" --port "${PORT}" >>"$LOG" 2>&1 &
   disown
   for _ in $(seq 1 40); do

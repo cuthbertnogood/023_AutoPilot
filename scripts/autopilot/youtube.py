@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import sys
 import time
 from pathlib import Path
 from typing import Any, Callable
 
+from autopilot.constants import REGISTRY_GITHUB_URL
 from autopilot_paths import autopilot_config_dir
 
 _CONFIG = autopilot_config_dir()
@@ -83,6 +85,37 @@ def format_chapters(chapters: list[dict[str, Any]]) -> str:
     return "\n".join(lines)
 
 
+_WALL_TIME_RE = re.compile(r"(?<!\d)(\d{1,2}):(\d{2})(?::(\d{2}))?(?!\d)")
+_LINE_HEAD_TS_RE = re.compile(
+    r"^(?P<head>(?:https://youtu\.be/\S+\?t=\d+\s+)?)(?P<ts>\d{1,2}:\d{2}(?::\d{2})?)(?P<rest>\s+.*)?$"
+)
+
+
+def _dots_wall_times(text: str) -> str:
+    def repl(m: re.Match[str]) -> str:
+        hh, mm, ss = m.group(1), m.group(2), m.group(3)
+        return f"{hh}.{mm}.{ss}" if ss is not None else f"{hh}.{mm}"
+
+    return _WALL_TIME_RE.sub(repl, text)
+
+
+def normalize_youtube_description(text: str) -> str:
+    """Keep leading chapter/seek timestamps; wall-clock times become dotted."""
+    out: list[str] = []
+    for line in (text or "").splitlines():
+        m = _LINE_HEAD_TS_RE.match(line)
+        if m and (m.group("rest") or m.group("head")):
+            rest = _dots_wall_times(m.group("rest") or "")
+            out.append(f"{m.group('head')}{m.group('ts')}{rest}")
+        else:
+            out.append(_dots_wall_times(line))
+    body = "\n".join(out).rstrip()
+    link = f"Карта публикаций: {REGISTRY_GITHUB_URL}"
+    if link not in body:
+        body = f"{link}\n\n{body}" if body else link
+    return body + ("\n" if body else "")
+
+
 def build_description(
     *,
     pass_id: str,
@@ -94,6 +127,7 @@ def build_description(
         f"autopilot_pass_id={pass_id}",
         f"autopilot_mode={mode}",
         f"autopilot_publication={publication_index}",
+        f"Карта публикаций: {REGISTRY_GITHUB_URL}",
     ]
     if chapters:
         parts.append("")

@@ -1,0 +1,578 @@
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'
+watch: worker dead, resume 20261230T150333Z
+Traceback (most recent call last):
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 260, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 256, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot_cli.py", line 108, in cmd_watch
+    return watch_pass(args.pass_id)
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 701, in watch_pass
+    spawn_worker(pass_id, resume=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/cuthbert/work/cursor/023_AutoPilot/scripts/autopilot/runner.py", line 640, in spawn_worker
+    with open(log_path, "ab") as logf:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Volumes/kingston-cuthbert/AutoPilot/passes/20261230T150333Z/worker.log'

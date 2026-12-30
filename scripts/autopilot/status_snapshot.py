@@ -9,10 +9,11 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from autopilot.harvest import enrich_harvest_eject
 from autopilot.planner import PassManifest, load_manifest, manifest_from_dict
 from autopilot.io_util import read_json
 
-PIPELINE_STAGES = ("encode", "concat", "upload", "registry")
+PIPELINE_STAGES = ("harvest", "drain", "encode", "concat", "upload", "registry")
 
 
 def parse_ffmpeg_progress_out_time_ms(line: str) -> int | None:
@@ -138,16 +139,39 @@ def _infer_progress(
     return out
 
 
-def _pipeline_nodes(progress: dict[str, Any], phase: str | None) -> list[dict[str, Any]]:
+def _pipeline_nodes(
+    progress: dict[str, Any],
+    phase: str | None,
+    *,
+    card_ejectable: bool = False,
+    drain_complete: bool = False,
+) -> list[dict[str, Any]]:
     stage = str(progress.get("stage") or "")
     if phase not in ("running", "planned"):
         stage = ""
+    later = ("encode", "concat", "upload", "registry")
     order = list(PIPELINE_STAGES)
     active_idx = order.index(stage) if stage in order else -1
     nodes = []
     for i, name in enumerate(order):
-        if phase in ("done", "stopped"):
-            state = "done" if phase == "done" and name == "registry" else "wait"
+        if phase == "done":
+            state = "done"
+        elif phase == "stopped":
+            state = "wait"
+        elif name == "harvest":
+            if card_ejectable or stage in later:
+                state = "done"
+            elif stage == "harvest":
+                state = "active"
+            else:
+                state = "wait"
+        elif name == "drain":
+            if drain_complete or stage in ("concat", "upload", "registry"):
+                state = "done"
+            elif stage in ("harvest", "drain", "encode"):
+                state = "active"
+            else:
+                state = "wait"
         elif active_idx < 0:
             state = "wait"
         elif i < active_idx:
@@ -333,6 +357,9 @@ def build_snapshot(
             "env": env,
             "pass_id": None,
             "phase": None,
+            "status": None,
+            "card_ejectable": False,
+            "harvest": {},
             "worker": {},
             "progress": {},
             "pipeline": {"nodes": []},
@@ -356,17 +383,43 @@ def build_snapshot(
     if pid:
         worker["pid"] = pid
 
+    status_raw: dict[str, Any] = {}
+    stat_path = pass_dir / "status.json"
+    if stat_path.is_file():
+        try:
+            loaded = read_json(stat_path)
+            if isinstance(loaded, dict):
+                status_raw = loaded
+        except (OSError, ValueError):
+            status_raw = {}
+    harvest = status_raw.get("harvest") if isinstance(status_raw.get("harvest"), dict) else {}
+    if harvest:
+        harvest = enrich_harvest_eject(harvest)
+    card_ejectable = bool(status_raw.get("card_ejectable") or harvest.get("card_ejectable"))
+    drain_complete = bool(harvest.get("drain_complete"))
+    pass_status = str(status_raw.get("status") or progress.get("stage") or manifest.phase)
+
     return {
         "env": env,
         "pass_id": manifest.pass_id,
         "phase": manifest.phase,
+        "status": pass_status,
+        "card_ejectable": card_ejectable,
+        "harvest": harvest,
         "profile": manifest.profile,
         "privacy": manifest.privacy,
         "bitrate": manifest.bitrate,
         "worker": worker,
         "manifest_updated_at": man_mtime,
         "progress": progress,
-        "pipeline": {"nodes": _pipeline_nodes(progress, manifest.phase)},
+        "pipeline": {
+            "nodes": _pipeline_nodes(
+                progress,
+                manifest.phase,
+                card_ejectable=card_ejectable,
+                drain_complete=drain_complete,
+            )
+        },
         "publications": publication_rows(manifest, active_segment_id=part_id),
         "bad_clips": list(manifest.bad_clips),
         "log_tail": _tail_log(pass_dir),

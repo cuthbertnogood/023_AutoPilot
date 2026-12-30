@@ -6,10 +6,18 @@ import json
 import subprocess
 import time
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from autopilot.constants import REGISTRY_INIT_MARKER, REGISTRY_PUBLICATIONS_DIR
+from autopilot.constants import (
+    CLIP_RE,
+    REGISTRY_CATALOG_FILE,
+    REGISTRY_GITHUB_URL,
+    REGISTRY_INIT_MARKER,
+    REGISTRY_MAP_FILE,
+    REGISTRY_PUBLICATIONS_DIR,
+)
 from autopilot.io_util import atomic_write_json, read_json, safe_clip_name
 
 GIT_TIMEOUT_SEC = 120.0
@@ -132,6 +140,124 @@ def publication_path(repo: Path, publication_id: str) -> Path:
     return registry_publications_dir(repo) / f"{safe_id}.json"
 
 
+def _clip_start(name: str) -> datetime | None:
+    m = CLIP_RE.match(safe_clip_name(name))
+    if not m:
+        return None
+    return datetime.strptime(m.group("date") + m.group("time"), "%Y%m%d%H%M%S")
+
+
+def _publication_span(doc: dict[str, Any]) -> tuple[datetime | None, datetime | None]:
+    starts: list[datetime] = []
+    for clip in doc.get("clips") or []:
+        name = clip.get("name") if isinstance(clip, dict) else clip
+        if not name:
+            continue
+        start = _clip_start(str(name))
+        if start is not None:
+            starts.append(start)
+    if not starts:
+        return None, None
+    return min(starts), max(starts)
+
+
+def _registry_by_video(repo: Path) -> dict[str, dict[str, Any]]:
+    out: dict[str, dict[str, Any]] = {}
+    pub = registry_publications_dir(repo)
+    if not pub.is_dir():
+        return out
+    for path in sorted(pub.glob("*.json")):
+        try:
+            doc = read_json(path)
+        except (json.JSONDecodeError, OSError):
+            continue
+        vid = str(doc.get("video_id") or "")
+        if vid:
+            out[vid] = doc
+    return out
+
+
+def load_youtube_catalog(repo: Path) -> list[dict[str, Any]]:
+    path = repo / REGISTRY_CATALOG_FILE
+    if not path.is_file():
+        return []
+    try:
+        doc = read_json(path)
+    except (json.JSONDecodeError, OSError):
+        return []
+    videos = doc.get("videos") if isinstance(doc, dict) else None
+    return [v for v in videos or [] if isinstance(v, dict) and v.get("video_id")]
+
+
+def render_publication_map(repo: Path) -> str:
+    registry = _registry_by_video(repo)
+    catalog = load_youtube_catalog(repo)
+    lines = [
+        "# Карта публикаций AutoPilot",
+        "",
+        "Все ролики 70mai на YouTube и реестр клипов. У каждой строки есть обратная ссылка на видео.",
+        "",
+        f"Репозиторий: {REGISTRY_GITHUB_URL}",
+        "",
+    ]
+    if catalog:
+        lines.extend(
+            [
+                "## Все ролики на YouTube",
+                "",
+                "| Опубликовано | Длительность | Доступ | Видео | Название | Реестр |",
+                "|---|---|---|---|---|---|",
+            ]
+        )
+        for item in catalog:
+            vid = str(item.get("video_id") or "")
+            pub = registry.get(vid) or {}
+            clips = len(pub.get("clips") or [])
+            reg = f"`{pub.get('publication_id')}` ({clips})" if pub else "—"
+            title = str(item.get("title") or "—").replace("|", "/")
+            lines.append(
+                f"| {item.get('published_at') or '—'} | {item.get('duration') or '—'} | "
+                f"{item.get('privacy') or '—'} | [YouTube](https://youtu.be/{vid}) | "
+                f"{title} | {reg} |"
+            )
+        lines.append("")
+    rows: list[tuple[datetime, str]] = []
+    for vid, doc in registry.items():
+        start, last = _publication_span(doc)
+        start_s = start.strftime("%Y-%m-%d %H:%M:%S") if start else "—"
+        last_s = last.strftime("%Y-%m-%d %H:%M:%S") if last else "—"
+        yt = f"[YouTube](https://youtu.be/{vid})" if vid else "—"
+        sort_key = start or datetime.min
+        rows.append(
+            (
+                sort_key,
+                f"| {start_s} | {last_s} | {doc.get('mode') or '—'} | {yt} | "
+                f"{len(doc.get('clips') or [])} | `{doc.get('publication_id') or '—'}` | "
+                f"{doc.get('pass_id') or '—'} |",
+            )
+        )
+    rows.sort(key=lambda item: item[0], reverse=True)
+    lines.extend(
+        [
+            "## Реестр клипов",
+            "",
+            "| Начало записи | Последний клип | Режим | Видео | Клипов | Публикация | Проход |",
+            "|---|---|---|---|---:|---|---|",
+        ]
+    )
+    lines.extend(line for _, line in rows)
+    if not rows:
+        lines.append("| — | — | — | — | 0 | — | — |")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def write_publication_map(repo: Path) -> Path:
+    path = repo / REGISTRY_MAP_FILE
+    path.write_text(render_publication_map(repo), encoding="utf-8")
+    return path
+
+
 def commit_publication(repo: Path, doc: dict[str, Any]) -> None:
     ensure_clone(repo)
     if has_unpushed_commits(repo):
@@ -139,7 +265,8 @@ def commit_publication(repo: Path, doc: dict[str, Any]) -> None:
     pub_id = str(doc["publication_id"])
     path = publication_path(repo, pub_id)
     atomic_write_json(path, doc)
-    _run_git(repo, "add", str(path.relative_to(repo)))
+    map_path = write_publication_map(repo)
+    _run_git(repo, "add", str(path.relative_to(repo)), str(map_path.relative_to(repo)))
     msg = f"Registry: {doc.get('mode', '?')} {pub_id} ({len(doc.get('clips') or [])} clips)"
     _run_git(repo, "commit", "-m", msg)
     push_pending(repo)

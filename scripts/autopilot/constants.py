@@ -30,3 +30,6 @@ FPS_PARKING = 15
 
 REGISTRY_INIT_MARKER = "INIT.json"
 REGISTRY_PUBLICATIONS_DIR = "publications"
+REGISTRY_MAP_FILE = "README.md"
+REGISTRY_CATALOG_FILE = "youtube_catalog.json"
+REGISTRY_GITHUB_URL = "https://github.com/cuthbertnogood/autopilot-clip-registry"

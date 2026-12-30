@@ -165,6 +165,21 @@ def _merge_short_chapters(chapters: list[Chapter], total_dur: float) -> list[Cha
     return merged if len(merged) >= MIN_CHAPTERS else []
 
 
+def _yt_wall(dt) -> str:
+    """Wall clock for chapter titles; dots so YouTube does not link HH:MM."""
+    return dt.strftime("%Y-%m-%d %H.%M.%S")
+
+
+def _yt_duration(seconds: float) -> str:
+    """Chapter length without colons, so YouTube does not turn it into a link."""
+    total = int(seconds)
+    h, rem = divmod(total, 3600)
+    m, s = divmod(rem, 60)
+    if h:
+        return f"{h} ч {m:02d} мин {s:02d} с"
+    return f"{m} мин {s:02d} с"
+
+
 def _chapters_for_normal(trips: list[Trip], pub_slots: list[Slot]) -> list[Chapter]:
     trip_idxs = {s.trip_index for s in pub_slots}
     offset = 0.0
@@ -175,7 +190,12 @@ def _chapters_for_normal(trips: list[Trip], pub_slots: list[Slot]) -> list[Chapt
         dur = trip.duration_s
         chapters.append(
             Chapter(
-                label=f"Trip {trip.index} {trip.start.strftime('%Y-%m-%d %H:%M')}",
+                label=(
+                    f"Trip {trip.index} "
+                    f"(Начало {_yt_wall(trip.start)} — "
+                    f"Конец: {_yt_wall(trip.end)} "
+                    f"длительность {_yt_duration(dur)})"
+                ),
                 offset_s=offset,
                 trip_index=trip.index,
             )

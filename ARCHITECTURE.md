@@ -67,13 +67,14 @@ flowchart LR
 
 **Реестр** ([`docs/adr/0010-clip-registry-private-github.md`](docs/adr/0010-clip-registry-private-github.md)): опубликованные клипы (имя, YouTube video id, время, режим, камера). Запись **только после** успешного upload (есть video id). Удаление видео с канала реестр не откатывает.
 
-**Главы и лимиты** ([`0011`](docs/adr/0011-youtube-three-publications-per-pass.md)): главы с `0:00`, отрезок короче 10 с присоединяется к соседнему, при менее чем трёх главах разметка не добавляется. Режим длиннее 12 ч делится на несколько публикаций по границе поездки. Нужны подтверждённый аккаунт YouTube и замеренный сетевой путь; Happ VPN скрипты не переключают.
+**Главы и лимиты** ([`0011`](docs/adr/0011-youtube-three-publications-per-pass.md)): главы с `0:00`, отрезок короче 10 с присоединяется к соседнему, при менее чем трёх главах разметка не добавляется. Подпись главы — начало, конец и длительность поездки; во времени точки, не двоеточия. В описании — ссылка на карту публикаций в приватном реестре. Режим длиннее 12 ч делится на несколько публикаций по границе поездки. Нужны подтверждённый аккаунт YouTube и замеренный сетевой путь; Happ VPN скрипты не переключают.
 
 ```mermaid
 flowchart TB
   Pull[registry_pull]
   Plan[pass_manifest]
   SD[live_SD_card]
+  Harvest[spill_Data_drain_Kingston]
   Seg[encode_aligned_segments]
   Join[concat_copy_per_mode]
   Up[resumable_upload]
@@ -81,7 +82,8 @@ flowchart TB
   Clean[cleanup_pass_files]
   Pull --> Plan
   SD --> Plan
-  Plan --> Seg --> Join --> Up --> Reg --> Clean
+  Plan --> Harvest
+  Harvest --> Seg --> Join --> Up --> Reg --> Clean
 ```
 
 Артефакты прохода: `{media_root}/passes/<pass_id>/` — манифест, `segments/`, финалы `normal_pass.mp4` / `event_pass.mp4` / `parking_pass.mp4` (писателей нет). После успешного push реестра каталог прохода удаляется.
@@ -89,11 +91,12 @@ flowchart TB
 ## Процесс (целевой проход YouTube)
 
 1. **`git pull`** в клоне реестра ([`0010`](docs/adr/0010-clip-registry-private-github.md)); при недоступности — стоп.
-2. **План** — манифест прохода: неопубликованные клипы, поездки, длительности, главы, профиль **fast**/**quality**; проверка свободного места на медиа-томе.
-3. **Сегменты** — encode дуо с общим таймлайном Front/Back ([`0013`](docs/adr/0013-aligned-segmented-dual.md)); битые клипы в отчёт, не в реестр.
-4. **Финал режима** — concat сегментов **`-c copy`** → `*_pass.mp4`; сверка длительности через ffprobe с манифестом.
-5. **Upload** — resumable; metadata с `pass_id` и режимом; OAuth на хосте; privacy **private** по умолчанию ([`0011`](docs/adr/0011-youtube-three-publications-per-pass.md)).
-6. **Реестр** — commit + push имён с video id; затем удаление `passes/<pass_id>/`.
+2. **План** — манифест прохода: неопубликованные клипы, поездки, длительности, главы, профиль **fast**/**quality**; проверка свободного места на медиа-томе и резерва Data для съёма.
+3. **Съём** — клипы плана SD → spill на Data, drain на Kingston; карта свободна после копирования с SD ([`0015`](docs/adr/0015-sd-harvest-before-encode.md)).
+4. **Сегменты** — encode дуо с harvested-путей ([`0013`](docs/adr/0013-aligned-segmented-dual.md)); битые клипы в отчёт, не в реестр.
+5. **Финал режима** — concat сегментов **`-c copy`** → `*_pass.mp4`; сверка длительности через ffprobe с манифестом.
+6. **Upload** — resumable; metadata с `pass_id` и режимом; OAuth на хосте; privacy **private** по умолчанию ([`0011`](docs/adr/0011-youtube-three-publications-per-pass.md)).
+7. **Реестр** — commit + push имён с video id; затем удаление `passes/<pass_id>/`.
 
 Импорт legacy из `/.70mai/` на карте — один раз до первого прохода ([`0010`](docs/adr/0010-clip-registry-private-github.md)).
 
@@ -106,7 +109,7 @@ flowchart TB
 | `passes/<pass_id>/` | Манифест, сегменты, финалы прохода (временно) |
 | `trips/` | **Временный** CLI `concat_normal_run.py`, не целевой контур YouTube |
 | `bench/work/…`, `bench2/work/…` | Артефакты бенчей на медиа-томе |
-| `~/Library/Caches/023_AutoPilot/…` | Stage бенчей ([`0009`](docs/adr/0009-trip-merge-one-shot-staged.md)), не полная карта |
+| `~/Library/Caches/023_AutoPilot/…` | Stage бенчей ([`0009`](docs/adr/0009-trip-merge-one-shot-staged.md)); spill съёма прохода `autopilot/<pass_id>/spill/` ([`0015`](docs/adr/0015-sd-harvest-before-encode.md)) |
 
 JSON, дашборд, метрики — в репозитории: `Output/Bench/`, `Output/Bench2/`.
 

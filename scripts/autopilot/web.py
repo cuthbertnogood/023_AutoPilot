@@ -103,11 +103,20 @@ class Handler(SimpleHTTPRequestHandler):
             return
         if path == "/api/plan":
             try:
+                from autopilot.runner import _parse_modes
+
+                modes = data.get("modes")
+                if isinstance(modes, list):
+                    modes_t = tuple(str(m) for m in modes if m) or None
+                else:
+                    modes_t = _parse_modes(modes if isinstance(modes, str) else None)
                 manifest = prepare_plan(
                     pass_id=data.get("pass_id"),
                     profile=data.get("profile") or "fast",
                     privacy=data.get("privacy") or "private",
                     skip_disk_check=bool(data.get("skip_disk_check")),
+                    modes=modes_t,
+                    max_trips=max(0, int(data.get("max_trips") or 0)),
                 )
                 self._json({"pass_id": manifest.pass_id, "publications": len(manifest.publications)})
             except Exception as exc:

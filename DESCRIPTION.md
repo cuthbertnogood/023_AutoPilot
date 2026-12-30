@@ -14,6 +14,7 @@
 | **Поездка** | `trip` | Логический блок записи. **Normal:** пауза **>120 с** между клипами ([`docs/adr/0012-normal-trip-by-time-gap.md`](docs/adr/0012-normal-trip-by-time-gap.md)); разрыв `seq` из‑за Event поездку не режет. **Event** / **Parking:** все клипы режима на камеру — одна поездка ([`docs/adr/0002-event-and-parking-are-one-trip.md`](docs/adr/0002-event-and-parking-are-one-trip.md)). |
 | **Дуо** | `dual` | Один MP4: Front сверху, Back снизу (1920×2160), общий таймлайн пар клипов, перекод ([`docs/adr/0013-aligned-segmented-dual.md`](docs/adr/0013-aligned-segmented-dual.md)). |
 | **Манифест прохода** | `pass_manifest` | Фиксация до encode: клипы, поездки, длительности, главы, профиль; лежит в `passes/<pass_id>/` на медиа-томе. |
+| **Статус прохода** | `status` | Текущий этап worker в `status.json` / панели: `planned`, `harvest`, `drain`, `encode`, `concat`, `upload`, `registry`, `done`, `stopped`. Не `phase` манифеста (`planned\|running\|done\|stopped`). **Карту можно извлечь** (`card_ejectable`), когда клипы плана скопированы с SD. На панели с начала съёма видно оставшееся время до извлечения. |
 | **Медиа-корень** | `media_root` | Тяжёлые mp4 вне репозитория — [`paths.json`](paths.json) ([`docs/adr/0014-media-root-from-paths-config.md`](docs/adr/0014-media-root-from-paths-config.md)). Не JSON и не дашборд. |
 | **Окно очистки** | `cleanup` | Пауза выгрузки в iCloud, оба тома Kingston на запись; файлы удаляете в Finder, скрипт не трогает SSD. После закрытия — снова read-only и новый скан. |
 
@@ -22,9 +23,9 @@
 | Термин | EN / код | Что это |
 |---|---|---|
 | **Публикация** | `publication` | Одно видео на YouTube за **проход** и режим (Normal / Event / Parking). Не файл дуо на диске и не заливка в iCloud. |
-| **Проход** | `pass` | `git pull` реестра → манифест → сегменты дуо → upload → commit/push реестра → очистка `passes/<pass_id>/`. |
+| **Проход** | `pass` | `git pull` реестра → манифест → съём с SD → сегменты дуо → upload → commit/push реестра → очистка `passes/<pass_id>/`. |
 | **Реестр клипов** | `clip_registry` | Приватный git уже **опубликованных** имён файлов с карты (ключ = имя `NO…F.MP4` и т.д.). Не снимок содержимого SD (`sd_map.html`). |
-| **Глава** | `chapter` | Таймкод в описании Normal-**публикации**: начало исходной **поездки**, из которой в это видео вошёл хотя бы один новый клип. Первая глава с `0:00`, отрезки короче 10 с объединяются с соседними, нужно минимум три главы ([ADR 0011](docs/adr/0011-youtube-three-publications-per-pass.md)). |
+| **Глава** | `chapter` | Таймкод в описании Normal-**публикации**: начало исходной **поездки**, из которой в это видео вошёл хотя бы один новый клип. Первая глава с `0:00`, отрезки короче 10 с объединяются с соседними, нужно минимум три главы. Подпись: `Trip N (Начало … — Конец: … длительность …)` с точками во времени, чтобы YouTube не сделал вторую ссылку ([ADR 0011](docs/adr/0011-youtube-three-publications-per-pass.md)). |
 | **Профиль публикации** | `publish_profile` | Битрейт encode дуо перед upload: **fast** (8 Mbit/s) или **quality** (16 Mbit/s, по умолчанию). Не отдельный проход сжатия после дуо. |
 
 **Избегаем** для YouTube: «ролик» (говорим **публикация** или **дуо**), «заливка» (это слово для iCloud в [`CONTEXT.md`](CONTEXT.md)), «карта клипов» (путается с картой SD).

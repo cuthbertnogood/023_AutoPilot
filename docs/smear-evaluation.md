@@ -38,12 +38,30 @@ FFmpeg-compatible CLI: те же аргументы для trim, remux, extract 
 - Проект очень свежий (появился ~30 декабря 2026). Blood — новый язык. Нужно тестировать на реальных файлах 70mai.
 - Не все операции native. Fallback на FFmpeg обязателен.
 
+## Бенчмарк для проверки гипотезы
+
+Добавлен отдельный скрипт:
+
+```bash
+# Короткий тест (10 клипов)
+python3 scripts/bench_smear_vs_ffmpeg.py --camera Front --run 1 --limit 10
+
+# Полный run
+python3 scripts/bench_smear_vs_ffmpeg.py --camera Front --run 1
+```
+
+Скрипт:
+- Стейджит клипы на локальный диск
+- Запускает `ffmpeg -c copy` и `smear -c copy` на одном и том же списке
+- Записывает время, throughput и **routing** (native / ffmpeg_fallback) через `SMEAR_SAY=1`
+- Сохраняет `results.json`
+
 ## Рекомендация
 
 1. **Попробовать на Linux** (VPS / Docker), где стоит медиа-корень или куда можно скопировать тестовые клипы.
 2. В скриптах (особенно `scripts/concat_normal_run.py`) сделать переключатель:
    - `SMEAR_USE=best` / `SMEAR_SAY=1` — чтобы видеть, когда native, когда fallback.
-3. Прогнать существующий бенчмарк с smear как дополнительным вариантом.
+3. Прогнать `scripts/bench_smear_vs_ffmpeg.py`.
 4. На Intel Mac оставлять обычный ffmpeg.
 
 ## Быстрый старт (если будет подходящая платформа)
@@ -61,3 +79,4 @@ SMEAR_SAY=1 smear -ss 10 -i input.mp4 -t 10 -c copy clip.mp4
 
 - Репозиторий: https://github.com/alecharmon/smear
 - Документация: https://github.com/alecharmon/smear/tree/main/docs
+- Бенч: `scripts/bench_smear_vs_ffmpeg.py`

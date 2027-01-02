@@ -40,7 +40,9 @@ FFmpeg-compatible CLI: те же аргументы для trim, remux, extract 
 
 ## Бенчмарк для проверки гипотезы
 
-Добавлен отдельный скрипт:
+Полная инструкция по установке и тестовому прогону: **[docs/smear-bench-setup.md](smear-bench-setup.md)**
+
+Кратко:
 
 ```bash
 # Короткий тест (10 клипов)
@@ -80,3 +82,4 @@ SMEAR_SAY=1 smear -ss 10 -i input.mp4 -t 10 -c copy clip.mp4
 - Репозиторий: https://github.com/alecharmon/smear
 - Документация: https://github.com/alecharmon/smear/tree/main/docs
 - Бенч: `scripts/bench_smear_vs_ffmpeg.py`
+- Установка и тестовый прогон: [docs/smear-bench-setup.md](smear-bench-setup.md)
